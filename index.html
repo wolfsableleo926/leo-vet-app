@@ -364,7 +364,7 @@ function inferSymptom(v){
 }
 
 /* ================= home rendering ================= */
-const UI = { openSecs: {ins:false, cmp:false, med:false, vac:false, lab:false, vis:true} };
+const UI = { yearSel: null, yearOpen: false, openSecs: {ins:false, cmp:false, med:false, vac:false, lab:false, vis:true} };
 function sexIcon(sex){
   if(sex==="♂") return '<svg class="sex-ic" viewBox="0 0 24 24" fill="none" stroke="#2B7CD3" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="14" r="5.2"/><path d="M13.8 10.2 20 4M14.5 4H20v5.5"/></svg>';
   if(sex==="♀") return '<svg class="sex-ic" viewBox="0 0 24 24" fill="none" stroke="#D3567F" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="9" r="5.2"/><path d="M12 14.2V21M8.8 17.8h6.4"/></svg>';
@@ -481,24 +481,34 @@ function yearListOf(pid){
 }
 function renderYearCard(p){
   const all = visitsOf(p.id);
-  if(!all.length) return '<div class="card"><h2>年ごとの医療費</h2><div class="empty-note">まだ通院記録がありません</div></div>';
+  const years = yearListOf(p.id);
+  const sel = UI.yearSel && (UI.yearSel==="ALL" || years.includes(UI.yearSel)) ? UI.yearSel : (years[0]||null);
+  UI.yearSel = sel;
   const sum = list => ({
     paid: list.reduce((s,v)=>s+(Number(v.paid)||0),0),
     gross: list.reduce((s,v)=>s+visitGross(v),0),
     burden: list.reduce((s,v)=>s+(Number(v.burden)||0),0),
     n: list.length
   });
-  const rows = [Object.assign({label:"全期間"}, sum(all))];
-  for(const y of yearListOf(p.id)) rows.push(Object.assign({label:y+"年"}, sum(all.filter(v=>v.date.startsWith(y)))));
-  const max = Math.max.apply(null, rows.map(r=>r.paid).concat([1]));
-  let h = '<div class="card"><h2>年ごとの医療費</h2>';
-  rows.forEach((r, i)=>{
-    h += '<div style="padding:9px 0'+(i<rows.length-1? ';border-bottom:1px dashed var(--line)' : '')+'">' +
-      '<div class="row"><b>'+r.label+'</b><span class="right"><b>'+yen(r.paid)+'</b> <span class="muted small">'+r.n+'件</span></span></div>' +
-      '<div style="height:8px;border-radius:4px;background:var(--accent-soft);margin-top:6px"><div style="height:8px;border-radius:4px;background:var(--accent);width:'+Math.max(2, Math.round(r.paid/max*100))+'%"></div></div>' +
-      (r.burden>0? '<div class="small muted" style="margin-top:4px">適用前 '+yen(r.gross)+' ／ 保険負担 '+yen(r.burden)+'</div>' : '') +
-      '</div>';
-  });
+  const cur = sum(sel==="ALL" || !sel? all : all.filter(v=>v.date.startsWith(sel)));
+  const label = sel==="ALL"? "全期間" : (sel? sel+"年" : "医療費");
+  let h = '<div class="card" id="yearCard" style="cursor:pointer"><div class="row"><h2>'+label+'の医療費</h2><span class="chev right muted small">'+(UI.yearOpen? "閉じる ▲" : "全期間・他の年 ▼")+'</span></div>' +
+    '<div class="row" style="margin-top:4px"><span class="big-num">'+yen(cur.paid)+'</span><span class="muted small">'+cur.n+'件</span></div>';
+  if(cur.burden>0) h += '<div class="small muted">適用前 '+yen(cur.gross)+' ／ 保険負担 '+yen(cur.burden)+'</div>';
+  if(UI.yearOpen){
+    const rows = [Object.assign({key:"ALL", label:"全期間"}, sum(all))];
+    for(const y of years) rows.push(Object.assign({key:y, label:y+"年"}, sum(all.filter(v=>v.date.startsWith(y)))));
+    const max = Math.max.apply(null, rows.map(r=>r.paid).concat([1]));
+    h += '<div style="margin-top:6px;border-top:1px solid var(--line)">';
+    rows.forEach((r, i)=>{
+      h += '<div data-y="'+r.key+'" style="padding:9px 0'+(i<rows.length-1? ';border-bottom:1px dashed var(--line)' : '')+'">' +
+        '<div class="row"><b>'+r.label+(r.key===sel? ' <span style="color:var(--accent)">✓</span>' : '')+'</b><span class="right"><b>'+yen(r.paid)+'</b> <span class="muted small">'+r.n+'件</span></span></div>' +
+        '<div style="height:8px;border-radius:4px;background:var(--accent-soft);margin-top:6px"><div style="height:8px;border-radius:4px;background:var(--accent);width:'+Math.max(2, Math.round(r.paid/max*100))+'%"></div></div>' +
+        (r.burden>0? '<div class="small muted" style="margin-top:4px">適用前 '+yen(r.gross)+' ／ 保険負担 '+yen(r.burden)+'</div>' : '') +
+        '</div>';
+    });
+    h += '</div>';
+  }
   return h + '</div>';
 }
 function visitCardHtml(v){
@@ -1183,6 +1193,11 @@ function showPhotoEditor(){
 function bindHomeSections(p){
 
   const av = $("#addVisitBtn"); if(av) av.addEventListener("click", ()=> openVisitForm(null));
+  const yc = $("#yearCard"); if(yc) yc.addEventListener("click", e=>{
+    const row = e.target.closest("[data-y]");
+    if(row){ UI.yearSel = row.dataset.y; UI.yearOpen = false; render(); return; }
+    UI.yearOpen = !UI.yearOpen; render();
+  });
   $$(".visit-card[data-vid]").forEach(c=> c.addEventListener("click", ()=>{
     const v = DB.visits.find(x=>x.id===c.dataset.vid); if(v) openVisitDetail(v);
   }));
