@@ -1503,28 +1503,27 @@ function simulate(plan, records){
   for(const rec of records){
     if(!(rec.covered>0)) continue;
     let pay = 0, eligible = false;
+    /* Daily / per-surgery caps limit the PAYOUT (after the coverage rate
+       is applied), not the expense — e.g. iPet: min(expense x 50%, 12,000). */
     if(rec.type==="out"){
       if(coversOut && (plan.outpatient_days==null || outUsed < plan.outpatient_days)){
         outUsed++; eligible = true;
-        let base = Math.max(0, rec.covered - ded);
-        if(plan.outpatient_daily_cap!=null) base = Math.min(base, plan.outpatient_daily_cap);
-        pay = base * rate;
+        pay = Math.max(0, rec.covered - ded) * rate;
+        if(plan.outpatient_daily_cap!=null) pay = Math.min(pay, plan.outpatient_daily_cap);
         if(plan.outpatient_annual_cap!=null){ pay = Math.min(pay, Math.max(0, plan.outpatient_annual_cap - outBucket)); outBucket += pay; }
       }
     } else if(rec.type==="in"){
       if(coversIn && (plan.inpatient_days==null || inUsed < plan.inpatient_days)){
         inUsed++; eligible = true;
-        let base = Math.max(0, rec.covered - ded);
-        if(plan.inpatient_daily_cap!=null) base = Math.min(base, plan.inpatient_daily_cap);
-        pay = base * rate;
+        pay = Math.max(0, rec.covered - ded) * rate;
+        if(plan.inpatient_daily_cap!=null) pay = Math.min(pay, plan.inpatient_daily_cap);
         if(plan.inpatient_surgery_annual_cap!=null){ pay = Math.min(pay, Math.max(0, plan.inpatient_surgery_annual_cap - inSurgBucket)); inSurgBucket += pay; }
       }
     } else {
       if(plan.surgery_count==null || surgUsed < plan.surgery_count){
         surgUsed++; eligible = true;
-        let base = Math.max(0, rec.covered - ded);
-        if(plan.surgery_cap!=null) base = Math.min(base, plan.surgery_cap);
-        pay = base * rate;
+        pay = Math.max(0, rec.covered - ded) * rate;
+        if(plan.surgery_cap!=null) pay = Math.min(pay, plan.surgery_cap);
         if(plan.inpatient_surgery_annual_cap!=null){ pay = Math.min(pay, Math.max(0, plan.inpatient_surgery_annual_cap - inSurgBucket)); inSurgBucket += pay; }
       }
     }
@@ -1567,9 +1566,30 @@ function planResultForPeriod(plan, pr){
   const premium = plan.annual_premium * (pr.kind==="ALL"? Math.max(1, pr.years.length) : 1);
   return {plan, payout, premium, selfPay: pr.gross - payout, total: pr.gross - payout + premium};
 }
+/* The current contract's result uses the insurance amounts actually
+   recorded on the visits, so it always matches the yearly totals card. */
+function actualBurdenForPeriod(pid, pr){
+  const all = visitsOf(pid);
+  const sumB = list => list.reduce((s,v)=> s+(Number(v.burden)||0), 0);
+  if(pr.kind==="YEAR") return sumB(all.filter(v=> v.date.startsWith(pr.year)));
+  const total = sumB(all);
+  if(pr.kind==="AVG") return pr.years.length? total/pr.years.length : 0;
+  return total;
+}
+function actualCurrentResult(pid, pr, annualPremium){
+  const payout = actualBurdenForPeriod(pid, pr);
+  const premium = (annualPremium||0) * (pr.kind==="ALL"? Math.max(1, pr.years.length) : 1);
+  return {payout, premium, selfPay: pr.gross - payout, total: pr.gross - payout + premium};
+}
 function rankingForPeriod(pid){
   const pr = periodRecords(pid);
-  const results = CATALOG.map(pl=> planResultForPeriod(pl, pr)).sort((a,b)=> a.total-b.total);
+  const results = CATALOG.map(pl=> planResultForPeriod(pl, pr));
+  const c = contractOf(pid); const t = contractTerms(c);
+  if(t && t.plan){
+    const r = results.find(x=> x.plan.id===t.plan.id);
+    if(r){ const a = actualCurrentResult(pid, pr, t.annualPremium); r.payout = a.payout; r.premium = a.premium; r.selfPay = a.selfPay; r.total = a.total; }
+  }
+  results.sort((a,b)=> a.total-b.total);
   return {pr, results};
 }
 function renderInsuranceCompare(p){
@@ -1594,8 +1614,7 @@ function renderInsuranceCompare(p){
       const c = contractOf(p.id); const t = contractTerms(c);
       let curBox;
       if(t && t.plan){ const r = results.find(x=>x.plan.id===t.plan.id); curBox = r? {name:"現在の契約", val: yen(r.total), sub:"保険金 "+yen(r.payout)+" ／ 保険料 "+yen(r.premium)} : null; }
-      else if(t){ const pseudo = {coverage_rate:t.rate, outpatient_daily_cap:t.outDailyCap, outpatient_days:t.outDays, inpatient_daily_cap:t.inDailyCap, inpatient_days:t.inDays, surgery_cap:t.surgCap, surgery_count:t.surgCount, outpatient_annual_cap:null, inpatient_surgery_annual_cap:null, annual_cap:t.annualCap, deductible_per_day:0, annual_premium:t.annualPremium||0};
-        const r = planResultForPeriod(pseudo, pr); curBox = {name:"現在の契約", val: yen(r.total), sub:"保険金 "+yen(r.payout)+" ／ 保険料 "+yen(r.premium)}; }
+      else if(t){ const r = actualCurrentResult(p.id, pr, t.annualPremium); curBox = {name:"現在の契約", val: yen(r.total), sub:"保険金 "+yen(r.payout)+" ／ 保険料 "+yen(r.premium)}; }
       else curBox = {name:"現在の契約", val:"未設定", sub:"「保険の残り」から設定できます"};
       const periodOpts = years.map(y=>'<option value="'+y+'"'+(CMP.period===y?" selected":"")+'>'+y+'年の実績</option>').join("") +
         '<option value="AVG"'+(CMP.period==="AVG"?" selected":"")+'>平均の年</option>' +
@@ -1606,7 +1625,7 @@ function renderInsuranceCompare(p){
         '<div class="cmp-box"><div class="lbl">'+esc(curBox.name)+'</div><div class="val">'+curBox.val+'</div><div class="small muted">'+esc(curBox.sub)+'</div></div>' +
         '<div class="cmp-box best"><div class="lbl">いちばんお得</div><div class="val">'+yen(best.total)+'</div><div class="small muted">'+esc(best.plan.insurer+" "+best.plan.product_name+" "+best.plan.plan_name)+'<br>保険金 '+yen(best.payout)+' ／ 保険料 '+yen(best.premium)+'</div></div>' +
         '</div>' +
-        '<p class="small muted">自己負担＋保険料の「実質負担」で比較しています。保険料は小型犬の料率表の例です。保険適用の記録がある日は全額を対象として計算する目安です。</p>' +
+        '<p class="small muted">自己負担＋保険料の「実質負担」で比較しています。保険料は小型犬の料率表の例です。「現在の契約」は記録にある実際の保険負担で計算し、それ以外はプランの条件からの試算です。</p>' +
         '<h3 style="color:var(--brown);margin-top:12px">ランキング（'+(pr.kind==="YEAR"? pr.year+"年" : pr.kind==="AVG"? "平均の年" : "全期間")+')</h3>' +
         results.map((r,i)=> '<div class="rank-row'+(i===0?" top":"")+'" data-plan="'+r.plan.id+'"><span class="rank-no">'+(i+1)+'</span><div class="grow"><b>'+esc(r.plan.insurer)+'</b> '+esc(r.plan.product_name)+' '+esc(r.plan.plan_name)+'<div class="small muted">保険金 '+yen(r.payout)+' ／ 保険料 '+yen(r.premium)+'</div></div><b>'+yen(r.total)+'</b></div>').join("") +
         '<div class="divider"></div>' + ageForecastHtml(p) +
