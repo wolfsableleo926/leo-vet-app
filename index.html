@@ -158,6 +158,13 @@ textarea{min-height:64px;resize:vertical;}
 #calRoot.open{display:block;}
 .cal-inner{max-width:560px;margin:0 auto;padding:12px 12px 40px;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .cal-head{display:flex;align-items:center;gap:8px;padding:4px 2px 10px;}
+.cal-title{cursor:pointer;}
+.cal-jump{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;box-shadow:var(--shadow);}
+.cal-jump .yr{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.cal-today{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;color:var(--accent);cursor:pointer;font-family:inherit;}
+.cal-months{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.cal-months button{padding:9px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:13.5px;color:var(--ink);cursor:pointer;font-family:inherit;}
+.cal-months button.on{background:var(--accent);border-color:var(--accent);color:#fff;}
 .cal-title{font-size:19px;font-weight:800;color:var(--brown);}
 .cal-nav{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:17px;color:var(--brown);}
 .cal-viewport{overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shadow);}
@@ -218,6 +225,9 @@ select.period-sel{width:auto;padding:6px 9px;font-size:13.5px;}
 .cmp-tab.on{background:var(--accent);border-color:var(--accent);color:#fff;}
 #ptr-ind{position:fixed;top:0;left:50%;transform:translate(-50%,-58px);background:var(--brown);color:#fff;padding:8px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:300;box-shadow:var(--shadow);opacity:0;pointer-events:none;white-space:nowrap;}
 #ptr-ind.show{opacity:1;}
+.ptr-spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;vertical-align:-2px;margin-right:7px;}
+#ptr-ind.loading .ptr-spin{animation:ptrrot .7s linear infinite;}
+@keyframes ptrrot{to{transform:rotate(360deg);}}
 .author-ava{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 1px 5px rgba(90,60,20,.25);}
 </style>
 </head>
@@ -1340,7 +1350,9 @@ function renderCalendarPanels(){
     '<div class="cal-panel">'+monthGridHtml(next.getFullYear(), next.getMonth(), events)+'</div>';
   wrap.style.transition = "none";
   wrap.style.transform = "translateX(-100%)";
-  $("#calTitle").textContent = calTitle(CAL.y, CAL.m);
+  $("#calTitle").textContent = calTitle(CAL.y, CAL.m) + " ▾";
+  const jump = $("#calJump");
+  if(jump && !jump.hidden) renderCalJump();
   bindCalCells();
   renderCalDayDetail(events);
   renderCalUpcoming(events);
@@ -1395,17 +1407,80 @@ function openCalendar(){
   CAL.y = now.getFullYear(); CAL.m = now.getMonth();
   const root = $("#calRoot");
   root.innerHTML = '<div class="cal-inner"><div class="cal-head"><button class="cal-nav" id="calBack">‹</button>' +
-    '<span class="cal-title" id="calTitle"></span>' +
+    '<span class="cal-title" id="calTitle" title="タップで月を選べます"></span>' +
     '<span class="right" style="display:flex;gap:8px"><button class="cal-nav" id="calPrev">‹</button><button class="cal-nav" id="calNext">›</button></span></div>' +
+    '<div class="cal-jump" id="calJump" hidden></div>' +
     '<div class="cal-viewport" id="calViewport"><div class="cal-track" id="calTrack"></div></div>' +
     '<div id="calDayDetail"></div><div id="calUpcoming"></div></div>';
   root.classList.add("open");
   calendarOpen = true;
   renderCalendarPanels();
+  $("#calTitle").addEventListener("click", ()=>{
+    const jump = $("#calJump");
+    if(jump.hidden){ CAL.jumpY = CAL.y; renderCalJump(); jump.hidden = false; }
+    else jump.hidden = true;
+  });
+  $("#calJump").addEventListener("click", e=>{
+    const yr = e.target.closest("[data-jumpyr]");
+    if(yr){ CAL.jumpY += Number(yr.dataset.jumpyr); renderCalJump(); return; }
+    const mo = e.target.closest("[data-jumpmo]");
+    if(mo){
+      CAL.y = CAL.jumpY; CAL.m = Number(mo.dataset.jumpmo);
+      $("#calJump").hidden = true;
+      renderCalendarPanels();
+      return;
+    }
+    if(e.target.closest("[data-jumptoday]")){
+      const t = new Date();
+      CAL.y = t.getFullYear(); CAL.m = t.getMonth(); CAL.sel = todayStr();
+      $("#calJump").hidden = true;
+      renderCalendarPanels();
+    }
+  });
   $("#calBack").addEventListener("click", closeCalendar);
   $("#calPrev").addEventListener("click", ()=> shiftMonth(-1));
   $("#calNext").addEventListener("click", ()=> shiftMonth(1));
   attachCalSwipe();
+  attachCalBackSwipe();
+}
+function attachCalBackSwipe(){
+  const inner = document.querySelector(".cal-inner"), root = $("#calRoot");
+  if(!inner || !root) return;
+  let startX=null, startY=null, dx=0, active=false;
+  inner.addEventListener("touchstart", e=>{
+    if(e.touches.length!==1 || e.target.closest("#calViewport")){ startX=null; return; }
+    startX=e.touches[0].clientX; startY=e.touches[0].clientY; dx=0; active=false;
+  }, {passive:true});
+  inner.addEventListener("touchmove", e=>{
+    if(startX===null) return;
+    const ddx=e.touches[0].clientX-startX, ddy=e.touches[0].clientY-startY;
+    if(!active && ddx>12 && Math.abs(ddx)>Math.abs(ddy)*1.4) active=true;
+    if(active){ dx=ddx; root.style.transition="none"; root.style.transform="translateX("+Math.max(0,dx)+"px)"; }
+  }, {passive:true});
+  inner.addEventListener("touchend", ()=>{
+    if(startX===null) return;
+    if(active && dx>70){
+      root.style.transition="transform .22s ease";
+      root.style.transform="translateX(100%)";
+      setTimeout(()=>{ closeCalendar(); root.style.transition="none"; root.style.transform=""; }, 210);
+    } else if(active){
+      root.style.transition="transform .22s ease";
+      root.style.transform="";
+      setTimeout(()=>{ root.style.transition="none"; }, 230);
+    }
+    startX=null; active=false; dx=0;
+  });
+}
+function renderCalJump(){
+  const box = $("#calJump"); if(!box) return;
+  let months = "";
+  for(let m=0; m<12; m++){
+    months += '<button type="button" data-jumpmo="'+m+'" class="'+((CAL.jumpY===CAL.y && m===CAL.m)?"on":"")+'">'+(m+1)+'月</button>';
+  }
+  box.innerHTML = '<div class="yr"><button type="button" class="cal-nav" data-jumpyr="-1">‹</button>' +
+    '<b>'+CAL.jumpY+'年</b>' +
+    '<span style="display:flex;gap:8px;align-items:center"><button type="button" class="cal-today" data-jumptoday="1">今月</button><button type="button" class="cal-nav" data-jumpyr="1">›</button></span></div>' +
+    '<div class="cal-months">'+months+'</div>';
 }
 function closeCalendar(){ $("#calRoot").classList.remove("open"); calendarOpen=false; }
 function refreshCalendar(){ if(calendarOpen) renderCalendarPanels(); }
@@ -2133,8 +2208,10 @@ function applyVisitScan(body, obj){
 (function initPullToRefresh(){
   const ind = document.createElement("div");
   ind.id = "ptr-ind";
-  ind.textContent = "↓ 引っ張って更新";
+  ind.innerHTML = '<span class="ptr-spin"></span><span class="ptr-txt">引っ張って更新</span>';
   document.body.appendChild(ind);
+  const spin = ind.querySelector(".ptr-spin");
+  const txt = ind.querySelector(".ptr-txt");
   let startY = null, lastDy = 0;
   const blocked = ()=> !!document.querySelector(".sheet-wrap");
   window.addEventListener("touchstart", e=>{
@@ -2147,7 +2224,8 @@ function applyVisitScan(body, obj){
     if(lastDy > 8 && window.scrollY<=0){
       const p = Math.min(lastDy, 110);
       ind.style.transform = "translate(-50%, " + (p - 58) + "px)";
-      ind.textContent = lastDy > 80 ? "離すと更新します" : "↓ 引っ張って更新";
+      spin.style.transform = "rotate(" + Math.round(lastDy * 3) + "deg)";
+      txt.textContent = lastDy > 80 ? "離すと更新します" : "引っ張って更新";
       ind.classList.add("show");
     } else {
       ind.classList.remove("show");
@@ -2155,7 +2233,8 @@ function applyVisitScan(body, obj){
   }, {passive:true});
   window.addEventListener("touchend", async ()=>{
     if(startY!=null && lastDy > 80 && !blocked()){
-      ind.textContent = "更新しています…";
+      txt.textContent = "更新しています…";
+      ind.classList.add("loading");
       try{ await fetch(location.href.split("#")[0], {cache:"no-store"}); }catch(e){}
       location.reload();
       return;
