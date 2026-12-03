@@ -1902,14 +1902,21 @@ function pickImageDataUrl(useCamera){
     const inp = document.createElement("input");
     inp.type = "file"; inp.accept = "image/*";
     if(useCamera) inp.setAttribute("capture", "environment");
+    /* Attach the input to the DOM before clicking: a detached input
+       silently never fires "change" in some mobile webviews. */
+    inp.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";
+    let done = false;
+    const finish = val=>{ if(done) return; done = true; setTimeout(()=>{ try{ inp.remove(); }catch(e){} }, 0); resolve(val); };
     inp.addEventListener("change", ()=>{
       const f = inp.files && inp.files[0];
-      if(!f){ resolve(null); return; }
+      if(!f){ finish(null); return; }
       const r = new FileReader();
-      r.onload = ()=> resolve(r.result);
-      r.onerror = ()=> resolve(null);
+      r.onload = ()=> finish(r.result);
+      r.onerror = ()=> finish(null);
       r.readAsDataURL(f);
     });
+    inp.addEventListener("cancel", ()=> finish(null));
+    document.body.appendChild(inp);
     inp.click();
   });
 }
@@ -1948,6 +1955,7 @@ async function runScan(kind, statusEl, applyFn, dataUrlOverride, useCamera){
   }
   let raw = dataUrlOverride || null;
   if(!raw){
+    statusEl.textContent = "写真を選んでください…";
     raw = await pickImageDataUrl(useCamera);
     if(!raw){ statusEl.textContent = ""; return; }
   }
