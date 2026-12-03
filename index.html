@@ -570,7 +570,7 @@ function openVisitForm(v, opts){
   openSheet(isNew? "通院を記録" : "記録を編集", body=>{
     body.innerHTML =
     '<form id="visitForm">' +
-    '<div style="border:1px dashed var(--line);border-radius:11px;padding:10px;background:#FFFCF7"><button type="button" class="btn sub btn-block" id="visitScanBtn" style="margin-top:0">📷 カメラで記録</button><div class="small" id="visitScanStatus" style="margin-top:6px"></div><div class="small muted">領収書・診療明細を撮影すると自動入力されます（要Gemini APIキー）。写真は保存されません。</div></div>' +
+    '<div style="border:1px dashed var(--line);border-radius:11px;padding:10px;background:#FFFCF7"><div style="display:flex;gap:8px"><button type="button" class="btn sub" id="visitScanBtn" style="margin-top:0;flex:1">📷 カメラで記録</button><button type="button" class="btn sub" id="visitPickBtn" style="margin-top:0;flex:1">🖼 写真を選ぶ</button></div><div class="small" id="visitScanStatus" style="margin-top:6px"></div><div class="small muted">領収書・診療明細を撮影するか、写真を選ぶと自動入力されます（要Gemini APIキー）。写真は保存されません。</div></div>' +
     '<label class="fl">日付</label><input type="date" name="date" value="'+esc(v.date)+'" required>' +
     '<label class="fl">病院名</label><div>'+clinicChips(p.id)+'</div><input type="text" name="clinic" value="'+esc(v.clinic||"")+'" placeholder="病院名を入力">' +
     '<label class="fl">種類</label><select name="type">' +
@@ -584,7 +584,8 @@ function openVisitForm(v, opts){
     '<label class="fl">税込総額（円）※空欄なら 払った額＋保険負担額</label><input type="number" min="0" name="gross" value="'+esc(v.gross===""?"":v.gross)+'" placeholder="自動計算">' +
     '<button class="btn btn-block" type="submit">'+(isNew? "保存する" : "更新する")+'</button></form>';
     $$(".clinic-chip", body).forEach(c=> c.addEventListener("click", ()=>{ body.querySelector("[name=clinic]").value = c.textContent; }));
-    $("#visitScanBtn", body).addEventListener("click", ()=> runScan("visit", $("#visitScanStatus", body), obj=> applyVisitScan(body, obj)));
+    $("#visitScanBtn", body).addEventListener("click", ()=> runScan("visit", $("#visitScanStatus", body), obj=> applyVisitScan(body, obj), null, true));
+    $("#visitPickBtn", body).addEventListener("click", ()=> runScan("visit", $("#visitScanStatus", body), obj=> applyVisitScan(body, obj), null, false));
     $("#visitForm", body).addEventListener("submit", e=>{
       e.preventDefault();
       const f = e.target;
@@ -883,7 +884,7 @@ function openLabForm(p, lab){
       '<div><input type="text" class="li-high" placeholder="基準上限" value="'+esc(it.high||"")+'"></div>' +
       '<div style="flex:0 0 64px"><button type="button" class="btn sm danger li-del" style="width:100%">削除</button></div></div></div>';
     body.innerHTML = '<form id="labForm">' +
-      '<div style="border:1px dashed var(--line);border-radius:11px;padding:10px;background:#FFFCF7"><button type="button" class="btn sub btn-block" id="labScanBtn" style="margin-top:0">📷 カメラで読み取る</button><div class="small" id="labScanStatus" style="margin-top:6px"></div><div class="small muted">検査結果表を撮影すると項目・値・基準範囲を自動入力します（要Gemini APIキー）。写真は保存されません。</div></div>' +
+      '<div style="border:1px dashed var(--line);border-radius:11px;padding:10px;background:#FFFCF7"><div style="display:flex;gap:8px"><button type="button" class="btn sub" id="labScanBtn" style="margin-top:0;flex:1">📷 カメラで読み取る</button><button type="button" class="btn sub" id="labPickBtn" style="margin-top:0;flex:1">🖼 写真を選ぶ</button></div><div class="small" id="labScanStatus" style="margin-top:6px"></div><div class="small muted">検査結果表を撮影するか、写真を選ぶと項目・値・基準範囲を自動入力します（要Gemini APIキー）。写真は保存されません。</div></div>' +
       '<label class="fl">日付</label><input type="date" name="date" value="'+esc(lab.date)+'" required>' +
       '<label class="fl">病院名</label><div>'+clinicChips(p.id)+'</div><input type="text" name="clinic" value="'+esc(lab.clinic||"")+'">' +
       '<label class="fl">タイトル</label><input type="text" name="title" value="'+esc(lab.title||"")+'" placeholder="例：血液化学検査">' +
@@ -893,7 +894,7 @@ function openLabForm(p, lab){
     $$(".clinic-chip", body).forEach(c=> c.addEventListener("click", ()=>{ body.querySelector("[name=clinic]").value=c.textContent; }));
     const bindDel = ()=> $$(".li-del", body).forEach(b=> b.addEventListener("click", ()=> b.closest(".labrow").remove()));
     bindDel();
-    $("#labScanBtn", body).addEventListener("click", ()=> runScan("lab", $("#labScanStatus", body), obj=>{
+    const applyLab = obj=>{
       if(!obj) return;
       if(obj.date) body.querySelector('[name="date"]').value = obj.date;
       if(obj.clinic) body.querySelector('[name="clinic"]').value = obj.clinic;
@@ -902,7 +903,9 @@ function openLabForm(p, lab){
         $("#labItems", body).innerHTML = obj.items.map(it=> itemRow({name: it.name||"", value: it.value==null? "" : String(it.value), unit: it.unit||"", low: it.low==null? "" : String(it.low), high: it.high==null? "" : String(it.high)})).join("");
         bindDel();
       }
-    }));
+    };
+    $("#labScanBtn", body).addEventListener("click", ()=> runScan("lab", $("#labScanStatus", body), applyLab, null, true));
+    $("#labPickBtn", body).addEventListener("click", ()=> runScan("lab", $("#labScanStatus", body), applyLab, null, false));
     $("#addItemBtn", body).addEventListener("click", ()=>{ $("#labItems", body).insertAdjacentHTML("beforeend", itemRow({})); bindDel(); });
     $("#labForm", body).addEventListener("submit", e=>{
       e.preventDefault();
@@ -1883,10 +1886,11 @@ async function geminiExtract(kind, base64, mime){
     throw err;
   }
 }
-function pickImageDataUrl(){
+function pickImageDataUrl(useCamera){
   return new Promise(resolve=>{
     const inp = document.createElement("input");
-    inp.type = "file"; inp.accept = "image/*"; inp.setAttribute("capture", "environment");
+    inp.type = "file"; inp.accept = "image/*";
+    if(useCamera) inp.setAttribute("capture", "environment");
     inp.addEventListener("change", ()=>{
       const f = inp.files && inp.files[0];
       if(!f){ resolve(null); return; }
@@ -1922,7 +1926,7 @@ function dataUrlParts(dataUrl){
 }
 /* Shared scan flow for the visit / lab forms.
    dataUrlOverride is used only by automated tests. */
-async function runScan(kind, statusEl, applyFn, dataUrlOverride){
+async function runScan(kind, statusEl, applyFn, dataUrlOverride, useCamera){
   if(!geminiKey()){
     statusEl.innerHTML = '<span style="color:var(--red)">Gemini APIキーが未設定です。</span> カメラ読み取りには、あなた自身のAPIキー（無料）が必要です。' +
       '<button type="button" class="btn sm" id="scanSetKeyBtn" style="margin-left:6px">APIキーを設定する</button>' +
@@ -1933,7 +1937,7 @@ async function runScan(kind, statusEl, applyFn, dataUrlOverride){
   }
   let raw = dataUrlOverride || null;
   if(!raw){
-    raw = await pickImageDataUrl();
+    raw = await pickImageDataUrl(useCamera);
     if(!raw){ statusEl.textContent = ""; return; }
   }
   statusEl.textContent = "読み取り中です…（写真は保存されません）";
