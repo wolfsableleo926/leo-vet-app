@@ -789,6 +789,7 @@ function openVaccineForm(p, v){
   v = v || {type:"", date:todayStr(), clinic:"", nextDate:""};
   openSheet(isNew? "接種を記録" : "接種記録を編集", body=>{
     body.innerHTML = '<form id="vacForm">' +
+      '<div style="border:1px dashed var(--line);border-radius:11px;padding:10px;background:#FFFCF7"><div style="display:flex;gap:8px"><button type="button" class="btn sub" id="vacScanBtn" style="margin-top:0;flex:1">📷 カメラで読み取る</button><button type="button" class="btn sub" id="vacPickBtn" style="margin-top:0;flex:1">🖼 写真を選ぶ</button></div><div class="small" id="vacScanStatus" style="margin-top:6px"></div><div class="small muted">接種証明書を撮影するか、写真を選ぶと自動入力されます（要Gemini APIキー）。写真は保存されません。</div></div>' +
       '<label class="fl">ワクチンの種類</label><input type="text" name="type" value="'+esc(v.type)+'" required placeholder="例：狂犬病、混合ワクチン">' +
       '<div>'+["狂犬病","混合ワクチン"].map(t=>'<button type="button" class="chip vac-chip">'+t+'</button>').join("")+'</div>' +
       '<label class="fl">接種日</label><input type="date" name="date" value="'+esc(v.date)+'" required>' +
@@ -797,6 +798,13 @@ function openVaccineForm(p, v){
       '<p class="small muted">空欄の場合は1年後を目安として表示します。</p>' +
       '<button class="btn btn-block" type="submit">'+(isNew? "保存する":"更新する")+'</button>' +
       (isNew? "" : '<button class="btn danger btn-block" type="button" id="delVacBtn">削除する</button>') + '</form>';
+    const applyVacScan = obj=>{
+      if(!obj) return;
+      const set = (name, val)=>{ if(val!==null && val!==undefined && val!==""){ const el = body.querySelector('[name="'+name+'"]'); if(el) el.value = val; } };
+      set("type", obj.type); set("date", obj.date); set("clinic", obj.clinic); set("nextDate", obj.next_date || obj.nextDate);
+    };
+    $("#vacScanBtn", body).addEventListener("click", ()=> runScan("vaccine", $("#vacScanStatus", body), applyVacScan, null, true));
+    $("#vacPickBtn", body).addEventListener("click", ()=> runScan("vaccine", $("#vacScanStatus", body), applyVacScan, null, false));
     $$(".vac-chip", body).forEach(c=> c.addEventListener("click", ()=>{ body.querySelector("[name=type]").value=c.textContent; }));
     $$(".clinic-chip", body).forEach(c=> c.addEventListener("click", ()=>{ body.querySelector("[name=clinic]").value=c.textContent; }));
     $("#vacForm", body).addEventListener("submit", e=>{
@@ -1817,12 +1825,15 @@ const VISIT_SCAN_PROMPT = "これは動物病院の領収書・診療明細の�
 const LAB_SCAN_PROMPT = "これは動物病院の検査結果表の写真です。情報を抽出して、次の形式のJSONだけを返してください。説明文やコードフェンスは付けないでください。\n" +
   '{"date":"YYYY-MM-DD","clinic":"病院名","title":"検査の名前","items":[{"name":"項目名","value":"測定値","unit":"単位","low":"基準範囲の下限","high":"基準範囲の上限"}]}\n' +
   "読み取れない項目は空文字にしてください。基準範囲が片方しかない場合は、ない方を空文字にしてください。";
+const VACCINE_SCAN_PROMPT = "これはペットのワクチン接種証明書（狂犬病予防注射済票・済証、混合ワクチンの接種証明書など）の写真です。情報を抽出して、次の形式のJSONだけを返してください。説明文やコードフェンスは付けないでください。\n" +
+  '{"type":"ワクチンの種類","date":"YYYY-MM-DD","clinic":"病院名","next_date":"YYYY-MM-DD"}\n' +
+  "種類は「狂犬病」「混合ワクチン（6種）」のように書いてください。dateは接種日、next_dateは証明書に次回接種日・有効期限の記載があればその日付です。読み取れない項目は null にしてください。";
 function buildGeminiRequest(kind, base64, mime, model){
   return {
     url: "https://generativelanguage.googleapis.com/v1beta/models/" + (model || geminiModel()) + ":generateContent",
     body: {
       contents: [{parts: [
-        {text: kind==="lab"? LAB_SCAN_PROMPT : VISIT_SCAN_PROMPT},
+        {text: kind==="lab"? LAB_SCAN_PROMPT : (kind==="vaccine"? VACCINE_SCAN_PROMPT : VISIT_SCAN_PROMPT)},
         {inline_data: {mime_type: mime || "image/jpeg", data: base64}}
       ]}],
       generationConfig: {responseMimeType: "application/json", temperature: 0}
