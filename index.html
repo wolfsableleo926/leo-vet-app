@@ -219,7 +219,7 @@ select.period-sel{width:auto;padding:6px 9px;font-size:13.5px;}
 .pe-ok{background:var(--brown);color:#fff;border:1px solid #fff !important;}
 
 .empty-note{border:1.5px dashed var(--line);border-radius:13px;padding:16px 12px;text-align:center;color:var(--muted);margin-top:10px;background:#FFFCF7;}
-.welcome-hero{text-align:center;padding:26px 8px 6px;}
+.welcome-hero{text-align:center;padding:10px 8px 0;}
 .welcome-hero .big{font-size:21px;font-weight:800;color:var(--brown);}
 .footer-note{margin-top:26px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7;}
 .author-link{display:flex;align-items:center;justify-content:center;gap:9px;margin:12px 0 28px;color:var(--accent);font-weight:700;font-size:13.5px;text-decoration:none;}
@@ -454,14 +454,14 @@ function authorLinkHtml(){
 }
 function renderWelcome(app){
   app.innerHTML =
-    '<div class="welcome-hero"><div style="font-size:52px">🐶</div><div class="big">ペット病院記録</div>' +
+    '<div class="welcome-hero"><div style="font-size:42px">🐶</div><div class="big">ペット病院記録</div>' +
     '<p class="muted">通院記録・予防薬・ワクチン・検査結果と、<br>ペット保険の残り・比較をまとめて管理できます。</p></div>' +
     '<div class="card"><h2>まずは1匹目を登録してください</h2>' +
     '<p class="small muted">記録はこのブラウザの中にだけ保存されます。空の状態から始まります。</p>' +
     '<button class="btn btn-block" id="firstPetBtn">ペットを登録する</button></div>' +
-    '<div class="footer-note">データはこのブラウザの中（localStorage）にだけ保存されます。</div>' +
+    '<div class="footer-note" style="margin-top:14px">データはこのブラウザの中（localStorage）にだけ保存されます。</div>' +
     authorLinkHtml() +
-    '<div style="text-align:right;margin-top:16px"><button type="button" class="welcome-gear" id="welcomeSetBtn">' + GEAR_SVG + '設定・引き継ぎ</button></div>';
+    '<div style="text-align:right;margin-top:10px"><button type="button" class="welcome-gear" id="welcomeSetBtn">' + GEAR_SVG + '設定・引き継ぎ</button></div>';
   $("#firstPetBtn").addEventListener("click", ()=> openPetForm(null));
   $("#welcomeSetBtn").addEventListener("click", ()=> openSettingsSheet());
 }
@@ -2292,7 +2292,7 @@ function applyVisitScan(body, obj){
 })();
 
 /* ================= init ================= */
-if(window.navigator.standalone || window.matchMedia("(display-mode: standalone)").matches){ document.body.classList.add("standalone"); }
+if(window.navigator.standalone){ document.body.classList.add("standalone"); }
 DB = loadDB();
 if(!DB.currentPetId && DB.pets.length) DB.currentPetId = DB.pets[0].id;
 initPhotoEditor();
