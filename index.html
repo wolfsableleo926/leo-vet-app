@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>ペット病院記録</title>
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,12 +22,12 @@ html,body{margin:0;padding:0;}
 body{
   background:var(--bg); color:var(--ink);
   font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",-apple-system,"Segoe UI",sans-serif;
-  font-size:15px; line-height:1.55;
+  font-size:15px; line-height:1.55; touch-action:manipulation;
 }
 #app{max-width:560px;margin:0 auto;padding:14px 14px 90px;}
 h1,h2,h3{margin:0;font-weight:700;}
 button{font-family:inherit;cursor:pointer;}
-input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink);}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink);}
 a{color:var(--accent);}
 
 /* ---------- header / pet profile ---------- */
