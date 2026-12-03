@@ -1796,7 +1796,10 @@ function openSettingsSheet(){
       '<p class="small">記録をファイルに書き出したり、書き出したファイルを読み込んだりできます。読み込むと、今このブラウザにある記録は<b>ファイルの内容に置き換わります</b>（APIキーは今のまま残ります）。</p>' +
       '<button class="btn sub btn-block" type="button" id="exportBtn">データを書き出す</button>' +
       '<button class="btn sub btn-block" type="button" id="importBtn">データを読み込む</button>' +
-      '<div class="small" id="importResult" style="margin-top:8px"></div></div>';
+      '<div class="small" id="importResult" style="margin-top:8px"></div></div>' +
+      '<div class="card"><h2>アプリの更新</h2>' +
+      '<p class="small">不具合の修正などは自動で届きます。すぐに最新版にしたいときは、このボタンで読み直してください（記録データは消えません）。</p>' +
+      '<button class="btn sub btn-block" type="button" id="appUpdateBtn">🔄 最新版に更新する</button></div>';
     $("#keyForm", body).addEventListener("submit", e=>{
       e.preventDefault();
       if(!DB.settings) DB.settings = {geminiKey:""};
@@ -1837,6 +1840,12 @@ function openSettingsSheet(){
       a.download = "pet-vet-data.json";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(()=> URL.revokeObjectURL(a.href), 4000);
+    });
+    const updBtn = $("#appUpdateBtn", body);
+    if(updBtn) updBtn.addEventListener("click", async ()=>{
+      updBtn.textContent = "更新を確認しています…";
+      try{ await fetch(location.href.split("#")[0], {cache:"no-store"}); }catch(e){}
+      location.reload();
     });
     const impBtn = $("#importBtn", body);
     if(impBtn) impBtn.addEventListener("click", ()=>{
