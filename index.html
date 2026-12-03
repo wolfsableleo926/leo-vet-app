@@ -220,7 +220,7 @@ select.period-sel{width:auto;padding:6px 9px;font-size:13.5px;}
 .welcome-hero .big{font-size:21px;font-weight:800;color:var(--brown);}
 .footer-note{margin-top:26px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7;}
 .author-link{display:flex;align-items:center;justify-content:center;gap:9px;margin:12px 0 28px;color:var(--accent);font-weight:700;font-size:13.5px;text-decoration:none;}
-.welcome-set-link{background:none;border:none;color:var(--muted);font-size:12.5px;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px;padding:4px 8px;}
+.welcome-gear{background:#fff;border:1.5px solid var(--line);color:var(--muted);font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;border-radius:999px;padding:6px 12px;box-shadow:var(--shadow);}
 #installBanner{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:80;background:#fff;border:1.5px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(90,60,30,.18);padding:11px 12px;display:flex;align-items:center;gap:10px;}
 #installBanner .ib-txt{flex:1;font-size:12.5px;line-height:1.5;color:var(--ink);}
 #installBanner .ib-btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:9px 14px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;}
@@ -449,12 +449,12 @@ function authorLinkHtml(){
 }
 function renderWelcome(app){
   app.innerHTML =
+    '<div style="display:flex;justify-content:flex-end"><button type="button" class="welcome-gear" id="welcomeSetBtn">⚙ 設定・引き継ぎ</button></div>' +
     '<div class="welcome-hero"><div style="font-size:52px">🐶</div><div class="big">ペット病院記録</div>' +
     '<p class="muted">通院記録・予防薬・ワクチン・検査結果と、<br>ペット保険の残り・比較をまとめて管理できます。</p></div>' +
     '<div class="card"><h2>まずは1匹目を登録してください</h2>' +
     '<p class="small muted">記録はこのブラウザの中にだけ保存されます。空の状態から始まります。</p>' +
-    '<button class="btn btn-block" id="firstPetBtn">ペットを登録する</button>' +
-    '<div style="text-align:center;margin-top:10px"><button type="button" class="welcome-set-link" id="welcomeSetBtn">⚙ 設定・データの引き継ぎはこちら</button></div></div>' +
+    '<button class="btn btn-block" id="firstPetBtn">ペットを登録する</button></div>' +
     '<div class="footer-note">データはこのブラウザの中（localStorage）にだけ保存されます。</div>' +
     authorLinkHtml();
   $("#firstPetBtn").addEventListener("click", ()=> openPetForm(null));
