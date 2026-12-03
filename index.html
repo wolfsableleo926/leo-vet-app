@@ -2268,9 +2268,12 @@ function applyVisitScan(body, obj){
   let dismissed = false;
   try{ dismissed = localStorage.getItem("leoVetInstallDismissed")==="1"; }catch(e){}
   if(dismissed) return;
+  const inAppBrowser = /Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent || "");
   const bar = document.createElement("div");
   bar.id = "installBanner";
-  bar.innerHTML = '<div class="ib-txt">📲 <b>アプリとして使うのがおすすめ</b><br>ホーム画面に追加すると、アイコンからすぐ開けます</div>' +
+  bar.innerHTML = '<div class="ib-txt">' + (inAppBrowser
+    ? '📲 <b>アプリとして使うには</b><br>下のボタン→「Safariで開く」→ Safariの共有ボタン→「ホーム画面に追加」'
+    : '📲 <b>アプリとして使うのがおすすめ</b><br>ホーム画面に追加すると、アイコンからすぐ開けます') + '</div>' +
     '<button type="button" class="ib-btn" id="ibShare">共有を開く</button>' +
     '<button type="button" class="ib-x" id="ibClose" aria-label="閉じる">✕</button>';
   document.body.appendChild(bar);
