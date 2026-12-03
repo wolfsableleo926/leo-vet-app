@@ -206,7 +206,8 @@ select.period-sel{width:auto;padding:6px 9px;font-size:13.5px;}
 .welcome-hero{text-align:center;padding:26px 8px 6px;}
 .welcome-hero .big{font-size:21px;font-weight:800;color:var(--brown);}
 .footer-note{margin-top:26px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7;}
-.author-link{display:block;text-align:center;margin:12px 0 28px;color:var(--accent);font-weight:700;font-size:13.5px;text-decoration:none;}
+.author-link{display:flex;align-items:center;justify-content:center;gap:9px;margin:12px 0 28px;color:var(--accent);font-weight:700;font-size:13.5px;text-decoration:none;}
+.author-ava{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 1px 5px rgba(90,60,20,.25);}
 </style>
 </head>
 <body>
@@ -411,9 +412,13 @@ function render(){
   h += renderLabs(p);
   h += renderVisitList(p);
   h += '<div class="footer-note">データはこのブラウザの中（localStorage）にだけ保存されます。<br>他の端末やブラウザとは共有されません。</div>';
-  h += '<a class="author-link" href="https://www.instagram.com/wolfsableleo926/" target="_blank" rel="noopener">🐾 制作者 レオのInstagram @wolfsableleo926</a>';
+  h += authorLinkHtml();
   app.innerHTML = h;
   bindHome(p);
+}
+const AUTHOR_PHOTO = "data:image/jpeg;base64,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";
+function authorLinkHtml(){
+  return '<a class="author-link" href="https://www.instagram.com/wolfsableleo926/" target="_blank" rel="noopener"><img class="author-ava" src="'+AUTHOR_PHOTO+'" alt=""><span>制作者 レオのInstagram @wolfsableleo926</span></a>';
 }
 function renderWelcome(app){
   app.innerHTML =
@@ -424,7 +429,7 @@ function renderWelcome(app){
     '<button class="btn btn-block" id="firstPetBtn">ペットを登録する</button>' +
     '<button class="btn sub btn-block" id="welcomeSetBtn">⚙ 設定（Gemini APIキー）</button></div>' +
     '<div class="footer-note">データはこのブラウザの中（localStorage）にだけ保存されます。</div>' +
-    '<a class="author-link" href="https://www.instagram.com/wolfsableleo926/" target="_blank" rel="noopener">🐾 制作者 レオのInstagram @wolfsableleo926</a>';
+    authorLinkHtml();
   $("#firstPetBtn").addEventListener("click", ()=> openPetForm(null));
   $("#welcomeSetBtn").addEventListener("click", ()=> openSettingsSheet());
 }
