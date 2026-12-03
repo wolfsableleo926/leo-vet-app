@@ -1983,10 +1983,16 @@ function openSettingsSheet(){
       }
     });
     const expBtn = $("#exportBtn", body);
-    if(expBtn) expBtn.addEventListener("click", ()=>{
+    if(expBtn) expBtn.addEventListener("click", async ()=>{
       const copy = JSON.parse(JSON.stringify(DB));
       copy.settings = {geminiKey:""};
-      const blob = new Blob([JSON.stringify(copy, null, 1)], {type:"application/json"});
+      const text = JSON.stringify(copy, null, 1);
+      const file = new File([text], "pet-vet-data.json", {type:"application/json"});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        try{ await navigator.share({files:[file], title:"ペット病院記録データ"}); }catch(e){}
+        return;
+      }
+      const blob = new Blob([text], {type:"application/json"});
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "pet-vet-data.json";
