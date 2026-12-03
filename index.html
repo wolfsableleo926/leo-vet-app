@@ -213,6 +213,9 @@ select.period-sel{width:auto;padding:6px 9px;font-size:13.5px;}
 .welcome-hero .big{font-size:21px;font-weight:800;color:var(--brown);}
 .footer-note{margin-top:26px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7;}
 .author-link{display:flex;align-items:center;justify-content:center;gap:9px;margin:12px 0 28px;color:var(--accent);font-weight:700;font-size:13.5px;text-decoration:none;}
+.cmp-tabs{display:flex;gap:6px;margin:2px 0 12px;}
+.cmp-tab{flex:1;padding:8px 2px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer;font-family:inherit;}
+.cmp-tab.on{background:var(--accent);border-color:var(--accent);color:#fff;}
 #ptr-ind{position:fixed;top:0;left:50%;transform:translate(-50%,-58px);background:var(--brown);color:#fff;padding:8px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:300;box-shadow:var(--shadow);opacity:0;pointer-events:none;white-space:nowrap;}
 #ptr-ind.show{opacity:1;}
 .author-ava{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 1px 5px rgba(90,60,20,.25);}
@@ -1595,7 +1598,7 @@ function premiumAtAge(plan, age){
   }
   return {ok:false, reason: plan.age_premium_note || "この年齢の保険料が公開情報で確認できないため、この年齢の予測には含まれません"};
 }
-const CMP = {period:null, age:10, disease:"dental"};
+const CMP = {period:null, age:10, disease:"dental", tab:"rank"};
 function periodRecords(pid){
   const years = yearListOf(pid);
   if(CMP.period==="ALL"){
@@ -1662,6 +1665,14 @@ function renderInsuranceCompare(p){
       h += '<div class="empty-note">通院記録が入ると、実績ベースで保険を比較できます</div>';
     } else {
       if(!CMP.period) CMP.period = years[0];
+      const tab = CMP.tab || "rank";
+      h += '<div class="cmp-tabs">' +
+        '<button type="button" class="cmp-tab'+(tab==="rank"?" on":"")+'" data-cmptab="rank">ランキング</button>' +
+        '<button type="button" class="cmp-tab'+(tab==="age"?" on":"")+'" data-cmptab="age">年齢で予測</button>' +
+        '<button type="button" class="cmp-tab'+(tab==="disease"?" on":"")+'" data-cmptab="disease">病気・治療</button></div>';
+      if(tab==="age"){ h += ageForecastHtml(p) + '</div>'; }
+      else if(tab==="disease"){ h += diseaseHtml() + '</div>'; }
+      else {
       const {pr, results} = rankingForPeriod(p.id);
       const best = results[0];
       const c = contractOf(p.id); const t = contractTerms(c);
@@ -1681,9 +1692,8 @@ function renderInsuranceCompare(p){
         '<p class="small muted">自己負担＋保険料の「実質負担」で比較しています。保険料は小型犬の料率表の例です。「現在の契約」は記録にある実際の保険負担で計算し、それ以外はプランの条件からの試算です。</p>' +
         '<h3 style="color:var(--brown);margin-top:12px">ランキング（'+(pr.kind==="YEAR"? pr.year+"年" : pr.kind==="AVG"? "平均の年" : "全期間")+')</h3>' +
         results.map((r,i)=> '<div class="rank-row'+(i===0?" top":"")+'" data-plan="'+r.plan.id+'"><span class="rank-no">'+(i+1)+'</span><div class="grow"><b>'+esc(r.plan.insurer)+'</b> '+esc(r.plan.product_name)+' '+esc(r.plan.plan_name)+'<div class="small muted">保険金 '+yen(r.payout)+' ／ 保険料 '+yen(r.premium)+'</div></div><b>'+yen(r.total)+'</b></div>').join("") +
-        '<div class="divider"></div>' + ageForecastHtml(p) +
-        '<div class="divider"></div>' + diseaseHtml() +
         '</div>';
+      }
     }
     h += '</div>';
   }
@@ -1770,6 +1780,7 @@ function openPlanDetail(plan){
 function bindInsuranceHome(p){
   const sb = $("#insSettingBtn"); if(sb) sb.addEventListener("click", ()=> openInsuranceSettings(p));
   const per = $("#cmpPeriod"); if(per) per.addEventListener("change", ()=>{ CMP.period = per.value; render(); });
+  $$("[data-cmptab]").forEach(b=> b.addEventListener("click", ()=>{ CMP.tab = b.dataset.cmptab; render(); }));
   const age = $("#cmpAge"); if(age) age.addEventListener("change", ()=>{ CMP.age = Number(age.value); render(); });
   $$("[data-disease]").forEach(b=> b.addEventListener("click", ()=>{ CMP.disease = b.dataset.disease; render(); }));
   $$("[data-plan]").forEach(r=> r.addEventListener("click", ()=>{ const pl = planById(r.dataset.plan); if(pl) openPlanDetail(pl); }));
