@@ -213,6 +213,8 @@ select.period-sel{width:auto;padding:6px 9px;font-size:13.5px;}
 .welcome-hero .big{font-size:21px;font-weight:800;color:var(--brown);}
 .footer-note{margin-top:26px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7;}
 .author-link{display:flex;align-items:center;justify-content:center;gap:9px;margin:12px 0 28px;color:var(--accent);font-weight:700;font-size:13.5px;text-decoration:none;}
+#ptr-ind{position:fixed;top:0;left:50%;transform:translate(-50%,-58px);background:var(--brown);color:#fff;padding:8px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:300;box-shadow:var(--shadow);opacity:0;pointer-events:none;white-space:nowrap;}
+#ptr-ind.show{opacity:1;}
 .author-ava{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 1px 5px rgba(90,60,20,.25);}
 </style>
 </head>
@@ -2115,6 +2117,43 @@ function applyVisitScan(body, obj){
   set("weight", obj.weight);
   set("nextDate", obj.next_date || obj.nextDate);
 }
+
+/* ================= pull to refresh ================= */
+(function initPullToRefresh(){
+  const ind = document.createElement("div");
+  ind.id = "ptr-ind";
+  ind.textContent = "↓ 引っ張って更新";
+  document.body.appendChild(ind);
+  let startY = null, lastDy = 0;
+  const blocked = ()=> !!document.querySelector(".sheet-wrap");
+  window.addEventListener("touchstart", e=>{
+    startY = (!blocked() && window.scrollY<=0 && e.touches.length===1)? e.touches[0].clientY : null;
+    lastDy = 0;
+  }, {passive:true});
+  window.addEventListener("touchmove", e=>{
+    if(startY==null) return;
+    lastDy = e.touches[0].clientY - startY;
+    if(lastDy > 8 && window.scrollY<=0){
+      const p = Math.min(lastDy, 110);
+      ind.style.transform = "translate(-50%, " + (p - 58) + "px)";
+      ind.textContent = lastDy > 80 ? "離すと更新します" : "↓ 引っ張って更新";
+      ind.classList.add("show");
+    } else {
+      ind.classList.remove("show");
+    }
+  }, {passive:true});
+  window.addEventListener("touchend", async ()=>{
+    if(startY!=null && lastDy > 80 && !blocked()){
+      ind.textContent = "更新しています…";
+      try{ await fetch(location.href.split("#")[0], {cache:"no-store"}); }catch(e){}
+      location.reload();
+      return;
+    }
+    ind.classList.remove("show");
+    ind.style.transform = "translate(-50%, -58px)";
+    startY = null; lastDy = 0;
+  });
+})();
 
 /* ================= init ================= */
 DB = loadDB();
