@@ -856,7 +856,7 @@ function renderLabs(p){
         '<div class="small"><b>'+esc(l.title||"検査結果")+'</b> ・ '+l.items.length+'項目</div></div>';
       if(byDate[l.date].length>1) h += '<button class="btn sm ghost" data-merge="'+l.date+'">同じ日付の記録を1つに統合する</button>';
     }
-    h += '<button class="btn sub btn-block" id="addLabBtn">＋ 検査結果を追加（手入力）</button>' +
+    h += '<button class="btn sub btn-block" id="addLabBtn">＋ 検査結果を追加</button>' +
       '<p class="small muted">評価は書類に印字された基準範囲との比較のみで、診断ではありません。</p></div>';
   }
   return h + '</div>';
