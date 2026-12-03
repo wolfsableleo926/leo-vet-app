@@ -2352,7 +2352,7 @@ function applyVisitScan(body, obj){
 document.addEventListener("click", (e)=>{
   if(e.target && e.target.id === "inappNoteX"){ inappDismissed = true; const n = document.getElementById("inappNote"); if(n) n.remove(); }
 });
-if(window.navigator.standalone){ document.body.classList.add("standalone"); }
+if(window.navigator.standalone){ document.body.classList.add("standalone"); try{ history.pushState(null, "", location.href); }catch(e){} }
 DB = loadDB();
 if(!DB.currentPetId && DB.pets.length) DB.currentPetId = DB.pets[0].id;
 initPhotoEditor();
