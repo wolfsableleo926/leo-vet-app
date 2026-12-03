@@ -1706,6 +1706,8 @@ function openSettingsSheet(){
       '<form id="keyForm"><label class="fl">APIキー</label>' +
       '<input type="password" name="geminiKey" value="'+esc(geminiKey())+'" placeholder="AIza..." autocomplete="off">' +
       '<button class="btn btn-block" type="submit">保存する</button>' +
+      '<button class="btn btn-block" type="button" id="keyTestBtn">キーをテストする</button>' +
+      '<div class="small" id="keyTestResult" style="margin-top:8px"></div>' +
       (geminiKey()? '<button class="btn danger btn-block" type="button" id="keyDelBtn">キーを削除する</button>' : '') +
       '</form></div>' +
       '<div class="card"><h2>データについて</h2><p class="small">記録データはすべてこのブラウザのlocalStorageに保存されます。写真（プロフィール写真を除く）は保存されません。カメラ読み取りで送った写真も、読み取り後に残りません。</p></div>';
@@ -1715,6 +1717,22 @@ function openSettingsSheet(){
       DB.settings.geminiKey = e.target.querySelector('[name="geminiKey"]').value.trim();
       saveDB(); closeSheet();
       alert("APIキーを保存しました");
+    });
+    const testBtn = $("#keyTestBtn", body);
+    if(testBtn) testBtn.addEventListener("click", async ()=>{
+      const out = $("#keyTestResult", body);
+      const k = body.querySelector('[name="geminiKey"]').value.trim();
+      if(!k){ if(out) out.textContent = "まずAPIキーを入力してください。"; return; }
+      if(out) out.textContent = "テスト中…";
+      try{
+        const found = await geminiDiscoverModel(k);
+        if(!found){ if(out) out.textContent = "× " + geminiErrorMessage("no_model"); return; }
+        if(!DB.settings) DB.settings = {geminiKey:""};
+        DB.settings.geminiKey = k; DB.settings.geminiModel = found; saveDB();
+        if(out) out.textContent = "○ 使えます。読み取りには「" + found + "」を使います（キーも保存しました）。";
+      }catch(e){
+        if(out) out.textContent = "× " + geminiErrorMessage(e && e.code);
+      }
     });
     const del = $("#keyDelBtn", body);
     if(del) del.addEventListener("click", ()=>{
@@ -1726,16 +1744,36 @@ function openSettingsSheet(){
   });
 }
 
-const GEMINI_MODEL = "gemini-2.5-flash";
+const GEMINI_MODEL_PREFS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-3-flash", "gemini-3-pro-preview"];
+function geminiModel(){ return (DB.settings && DB.settings.geminiModel) || GEMINI_MODEL_PREFS[0]; }
+/* Ask the API which models this key can actually use, and pick the best match.
+   A key can be valid yet not have access to a specific model (HTTP 404). */
+async function geminiDiscoverModel(key){
+  let res;
+  try{ res = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {headers:{"x-goog-api-key":key}}); }
+  catch(e){ throw {code:"network"}; }
+  if(!res.ok){
+    if(res.status===429) throw {code:"rate"};
+    if(res.status===400 || res.status===403) throw {code:"bad_key"};
+    throw {code:"http_"+res.status};
+  }
+  let data = null;
+  try{ data = await res.json(); }catch(e){}
+  const names = ((data && data.models) || [])
+    .filter(m=> (m.supportedGenerationMethods || []).indexOf("generateContent") >= 0)
+    .map(m=> String(m.name || "").replace(/^models\//, ""));
+  for(const p of GEMINI_MODEL_PREFS){ if(names.indexOf(p) >= 0) return p; }
+  return names.find(n=> n.indexOf("flash") >= 0) || names[0] || null;
+}
 const VISIT_SCAN_PROMPT = "これは動物病院の領収書・診療明細の写真です。情報を抽出して、次の形式のJSONだけを返してください。説明文やコードフェンスは付けないでください。\n" +
   '{"date":"YYYY-MM-DD","clinic":"病院名","items":[{"name":"品目名","amount":金額の数値}],"gross":税込総額の数値,"paid":実際に支払った額の数値,"burden":保険が負担した額の数値,"weight":体重kgの数値,"next_date":"YYYY-MM-DD"}\n' +
   "読み取れない項目は null にしてください。金額にカンマや円記号は付けないでください。";
 const LAB_SCAN_PROMPT = "これは動物病院の検査結果表の写真です。情報を抽出して、次の形式のJSONだけを返してください。説明文やコードフェンスは付けないでください。\n" +
   '{"date":"YYYY-MM-DD","clinic":"病院名","title":"検査の名前","items":[{"name":"項目名","value":"測定値","unit":"単位","low":"基準範囲の下限","high":"基準範囲の上限"}]}\n' +
   "読み取れない項目は空文字にしてください。基準範囲が片方しかない場合は、ない方を空文字にしてください。";
-function buildGeminiRequest(kind, base64, mime){
+function buildGeminiRequest(kind, base64, mime, model){
   return {
-    url: "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent",
+    url: "https://generativelanguage.googleapis.com/v1beta/models/" + (model || geminiModel()) + ":generateContent",
     body: {
       contents: [{parts: [
         {text: kind==="lab"? LAB_SCAN_PROMPT : VISIT_SCAN_PROMPT},
@@ -1759,27 +1797,44 @@ function geminiErrorMessage(code){
     case "rate": return "Gemini APIの利用上限に達しました。しばらく時間をおいてから、もう一度お試しください。";
     case "network": return "通信に失敗しました。ネットワーク接続を確認してもう一度お試しください。";
     case "parse": return "読み取り結果をうまく解釈できませんでした。写真を撮り直すか、手入力で登録してください。";
+    case "no_model": return "このAPIキーで使えるモデルが見つかりませんでした。Google AI Studioで発行したキーかどうか、設定で確認してください。";
     default: return "読み取りに失敗しました（"+esc(code||"不明なエラー")+"）。手入力でもそのまま登録できます。";
   }
 }
 async function geminiExtract(kind, base64, mime){
   const key = geminiKey();
   if(!key) throw {code:"no_key"};
-  const req = buildGeminiRequest(kind, base64, mime);
-  let res;
+  const attempt = async model=>{
+    const req = buildGeminiRequest(kind, base64, mime, model);
+    let res;
+    try{
+      res = await fetch(req.url, {method:"POST", headers:{"Content-Type":"application/json", "x-goog-api-key":key}, body: JSON.stringify(req.body)});
+    }catch(e){ throw {code:"network"}; }
+    if(!res.ok){
+      if(res.status===429) throw {code:"rate"};
+      if(res.status===400 || res.status===403) throw {code:"bad_key"};
+      throw {code:"http_"+res.status};
+    }
+    let data;
+    try{ data = await res.json(); }catch(e){ throw {code:"parse"}; }
+    const parts = ((((data||{}).candidates||[])[0]||{}).content||{}).parts || [];
+    const text = parts.map(p=> p.text || "").join("");
+    try{ return parseGeminiText(text); }catch(e){ throw {code:"parse"}; }
+  };
   try{
-    res = await fetch(req.url, {method:"POST", headers:{"Content-Type":"application/json", "x-goog-api-key":key}, body: JSON.stringify(req.body)});
-  }catch(e){ throw {code:"network"}; }
-  if(!res.ok){
-    if(res.status===429) throw {code:"rate"};
-    if(res.status===400 || res.status===403) throw {code:"bad_key"};
-    throw {code:"http_"+res.status};
+    return await attempt(geminiModel());
+  }catch(err){
+    /* 404 usually means this key cannot use the current model.
+       Discover a model the key CAN use, remember it, and retry once. */
+    if(err && err.code==="http_404"){
+      const found = await geminiDiscoverModel(key);
+      if(!found) throw {code:"no_model"};
+      if(!DB.settings) DB.settings = {geminiKey:""};
+      DB.settings.geminiModel = found; saveDB();
+      return await attempt(found);
+    }
+    throw err;
   }
-  let data;
-  try{ data = await res.json(); }catch(e){ throw {code:"parse"}; }
-  const parts = ((((data||{}).candidates||[])[0]||{}).content||{}).parts || [];
-  const text = parts.map(p=> p.text || "").join("");
-  try{ return parseGeminiText(text); }catch(e){ throw {code:"parse"}; }
 }
 function pickImageDataUrl(){
   return new Promise(resolve=>{
@@ -1868,5 +1923,6 @@ initPhotoEditor();
 render();
 
 </script>
+<script data-goatcounter="https://wolfsableleo926.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
