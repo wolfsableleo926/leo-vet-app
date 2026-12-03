@@ -1721,7 +1721,12 @@ function openSettingsSheet(){
       '<div class="small" id="keyTestResult" style="margin-top:8px"></div>' +
       (geminiKey()? '<button class="btn danger btn-block" type="button" id="keyDelBtn">キーを削除する</button>' : '') +
       '</form></div>' +
-      '<div class="card"><h2>データについて</h2><p class="small">記録データはすべてこのブラウザのlocalStorageに保存されます。写真（プロフィール写真を除く）は保存されません。カメラ読み取りで送った写真も、読み取り後に残りません。</p></div>';
+      '<div class="card"><h2>データについて</h2><p class="small">記録データはすべてこのブラウザのlocalStorageに保存されます。写真（プロフィール写真を除く）は保存されません。カメラ読み取りで送った写真も、読み取り後に残りません。</p></div>' +
+      '<div class="card"><h2>データの移行・バックアップ</h2>' +
+      '<p class="small">記録をファイルに書き出したり、書き出したファイルを読み込んだりできます。読み込むと、今このブラウザにある記録は<b>ファイルの内容に置き換わります</b>（APIキーは今のまま残ります）。</p>' +
+      '<button class="btn sub btn-block" type="button" id="exportBtn">データを書き出す</button>' +
+      '<button class="btn sub btn-block" type="button" id="importBtn">データを読み込む</button>' +
+      '<div class="small" id="importResult" style="margin-top:8px"></div></div>';
     $("#keyForm", body).addEventListener("submit", e=>{
       e.preventDefault();
       if(!DB.settings) DB.settings = {geminiKey:""};
@@ -1751,6 +1756,52 @@ function openSettingsSheet(){
         if(!DB.settings) DB.settings = {geminiKey:""};
         DB.settings.geminiKey = ""; saveDB(); closeSheet();
       }
+    });
+    const expBtn = $("#exportBtn", body);
+    if(expBtn) expBtn.addEventListener("click", ()=>{
+      const copy = JSON.parse(JSON.stringify(DB));
+      copy.settings = {geminiKey:""};
+      const blob = new Blob([JSON.stringify(copy, null, 1)], {type:"application/json"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pet-vet-data.json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=> URL.revokeObjectURL(a.href), 4000);
+    });
+    const impBtn = $("#importBtn", body);
+    if(impBtn) impBtn.addEventListener("click", ()=>{
+      const out = $("#importResult", body);
+      const inp = document.createElement("input");
+      inp.type = "file"; inp.accept = ".json,application/json";
+      inp.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";
+      inp.addEventListener("change", ()=>{
+        const f = inp.files && inp.files[0];
+        inp.remove();
+        if(!f) return;
+        const r = new FileReader();
+        r.onload = ()=>{
+          try{
+            const data = JSON.parse(String(r.result||""));
+            if(!data || !Array.isArray(data.pets) || !Array.isArray(data.visits)) throw new Error("bad format");
+            if(!confirm("読み込むと、今の記録はファイルの内容に置き換わります。よろしいですか？")) return;
+            const keepKey = geminiKey();
+            const keepModel = DB.settings && DB.settings.geminiModel;
+            const base = emptyDB();
+            for(const k of Object.keys(base)){ if(data[k] !== undefined) base[k] = data[k]; }
+            base.settings = {geminiKey: keepKey};
+            if(keepModel) base.settings.geminiModel = keepModel;
+            DB = base;
+            saveDB(); closeSheet(); render();
+            alert("読み込みました（ペット" + DB.pets.length + "匹・通院記録" + DB.visits.length + "件）");
+          }catch(e){
+            if(out) out.innerHTML = '<span style="color:var(--red)">ファイルを読み込めませんでした。書き出したJSONファイルを選んでください。</span>';
+          }
+        };
+        r.onerror = ()=>{ if(out) out.textContent = "ファイルを読み込めませんでした。"; };
+        r.readAsText(f);
+      });
+      document.body.appendChild(inp);
+      inp.click();
     });
   });
 }
