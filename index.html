@@ -1744,13 +1744,11 @@ function openSettingsSheet(){
   });
 }
 
-const GEMINI_MODEL_PREFS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-3-flash", "gemini-3-pro-preview"];
+const GEMINI_MODEL_PREFS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite"];
 function geminiModel(){ return (DB.settings && DB.settings.geminiModel) || GEMINI_MODEL_PREFS[0]; }
-/* Ask the API which models this key can actually use, and pick the best match.
-   A key can be valid yet not have access to a specific model (HTTP 404). */
-async function geminiDiscoverModel(key){
+async function geminiListModels(key){
   let res;
-  try{ res = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {headers:{"x-goog-api-key":key}}); }
+  try{ res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", {headers:{"x-goog-api-key":key}}); }
   catch(e){ throw {code:"network"}; }
   if(!res.ok){
     if(res.status===429) throw {code:"rate"};
@@ -1759,11 +1757,42 @@ async function geminiDiscoverModel(key){
   }
   let data = null;
   try{ data = await res.json(); }catch(e){}
-  const names = ((data && data.models) || [])
+  return ((data && data.models) || [])
     .filter(m=> (m.supportedGenerationMethods || []).indexOf("generateContent") >= 0)
-    .map(m=> String(m.name || "").replace(/^models\//, ""));
-  for(const p of GEMINI_MODEL_PREFS){ if(names.indexOf(p) >= 0) return p; }
-  return names.find(n=> n.indexOf("flash") >= 0) || names[0] || null;
+    .map(m=> String(m.name || "").replace(/^models\//, ""))
+    .filter(n=> n && !/image|tts|embedding|aqa|robotics/i.test(n));
+}
+function geminiCandidates(names){
+  const out = [];
+  for(const p of GEMINI_MODEL_PREFS){ if(names.indexOf(p) >= 0 && out.indexOf(p) < 0) out.push(p); }
+  for(const n of names){ if(n.indexOf("flash") >= 0 && out.indexOf(n) < 0) out.push(n); }
+  for(const n of names){ if(out.indexOf(n) < 0) out.push(n); }
+  return out;
+}
+/* A model can appear in the list yet refuse generation with 404
+   (e.g. the 2.5 models are limited to projects that used them before),
+   so a candidate only counts if a tiny real generation call succeeds. */
+async function geminiTestModel(key, model){
+  let res;
+  try{
+    res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+      method:"POST",
+      headers:{"Content-Type":"application/json", "x-goog-api-key":key},
+      body: JSON.stringify({contents:[{parts:[{text:"OK"}]}]})
+    });
+  }catch(e){ throw {code:"network"}; }
+  if(res.status===404) return false;
+  if(res.status===429) throw {code:"rate"};
+  if(res.status===400 || res.status===403) throw {code:"bad_key"};
+  if(!res.ok) throw {code:"http_"+res.status};
+  return true;
+}
+async function geminiDiscoverModel(key){
+  const names = await geminiListModels(key);
+  for(const cand of geminiCandidates(names)){
+    if(await geminiTestModel(key, cand)) return cand;
+  }
+  return null;
 }
 const VISIT_SCAN_PROMPT = "これは動物病院の領収書・診療明細の写真です。情報を抽出して、次の形式のJSONだけを返してください。説明文やコードフェンスは付けないでください。\n" +
   '{"date":"YYYY-MM-DD","clinic":"病院名","items":[{"name":"品目名","amount":金額の数値}],"gross":税込総額の数値,"paid":実際に支払った額の数値,"burden":保険が負担した額の数値,"weight":体重kgの数値,"next_date":"YYYY-MM-DD"}\n' +
