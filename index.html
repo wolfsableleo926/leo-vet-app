@@ -1744,12 +1744,21 @@ function openSettingsSheet(){
   });
 }
 
-const GEMINI_MODEL_PREFS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite"];
+const GEMINI_MODEL_PREFS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite"];
 function geminiModel(){ return (DB.settings && DB.settings.geminiModel) || GEMINI_MODEL_PREFS[0]; }
+/* fetch with a hard timeout: some models hang without ever answering,
+   and without this the scan would wait forever. */
+async function geminiFetch(url, opts, timeoutMs){
+  const ctl = new AbortController();
+  const timer = setTimeout(()=>ctl.abort(), timeoutMs || 30000);
+  try{ return await fetch(url, Object.assign({}, opts, {signal: ctl.signal})); }
+  catch(e){ if(e && e.name==="AbortError") throw {code:"timeout"}; throw {code:"network"}; }
+  finally{ clearTimeout(timer); }
+}
 async function geminiListModels(key){
   let res;
-  try{ res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", {headers:{"x-goog-api-key":key}}); }
-  catch(e){ throw {code:"network"}; }
+  try{ res = await geminiFetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", {headers:{"x-goog-api-key":key}}, 20000); }
+  catch(e){ throw e; }
   if(!res.ok){
     if(res.status===429) throw {code:"rate"};
     if(res.status===400 || res.status===403) throw {code:"bad_key"};
@@ -1760,14 +1769,14 @@ async function geminiListModels(key){
   return ((data && data.models) || [])
     .filter(m=> (m.supportedGenerationMethods || []).indexOf("generateContent") >= 0)
     .map(m=> String(m.name || "").replace(/^models\//, ""))
-    .filter(n=> n && !/image|tts|embedding|aqa|robotics/i.test(n));
+    .filter(n=> n && !/image|tts|embedding|aqa|robotics|-latest$/i.test(n));
 }
 function geminiCandidates(names){
   const out = [];
   for(const p of GEMINI_MODEL_PREFS){ if(names.indexOf(p) >= 0 && out.indexOf(p) < 0) out.push(p); }
   for(const n of names){ if(n.indexOf("flash") >= 0 && out.indexOf(n) < 0) out.push(n); }
   for(const n of names){ if(out.indexOf(n) < 0) out.push(n); }
-  return out;
+  return out.slice(0, 8);
 }
 /* A model can appear in the list yet refuse generation with 404
    (e.g. the 2.5 models are limited to projects that used them before),
@@ -1775,12 +1784,12 @@ function geminiCandidates(names){
 async function geminiTestModel(key, model){
   let res;
   try{
-    res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+    res = await geminiFetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
       method:"POST",
       headers:{"Content-Type":"application/json", "x-goog-api-key":key},
       body: JSON.stringify({contents:[{parts:[{text:"OK"}]}]})
-    });
-  }catch(e){ throw {code:"network"}; }
+    }, 15000);
+  }catch(e){ if(e && e.code==="timeout") return "skip"; throw e; }
   if(res.ok) return "ok";
   if(res.status===404) return "skip";
   if(res.status===503) return "busy";
@@ -1834,6 +1843,7 @@ function geminiErrorMessage(code){
     case "no_model": return "このAPIキーで使えるモデルが見つかりませんでした。Google AI Studioで発行したキーかどうか、設定で確認してください。";
     case "busy": return "Geminiが混み合っています。少し時間をおいてから、もう一度お試しください。";
     case "http_503": return "Geminiが混み合っています。少し時間をおいてから、もう一度お試しください。";
+    case "timeout": return "読み取りに時間がかかりすぎました。もう一度お試しください。";
     default: return "読み取りに失敗しました（"+esc(code||"不明なエラー")+"）。手入力でもそのまま登録できます。";
   }
 }
@@ -1844,8 +1854,8 @@ async function geminiExtract(kind, base64, mime){
     const req = buildGeminiRequest(kind, base64, mime, model);
     let res;
     try{
-      res = await fetch(req.url, {method:"POST", headers:{"Content-Type":"application/json", "x-goog-api-key":key}, body: JSON.stringify(req.body)});
-    }catch(e){ throw {code:"network"}; }
+      res = await geminiFetch(req.url, {method:"POST", headers:{"Content-Type":"application/json", "x-goog-api-key":key}, body: JSON.stringify(req.body)}, 60000);
+    }catch(e){ throw e; }
     if(!res.ok){
       if(res.status===429) throw {code:"rate"};
       if(res.status===400 || res.status===403) throw {code:"bad_key"};
@@ -1863,7 +1873,7 @@ async function geminiExtract(kind, base64, mime){
     /* 404 means this key cannot use the current model, and 503 means
        the model is temporarily overloaded. Either way, discover a
        model that actually answers, remember it, and retry once. */
-    if(err && (err.code==="http_404" || err.code==="http_503")){
+    if(err && (err.code==="http_404" || err.code==="http_503" || err.code==="timeout")){
       const found = await geminiDiscoverModel(key);
       if(!found) throw {code:"no_model"};
       if(!DB.settings) DB.settings = {geminiKey:""};
