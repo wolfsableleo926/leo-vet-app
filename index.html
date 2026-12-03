@@ -1604,7 +1604,8 @@ function openInsuranceSettings(p){
     rate:50, outDailyCap:"", outDays:"", inDailyCap:"", inDays:"", surgCap:"", surgCount:"", annualCap:""};
   openSheet("保険の契約設定", body=>{
     const planOpts = CATALOG.map(pl=>'<option value="'+pl.id+'"'+(Number(c.planId)===pl.id?" selected":"")+'>'+esc(pl.insurer+" "+pl.product_name+" "+pl.plan_name)+'</option>').join("");
-    body.innerHTML = '<form id="insForm">' +
+    body.innerHTML = '<div style="border:1px dashed var(--line);border-radius:11px;padding:10px;background:#FFFCF7;margin-bottom:12px"><div style="display:flex;gap:8px"><button type="button" class="btn sub" id="insScanBtn" style="margin-top:0;flex:1">📷 カメラで読み取る</button><button type="button" class="btn sub" id="insPickBtn" style="margin-top:0;flex:1">🖼 写真を選ぶ</button></div><div class="small" id="insScanStatus" style="margin-top:6px"></div><div class="small muted">保険証（カード）・保険会社のマイページのスクショ・証券の写真から自動入力されます（要Gemini APIキー）。写真は保存されません。</div></div>' +
+      '<form id="insForm">' +
       '<label class="fl">契約の選び方</label><select name="mode"><option value="plan"'+(c.mode==="plan"?" selected":"")+'>プラン一覧から選ぶ</option><option value="custom"'+(c.mode==="custom"?" selected":"")+'>カスタム（自分で入力）</option></select>' +
       '<div id="insPlanBox"><label class="fl">加入中のプラン</label><select name="planId">'+planOpts+'</select></div>' +
       '<div id="insCustomBox">' +
@@ -1624,6 +1625,40 @@ function openInsuranceSettings(p){
     const modeSel = body.querySelector("[name=mode]");
     const sync = ()=>{ $("#insPlanBox", body).style.display = modeSel.value==="plan"? "":"none"; $("#insCustomBox", body).style.display = modeSel.value==="custom"? "":"none"; };
     modeSel.addEventListener("change", sync); sync();
+    const setF = (name, val)=>{ if(val==null || val==="") return; const el = body.querySelector('[name="'+name+'"]'); if(el) el.value = val; };
+    const applyInsScan = (j)=>{
+      if(!j) return;
+      let matched = null;
+      if(j.plan_name){
+        const norm = s => String(s||"").replace(/\s+/g,"");
+        const target = norm(j.plan_name);
+        let best = 0;
+        for(const pl of CATALOG){
+          let score = 0;
+          if(pl.product_name && target.includes(norm(pl.product_name))) score += 3;
+          if(pl.insurer && target.includes(norm(pl.insurer.replace("第一","")))) score += 1;
+          const m = String(pl.plan_name).match(/(\d+)\s*%/);
+          if(m && j.rate != null && Number(m[1]) === Number(j.rate)) score += 3;
+          if(score > best){ best = score; matched = pl; }
+        }
+        if(best < 4) matched = null;
+      }
+      if(matched){
+        modeSel.value = "plan";
+        body.querySelector('[name="planId"]').value = matched.id;
+      } else {
+        modeSel.value = "custom";
+        setF("rate", j.rate); setF("annualCap", j.annual_cap);
+        setF("outDailyCap", j.out_daily_cap); setF("outDays", j.out_days);
+        setF("inDailyCap", j.in_daily_cap); setF("inDays", j.in_days);
+        setF("surgCap", j.surg_cap); setF("surgCount", j.surg_count);
+      }
+      sync();
+      setF("periodStart", j.period_start); setF("periodEnd", j.period_end);
+      setF("annualPremium", j.annual_premium);
+    };
+    $("#insScanBtn", body).addEventListener("click", ()=> runScan("insurance", $("#insScanStatus", body), applyInsScan, null, true));
+    $("#insPickBtn", body).addEventListener("click", ()=> runScan("insurance", $("#insScanStatus", body), applyInsScan, null, false));
     $("#insForm", body).addEventListener("submit", e=>{
       e.preventDefault();
       const f=e.target; const num = el => el.value===""? null : Number(el.value);
@@ -2075,12 +2110,15 @@ const LAB_SCAN_PROMPT = "これは動物病院の検査結果表の写真です�
 const VACCINE_SCAN_PROMPT = "これはペットのワクチン接種証明書（狂犬病予防注射済票・済証、混合ワクチンの接種証明書など）の写真です。情報を抽出して、次の形式のJSONだけを返してください。説明文やコードフェンスは付けないでください。\n" +
   '{"type":"ワクチンの種類","date":"YYYY-MM-DD","clinic":"病院名","next_date":"YYYY-MM-DD"}\n' +
   "種類は「狂犬病」「混合ワクチン（6種）」のように書いてください。dateは接種日、next_dateは証明書に次回接種日・有効期限の記載があればその日付です。読み取れない項目は null にしてください。";
+const INSURANCE_SCAN_PROMPT = "これはペット保険の契約内容が分かる画面・書類・カードの写真です（保険証（カード）、保険会社のマイページのスクリーンショット、契約内容確認書、保険証券など）。情報を抽出して、次の形式のJSONだけを返してください。説明文やコードフェンスは付けないでください。\n" +
+  '{"plan_name":"保険会社名・商品名・プラン名","rate":補償割合の数値,"period_start":"YYYY-MM-DD","period_end":"YYYY-MM-DD","annual_premium":年間保険料の数値,"annual_cap":年間補償限度額の数値,"out_daily_cap":通院1日あたり上限の数値,"out_days":通院の年間日数の数値,"in_daily_cap":入院1日あたり上限の数値,"in_days":入院の年間日数の数値,"surg_cap":手術1回あたり上限の数値,"surg_count":手術の年間回数の数値}\n' +
+  "金額にカンマや円記号は付けないでください。読み取れない項目は null にしてください。期間が「2025年12月10日〜2026年12月9日」のように書かれている場合は開始日と終了日に分けてください。";
 function buildGeminiRequest(kind, base64, mime, model){
   return {
     url: "https://generativelanguage.googleapis.com/v1beta/models/" + (model || geminiModel()) + ":generateContent",
     body: {
       contents: [{parts: [
-        {text: kind==="lab"? LAB_SCAN_PROMPT : (kind==="vaccine"? VACCINE_SCAN_PROMPT : VISIT_SCAN_PROMPT)},
+        {text: kind==="lab"? LAB_SCAN_PROMPT : (kind==="vaccine"? VACCINE_SCAN_PROMPT : (kind==="insurance"? INSURANCE_SCAN_PROMPT : VISIT_SCAN_PROMPT))},
         {inline_data: {mime_type: mime || "image/jpeg", data: base64}}
       ]}],
       generationConfig: {responseMimeType: "application/json", temperature: 0}
