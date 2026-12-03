@@ -50,9 +50,11 @@ a{color:var(--accent);}
 /* ---------- cards & sections ---------- */
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px;margin-top:14px;}
 .card h2{font-size:16px;color:var(--brown);}
-.sec-head{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;}
-.sec-head .chev{margin-left:auto;color:var(--muted);font-size:13px;flex:none;}
-.sec-summary{font-size:12.5px;color:var(--muted);font-weight:400;margin-left:2px;}
+.sec-head{cursor:pointer;user-select:none;}
+.sec-head .sec-top{display:flex;align-items:center;gap:8px;}
+.sec-head h2{white-space:nowrap;flex:none;}
+.sec-head .chev{margin-left:auto;color:var(--muted);font-size:13px;flex:none;white-space:nowrap;}
+.sec-summary{display:block;font-size:12.5px;color:var(--muted);font-weight:400;margin-top:3px;line-height:1.55;}
 .sec-body{margin-top:10px;}
 .hidden{display:none !important;}
 .muted{color:var(--muted);}
@@ -460,10 +462,9 @@ function bindHome(p){
 }
 function secHead(key, title, summary){
   const open = UI.openSecs[key];
-  return '<div class="sec-head" data-sec="'+key+'"><h2>'+title+'</h2>' +
-    (summary? '<span class="sec-summary">'+esc(summary)+'</span>' : '') +
+  return '<div class="sec-head" data-sec="'+key+'"><div class="sec-top"><h2>'+title+'</h2>' +
     '<span class="chev">'+(open?"▲ 閉じる":"▼ 開く")+'</span></div>' +
-    (open? "" : "");
+    (summary? '<span class="sec-summary">'+esc(summary)+'</span>' : '') + '</div>';
 }
 function clinicChips(pid){
   const seen=[]; const out=[];
