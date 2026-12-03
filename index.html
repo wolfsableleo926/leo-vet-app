@@ -1012,6 +1012,7 @@ function mergeLabsByDate(p, date){
 /* ================= pet form & photo ================= */
 let photoTargetPet = null; // pet object being edited (or draft)
 let photoDraft = null;     // dataURL chosen in editor, not yet saved
+let petPhotoPicking = false; // true while the system photo picker is open for the pet form
 function openPetForm(p){
   const isNew = !p;
   photoDraft = p? (p.photo||null) : null;
@@ -1028,7 +1029,7 @@ function openPetForm(p){
       '<label class="checkline"><input type="checkbox" name="memorial" '+(draft.memorial?"checked":"")+'> 虹組（お空に旅立った子）</label>' +
       '<label class="fl">命日</label><input type="date" name="memorialDate" value="'+esc(draft.memorialDate||"")+'">' +
       '<button class="btn btn-block" type="submit">'+(isNew? "登録する":"更新する")+'</button></form>';
-    $("#petPhotoPrev", body).addEventListener("click", ()=>{ photoTargetPet = draft; const st=$("#petPhotoStatus"); if(st) st.textContent="写真を読み込み中…"; $("#photoFile").click(); });
+    $("#petPhotoPrev", body).addEventListener("click", ()=>{ photoTargetPet = draft; petPhotoPicking = true; const st=$("#petPhotoStatus"); if(st) st.textContent="写真を読み込み中…"; $("#photoFile").click(); });
     $("#petForm", body).addEventListener("submit", e=>{
       e.preventDefault();
       const f=e.target;
@@ -1056,7 +1057,11 @@ function centerCropDataURL(img){
 }
 function initPhotoEditor(){
   const fileInput = $("#photoFile");
+  const clearPickStatus = ()=>{ petPhotoPicking = false; const st=$("#petPhotoStatus"); if(st) st.textContent=""; };
+  fileInput.addEventListener("cancel", clearPickStatus);
+  window.addEventListener("focus", ()=>{ if(petPhotoPicking) setTimeout(()=>{ if(petPhotoPicking && !fileInput.files.length) clearPickStatus(); }, 600); });
   fileInput.addEventListener("change", ()=>{
+    petPhotoPicking = false;
     const file = fileInput.files[0]; fileInput.value="";
     if(!file) return;
     /* Read the file as a data URL in parallel (fallback source), and load the
