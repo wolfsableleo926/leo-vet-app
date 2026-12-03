@@ -206,6 +206,7 @@ select.period-sel{width:auto;padding:6px 9px;font-size:13.5px;}
 .welcome-hero{text-align:center;padding:26px 8px 6px;}
 .welcome-hero .big{font-size:21px;font-weight:800;color:var(--brown);}
 .footer-note{margin-top:26px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7;}
+.author-link{display:block;text-align:center;margin:12px 0 28px;color:var(--accent);font-weight:700;font-size:13.5px;text-decoration:none;}
 </style>
 </head>
 <body>
@@ -410,6 +411,7 @@ function render(){
   h += renderLabs(p);
   h += renderVisitList(p);
   h += '<div class="footer-note">データはこのブラウザの中（localStorage）にだけ保存されます。<br>他の端末やブラウザとは共有されません。</div>';
+  h += '<a class="author-link" href="https://www.instagram.com/wolfsableleo926/" target="_blank" rel="noopener">🐾 制作者 レオのInstagram @wolfsableleo926</a>';
   app.innerHTML = h;
   bindHome(p);
 }
@@ -421,7 +423,8 @@ function renderWelcome(app){
     '<p class="small muted">記録はこのブラウザの中にだけ保存されます。空の状態から始まります。</p>' +
     '<button class="btn btn-block" id="firstPetBtn">ペットを登録する</button>' +
     '<button class="btn sub btn-block" id="welcomeSetBtn">⚙ 設定（Gemini APIキー）</button></div>' +
-    '<div class="footer-note">データはこのブラウザの中（localStorage）にだけ保存されます。</div>';
+    '<div class="footer-note">データはこのブラウザの中（localStorage）にだけ保存されます。</div>' +
+    '<a class="author-link" href="https://www.instagram.com/wolfsableleo926/" target="_blank" rel="noopener">🐾 制作者 レオのInstagram @wolfsableleo926</a>';
   $("#firstPetBtn").addEventListener("click", ()=> openPetForm(null));
   $("#welcomeSetBtn").addEventListener("click", ()=> openSettingsSheet());
 }
