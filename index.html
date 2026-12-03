@@ -364,7 +364,7 @@ function inferSymptom(v){
 }
 
 /* ================= home rendering ================= */
-const UI = { yearSel: null, openSecs: {ins:false, cmp:false, med:true, vac:false, lab:false} };
+const UI = { yearSel: null, openSecs: {ins:false, cmp:false, med:false, vac:false, lab:false, vis:true} };
 function sexIcon(sex){
   if(sex==="♂") return '<svg class="sex-ic" viewBox="0 0 24 24" fill="none" stroke="#2B7CD3" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="14" r="5.2"/><path d="M13.8 10.2 20 4M14.5 4H20v5.5"/></svg>';
   if(sex==="♀") return '<svg class="sex-ic" viewBox="0 0 24 24" fill="none" stroke="#D3567F" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="9" r="5.2"/><path d="M12 14.2V21M8.8 17.8h6.4"/></svg>';
@@ -393,12 +393,12 @@ function render(){
     '</div></div>' +
     '<div class="head-actions"><button class="icon-btn" id="calBtn" aria-label="カレンダー">📅</button><button class="icon-btn" id="setBtn" aria-label="設定">⚙</button></div></div>';
   h += renderYearCard(p);
-  h += renderVisitList(p);
   h += renderInsuranceRemaining(p);
   h += renderInsuranceCompare(p);
   h += renderMeds(p);
   h += renderVaccines(p);
   h += renderLabs(p);
+  h += renderVisitList(p);
   h += '<div class="footer-note">データはこのブラウザの中（localStorage）にだけ保存されます。<br>他の端末やブラウザとは共有されません。</div>';
   app.innerHTML = h;
   bindHome(p);
@@ -519,13 +519,17 @@ function visitCardHtml(v){
 }
 function renderVisitList(p){
   const list = visitsOf(p.id);
-  let h = '<div class="card"><div class="row"><h2>通院記録</h2><span class="muted small">'+list.length+'件</span></div>' +
-    '<button class="btn btn-block" id="addVisitBtn">＋ 通院を記録</button>';
-  if(!list.length) h += '<div class="empty-note">まだ記録がありません</div>';
-  for(const v of list.slice(0,60)) h += visitCardHtml(v);
-  if(list.length>60) h += '<div class="small muted" style="margin-top:8px">直近60件を表示しています</div>';
-  h += '</div>';
-  return h;
+  const open = UI.openSecs.vis;
+  const total = list.reduce((s,v)=> s+(Number(v.paid)||0), 0);
+  let h = '<div class="card">' + secHead("vis", "通院記録", list.length? list.length+"件・"+yen(total) : "");
+  if(open){
+    h += '<div class="sec-body"><button class="btn btn-block" id="addVisitBtn">＋ 通院を記録</button>';
+    if(!list.length) h += '<div class="empty-note">まだ記録がありません</div>';
+    for(const v of list.slice(0,60)) h += visitCardHtml(v);
+    if(list.length>60) h += '<div class="small muted" style="margin-top:8px">直近60件を表示しています</div>';
+    h += '</div>';
+  }
+  return h + '</div>';
 }
 function openVisitDetail(v, opts){
   opts = opts||{};
