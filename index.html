@@ -752,7 +752,7 @@ function renderVisitList(p){
     const rxh = prescriptionHistory(p.id);
     const tab = all.length? UI.visTab : "list";
     if(all.length){
-      h += '<div class="vis-tabs"><button type="button" class="cmp-tab'+(tab!=="rx"?" on":"")+'" data-vistab="list">記録</button><button type="button" class="cmp-tab'+(tab==="rx"?" on":"")+'" data-vistab="rx">お薬履歴</button></div>';
+      h += '<div class="vis-tabs"><button type="button" class="cmp-tab'+(tab!=="rx"?" on":"")+'" data-vistab="list">通院の記録</button><button type="button" class="cmp-tab'+(tab==="rx"?" on":"")+'" data-vistab="rx">お薬の記録</button></div>';
     }
     h += '<div id="visTabList"' + (tab==="rx"? ' style="display:none"' : '') + '>';
     if(years.length > 1){
