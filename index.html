@@ -235,6 +235,12 @@ body.has-banner #app{padding-bottom:200px;}
 #installBanner .ib-x{background:none;border:none;color:var(--muted);font-size:15px;cursor:pointer;padding:4px;}
 body.has-banner{padding-bottom:86px;}
 .cmp-tabs{display:flex;gap:6px;margin:-4px -14px 12px;padding:10px 14px;position:sticky;top:110px;z-index:5;background:var(--card);border-bottom:1px solid var(--line);}
+.ins-cost{background:var(--accent-soft);border-radius:12px;padding:10px 12px;margin:8px 0 14px;}
+.ins-bar{height:10px;border-radius:5px;background:var(--accent-soft);overflow:hidden;margin-top:5px;}
+.ins-bar>div{height:100%;background:#68785A;border-radius:5px;}
+.ins-remain{color:#5C7052;font-weight:800;font-size:16.5px;margin:3px 0 13px;}
+.rank-row.current{border:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);border-radius:12px;background:#FFF8EE;padding-left:8px;padding-right:8px;margin:5px 0;}
+.cur-chip{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;}
 .cmp-tab{flex:1;padding:8px 2px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer;font-family:inherit;}
 .cmp-tab.on{background:var(--accent);border-color:var(--accent);color:#fff;}
 #ptr-ind{position:fixed;top:0;left:50%;transform:translate(-50%,-58px);background:var(--brown);color:#fff;padding:8px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:300;box-shadow:var(--shadow);opacity:0;pointer-events:none;white-space:nowrap;}
@@ -1618,13 +1624,24 @@ function renderInsuranceRemaining(p){
       h += '<div class="empty-note">契約が未設定です。自分の契約（プランまたはカスタム）を設定すると、残りの日数・回数・金額を表示します</div>';
     } else {
       const t = r.terms;
+      let gAll = 0, pdAll = 0;
+      for(const v of visitsOf(p.id)){ if(v.date>=t.periodStart && v.date<=t.periodEnd){ gAll += visitGross(v); pdAll += Number(v.paid)||0; } }
+      const barBlock = (label, usedTxt, limit, usedVal, remainTxt)=> {
+        let s = '<div class="row"><b>'+label+'</b><span class="muted small">'+usedTxt+'</span></div>';
+        if(limit !== null && limit !== undefined) s += '<div class="ins-bar"><div style="width:'+(limit>0? Math.min(100, Math.round(usedVal/limit*100)) : 100)+'%"></div></div>';
+        return s + '<div class="ins-remain">'+remainTxt+'</div>';
+      };
+      const remTxt = (remain, unit)=> remain===null? "制限はありません" : (remain>0? "あと"+remain+unit+"使えます" : "上限に達しています");
       h += '<div class="small muted">'+esc(t.label)+' ／ 期間 '+dispDate(t.periodStart)+'〜'+dispDate(t.periodEnd)+'</div>' +
-      '<table class="kv">' +
-      '<tr><td class="k">通院</td><td>'+(r.outRemain===null? "日数制限なし" : 'あと <b>'+r.outRemain+'日</b>')+'<span class="muted small">（使用 '+r.used.out+'日）</span></td></tr>' +
-      '<tr><td class="k">入院</td><td>'+(r.inRemain===null? "日数制限なし" : 'あと <b>'+r.inRemain+'日</b>')+'<span class="muted small">（使用 '+r.used.inn+'日）</span></td></tr>' +
-      '<tr><td class="k">手術</td><td>'+(r.surgRemain===null? "回数制限なし" : 'あと <b>'+r.surgRemain+'回</b>')+'<span class="muted small">（使用 '+r.used.surg+'回）</span></td></tr>' +
-      '<tr><td class="k">補償額</td><td>'+(r.amountRemain===null? "年間上限なし" : 'あと <b>'+yen(r.amountRemain)+'</b>')+'<span class="muted small">（保険負担合計 '+yen(r.used.burden)+'）</span></td></tr>' +
-      '</table><p class="small muted">記録された保険負担額からの目安です。</p>';
+      '<div class="ins-cost"><div class="small" style="font-weight:700;color:var(--brown);margin-bottom:4px">この保険期間の医療費</div>' +
+      '<div class="row"><span>保険適用前</span><b>'+yen(gAll)+'</b></div>' +
+      '<div class="row"><span>保険の負担</span><b style="color:#5C7052">-'+yen(r.used.burden)+'</b></div>' +
+      '<div class="row"><span>実際払った額</span><b>'+yen(pdAll)+'</b></div></div>' +
+      barBlock("通院", r.used.out+"日 使用 / "+(t.outDays==null? "制限なし" : t.outDays+"日まで"), t.outDays, r.used.out, remTxt(r.outRemain, "日")) +
+      barBlock("入院", r.used.inn+"日 使用 / "+(t.inDays==null? "制限なし" : t.inDays+"日まで"), t.inDays, r.used.inn, remTxt(r.inRemain, "日")) +
+      barBlock("手術", r.used.surg+"回 使用 / "+(t.surgCount==null? "制限なし" : t.surgCount+"回まで"), t.surgCount, r.used.surg, remTxt(r.surgRemain, "回")) +
+      barBlock("年間の補償額", "保険負担 "+yen(r.used.burden)+" / "+(t.annualCap==null? "上限なし" : yen(t.annualCap)+"まで"), t.annualCap, r.used.burden, r.amountRemain===null? "年間上限はありません" : (r.amountRemain>0? "あと"+yen(r.amountRemain)+"使えます" : "上限に達しています")) +
+      '<p class="small muted">記録された保険負担額からの目安です。</p>';
     }
     h += '<button class="btn sub btn-block" id="insSettingBtn">契約を設定する</button></div>';
   }
@@ -1767,7 +1784,7 @@ function premiumAtAge(plan, age){
   }
   return {ok:false, reason: plan.age_premium_note || "この年齢の保険料が公開情報で確認できないため、この年齢の予測には含まれません"};
 }
-const CMP = {period:null, age:10, disease:"dental", tab:"rank"};
+const CMP = {period:null, age:10, disease:null, tab:"rank"};
 /* Premium years for the all-period view: counted from the span between the
    first and last recorded visit (e.g. Dec 2022 - Oct 2026 = 4 years),
    not from the number of calendar years that happen to have records. */
@@ -1871,7 +1888,7 @@ function renderInsuranceCompare(p){
         '</div>' +
         '<p class="small muted">自己負担＋保険料の「実質負担」で比較しています。保険料は小型犬の料率表の例です。「現在の契約」は記録にある実際の保険負担で計算し、それ以外はプランの条件からの試算です。</p>' +
         '<h3 style="color:var(--brown);margin-top:12px">ランキング（'+(pr.kind==="YEAR"? pr.year+"年" : pr.kind==="AVG"? "平均の年" : "全期間")+')</h3>' +
-        results.map((r,i)=> '<div class="rank-row'+(i===0?" top":"")+'" data-plan="'+r.plan.id+'"><span class="rank-no">'+(i+1)+'</span><div class="grow"><b>'+esc(r.plan.insurer)+'</b> '+esc(r.plan.product_name)+' '+esc(r.plan.plan_name)+'<div class="small muted">保険金 '+yen(r.payout)+' ／ 保険料 '+yen(r.premium)+'</div></div><b>'+yen(r.total)+'</b></div>').join("") +
+        results.map((r,i)=>{ const cur = t && t.plan && r.plan.id===t.plan.id; return '<div class="rank-row'+(i===0?" top":"")+(cur?" current":"")+'" data-plan="'+r.plan.id+'"><span class="rank-no">'+(i+1)+'</span><div class="grow"><b>'+esc(r.plan.insurer)+'</b> '+esc(r.plan.product_name)+' '+esc(r.plan.plan_name)+(cur? '<span class="cur-chip">現在の契約</span>' : '')+'<div class="small muted">保険金 '+yen(r.payout)+' ／ 保険料 '+yen(r.premium)+'</div></div><b>'+yen(r.total)+'</b></div>'; }).join("") +
         '</div>';
       }
     }
@@ -1896,7 +1913,8 @@ function ageForecastHtml(p){
     '<div class="row"><span class="small muted">年齢</span><select class="period-sel" id="cmpAge">' +
     Array.from({length:16},(_,i)=>i+5).map(a=>'<option value="'+a+'"'+(a===age?" selected":"")+'>'+a+'歳</option>').join("") + '</select>' +
     '<span class="small muted">'+esc(years[0]||"")+'年の使い方のままの場合</span></div>';
-  h += rows.slice(0,10).map((r,i)=> '<div class="rank-row'+(i===0?" top":"")+'" data-plan="'+r.plan.id+'"><span class="rank-no">'+(i+1)+'</span><div class="grow"><b>'+esc(r.plan.insurer)+'</b> '+esc(r.plan.product_name)+' '+esc(r.plan.plan_name)+'<div class="small muted">保険金 '+yen(r.payout)+' ／ 保険料 '+yen(r.premium)+'</div></div><b>'+yen(r.total)+'</b></div>').join("");
+  const ctAge = contractTerms(contractOf(p.id)); const curAgeId = ctAge && ctAge.plan? ctAge.plan.id : null;
+  h += rows.slice(0,10).map((r,i)=>{ const cur = curAgeId!==null && r.plan.id===curAgeId; return '<div class="rank-row'+(i===0?" top":"")+(cur?" current":"")+'" data-plan="'+r.plan.id+'"><span class="rank-no">'+(i+1)+'</span><div class="grow"><b>'+esc(r.plan.insurer)+'</b> '+esc(r.plan.product_name)+' '+esc(r.plan.plan_name)+(cur? '<span class="cur-chip">現在の契約</span>' : '')+'<div class="small muted">保険金 '+yen(r.payout)+' ／ 保険料 '+yen(r.premium)+'</div></div><b>'+yen(r.total)+'</b></div>'; }).join("");
   if(rows.length){
     const best = rows[0];
     const nYears = age-5+1;
@@ -1910,9 +1928,14 @@ function ageForecastHtml(p){
   return h;
 }
 function diseaseHtml(){
-  const d = DISEASES.find(x=>x.key===CMP.disease) || DISEASES[0];
+  const d = DISEASES.find(x=>x.key===CMP.disease);
   let h = '<h3 style="color:var(--brown)">病気・治療から見る補償</h3><div>' +
     DISEASES.map(x=>'<button class="chip'+(x.key===CMP.disease?" on":"")+'" data-disease="'+x.key+'">'+esc(x.label)+'</button>').join("") + '</div>';
+  if(!d){
+    h += '<p class="small muted">病気・治療を選ぶと、その病気が補償されるかをプランごとに表示します。選ばれているものをもう一度押すと一覧に戻ります。</p>';
+    h += CATALOG.map(pl=> '<div class="rank-row" data-plan="'+pl.id+'"><div class="grow"><b>'+esc(pl.insurer)+'</b> '+esc(pl.product_name)+' '+esc(pl.plan_name)+'<div class="small muted">補償割合 '+pl.coverage_rate+'% ／ 年保険料 '+yen(pl.annual_premium)+'</div></div></div>').join("");
+    return h;
+  }
   const order = {covered:0, conditional:1, excluded:2, unknown:3};
   const rows = CATALOG.map(pl=>{
     const ci = (pl.coverage_items||[]).find(c=>c.key===d.key) || {status:"unknown", note:""};
@@ -1975,7 +1998,7 @@ function bindInsuranceHome(p){
     }
   }));
   const age = $("#cmpAge"); if(age) age.addEventListener("change", ()=>{ CMP.age = Number(age.value); render(); });
-  $$("[data-disease]").forEach(b=> b.addEventListener("click", ()=>{ CMP.disease = b.dataset.disease; render(); }));
+  $$("[data-disease]").forEach(b=> b.addEventListener("click", ()=>{ CMP.disease = (CMP.disease === b.dataset.disease)? null : b.dataset.disease; render(); }));
   $$("[data-plan]").forEach(r=> r.addEventListener("click", ()=>{ const pl = planById(r.dataset.plan); if(pl) openPlanDetail(pl); }));
 }
 
