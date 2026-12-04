@@ -14,7 +14,7 @@
 :root{
   --brown:#6B4226; --brown2:#8A5A33; --accent:#A9743F; --accent-soft:#F3E4D3;
   --bg:#FBF6EF; --card:#FFFFFF; --ink:#3E2A1A; --muted:#9A7B5F; --line:#EBDCC8;
-  --red:#C0392B; --green:#2E7D4F; --amber:#B7791F; --chip:#F7EEDD; --petH:57px;
+  --red:#C0392B; --green:#2E7D4F; --amber:#B7791F; --chip:#F7EEDD; --petH:57px; --shrink:0;
   --shadow:0 2px 10px rgba(107,66,38,.10);
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -32,22 +32,16 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink);}
 a{color:var(--accent);}
 
 /* ---------- header / pet profile ---------- */
-.pet-head{display:flex;align-items:flex-start;gap:12px;position:sticky;top:env(safe-area-inset-top, 0px);z-index:8;background:var(--bg);margin:-8px -14px 10px;padding:12px 14px 8px;border-bottom:1px solid transparent;}
-.pet-head.compact{align-items:center;padding-top:7px;padding-bottom:7px;border-bottom-color:var(--line);}
-.pet-head.compact .pet-photo,.pet-head.compact .pet-photo-none{width:42px;height:42px;font-size:18px;border-width:2px;}
-.pet-head.compact .pet-meta{display:none;}
-.pet-head.compact .pet-name{font-size:19px;}
-.pet-head.compact .icon-btn{width:36px;height:36px;font-size:16px;}
-.pet-head.compact .icon-btn svg{width:18px;height:18px;}
-.pet-photo{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--accent-soft);background:var(--accent-soft);flex:none;}
-.pet-photo-none{width:76px;height:76px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:30px;flex:none;border:3px solid var(--accent-soft);}
+.pet-head{display:flex;align-items:flex-start;gap:12px;position:sticky;top:env(safe-area-inset-top, 0px);z-index:8;background:var(--bg);margin:-8px -14px 10px;padding:calc(12px - 5px * var(--shrink)) 14px calc(8px - 1px * var(--shrink));border-bottom:1px solid color-mix(in srgb, var(--line) calc(var(--shrink) * 100%), transparent);}
+.pet-photo{width:calc(76px - 34px * var(--shrink));height:calc(76px - 34px * var(--shrink));border-radius:50%;object-fit:cover;border:3px solid var(--accent-soft);border-width:calc(3px - 1px * var(--shrink));background:var(--accent-soft);flex:none;}
+.pet-photo-none{width:calc(76px - 34px * var(--shrink));height:calc(76px - 34px * var(--shrink));border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:calc(30px - 12px * var(--shrink));flex:none;border:3px solid var(--accent-soft);border-width:calc(3px - 1px * var(--shrink));}
 .pet-name-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-.pet-name{font-size:24px;font-weight:800;color:var(--brown);}
+.pet-name{font-size:calc(24px - 5px * var(--shrink));font-weight:800;color:var(--brown);}
 .caret-btn{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--brown);}
-.pet-meta{color:var(--muted);font-size:13px;margin-top:2px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.pet-meta{color:var(--muted);font-size:13px;margin-top:2px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;overflow:hidden;max-height:calc(72px * (1 - var(--shrink)));opacity:calc(1 - var(--shrink) * 1.6);}
 .sex-ic{width:15px;height:15px;vertical-align:-2px;}
 .head-actions{margin-left:auto;display:flex;gap:8px;}
-.icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);font-size:19px;display:flex;align-items:center;justify-content:center;color:var(--brown);}
+.icon-btn{width:calc(42px - 6px * var(--shrink));height:calc(42px - 6px * var(--shrink));border-radius:50%;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);font-size:calc(19px - 3px * var(--shrink));display:flex;align-items:center;justify-content:center;color:var(--brown);}
 .icon-btn svg{width:21px;height:21px;display:block;}
 .welcome-gear svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px;}
 .inapp-note{position:relative;background:#FFF6E0;border:1.5px solid #E7C46A;border-radius:14px;padding:12px 14px;margin-bottom:12px;}
@@ -2399,23 +2393,23 @@ function applyVisitScan(body, obj){
 }
 
 /* ================= pull to refresh ================= */
-(function initPetHeadCompact(){
-  /* Evaluate only after scrolling settles, with hysteresis (compact at
-     120+, expand at 40-), so the header height change cannot feed back
-     into the scroll position and flicker during a scroll. */
-  let timer = null;
+(function initPetHeadShrink(){
+  /* The header shrinks continuously with the scroll position: --shrink
+     goes 0 (full size) to 1 (compact) over the first 64px of scrolling,
+     and the CSS interpolates sizes from it. A pure function of scrollY,
+     so there is no toggle state to flicker. */
+  let ticking = false;
   const apply = ()=>{
-    const ph = document.querySelector(".pet-head");
-    if(!ph) return;
+    ticking = false;
     const y = window.scrollY || 0;
-    if(y >= 120) ph.classList.add("compact");
-    else if(y <= 40) ph.classList.remove("compact");
+    const t = Math.max(0, Math.min(1, y / 64));
+    document.documentElement.style.setProperty("--shrink", t.toFixed(3));
   };
   window.__applyPetHeadCompact = apply;
   window.addEventListener("scroll", ()=>{
-    if(timer) clearTimeout(timer);
-    timer = setTimeout(apply, 100);
+    if(!ticking){ ticking = true; requestAnimationFrame(apply); }
   }, {passive:true});
+  apply();
 })();
 (function initEdgeSwipeGuard(){
   let sx = null, sy = null;
