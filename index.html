@@ -2066,6 +2066,7 @@ function openDiaryView(date){
     }
     h += '<div class="diary-paper">' + (d.text? esc(d.text).replace(/\n/g, "<br>") : '<span class="muted">メモは書かれていません</span>') + '</div>' +
       '<button type="button" class="btn btn-block" id="diaryShareBtn" style="margin-top:14px">📤 画像でシェア</button>' +
+      '<div class="small muted" style="margin-top:6px">共有シートで「画像を保存」を押すと、写真アプリに保存されます。</div>' +
       '<button type="button" class="btn sub btn-block" id="diaryEditBtn">編集する</button>';
     body.innerHTML = h;
     $("#diaryShareBtn", body).addEventListener("click", async (ev)=>{
@@ -2175,11 +2176,11 @@ function openDiarySheet(date){
       }
       h += '<label class="fl">日付</label><input type="date" id="diaryDate" value="'+esc(curDate)+'">' +
         '<label class="fl">その日のメモ</label><textarea id="diaryText" rows="4" placeholder="例：ドッグランでたくさん走った。ごはんも完食！">'+esc(draft.text)+'</textarea>' +
-        '<label class="fl">写真（最大4枚）</label>' +
+        '<label class="fl">写真（1枚まで）</label>' +
         '<div class="diary-grid" id="diaryGrid">' + draft.photos.map((u,i)=> '<span class="diary-cell"><img src="'+u+'" alt=""><button type="button" class="diary-del" data-deldia="'+i+'">×</button></span>').join("") + '</div>' +
         '<button type="button" class="btn sub btn-block" id="diaryAddPhoto" style="margin-top:10px">＋ 写真を追加</button>' +
-        '<input type="file" id="diaryFile" accept="image/*" multiple style="display:none">' +
-        '<div class="small muted" style="margin-top:6px">写真は1日4枚までです。小さく圧縮して保存しますが、ブラウザの容量には限りがあります。アップロードした写真や記録は、自分のスマホのブラウザの中にだけ保存され、他人に見られることはありません。</div>' +
+        '<input type="file" id="diaryFile" accept="image/*" style="display:none">' +
+        '<div class="small muted" style="margin-top:6px">写真は1日1枚までです。小さく圧縮して保存しますが、ブラウザの容量には限りがあります。アップロードした写真や記録は、自分のスマホのブラウザの中にだけ保存され、他人に見られることはありません。</div>' +
         '<button type="button" class="btn btn-block" id="diarySave">保存する</button>' +
         (diaryOn(curDate)? '<button type="button" class="btn danger btn-block" id="diaryDelete">この日記を削除</button>' : '');
       body.innerHTML = h;
@@ -2201,9 +2202,8 @@ function openDiarySheet(date){
         const files = Array.prototype.slice.call(e.target.files||[]);
         draft.text = $("#diaryText", body).value;
         for(const f of files){
-          if(draft.photos.length>=4) break;
           const u = await fileToResizedDataUrl(f, 1000, 0.82);
-          if(u) draft.photos.push(u);
+          if(u){ draft.photos = [u]; break; }
         }
         e.target.value = "";
         renderForm();
