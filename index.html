@@ -389,7 +389,7 @@ function vaccinesOf(pid){ return DB.vaccines.filter(v=>v.petId===pid).slice().so
 function labsOf(pid){ return DB.labs.filter(l=>l.petId===pid).slice().sort((a,b)=> b.date<a.date? -1 : 1); }
 function eventsOf(pid){ return DB.events.filter(e=>e.petId===pid); }
 function weightsOf(pid){ return DB.weights.filter(w=>w.petId===pid); }
-function diaryOn(date){ return DB.diaries.find(d=>d.date===date) || null; }
+function diaryById(id){ return DB.diaries.find(d=>String(d.id)===String(id)) || null; }
 function diaryPetIds(d){ return d.petIds || (d.petId? [d.petId] : []); }
 function visitGross(v){ if(v.gross!=null && v.gross!=="") return Number(v.gross)||0; return (Number(v.paid)||0)+(Number(v.burden)||0); }
 
@@ -1780,7 +1780,7 @@ function renderCalDayDetail(events){
   if(diaryBtn) diaryBtn.addEventListener("click", ()=> openDiarySheet(CAL.sel));
   $$("[data-caldiary]", box).forEach(el=> el.addEventListener("click", ()=>{
     const d = DB.diaries.find(x=>x.id===el.dataset.caldiary);
-    if(d) openDiaryView(d.date);
+    if(d) openDiaryView(d.id);
   }));
   $$("[data-calvisit]", box).forEach(el=> el.addEventListener("click", ()=>{
     const v = DB.visits.find(x=>x.id===el.dataset.calvisit);
@@ -2055,37 +2055,22 @@ function fileToResizedDataUrl(file, maxDim, quality){
     img.src = url;
   });
 }
-function openDiaryView(date){
-  const d = diaryOn(date); if(!d) return;
-  openSheet("思い出", body=>{
-    const names = diaryPetIds(d).map(id=>petById(id)).filter(Boolean).map(p=>p.name).join("・");
-    let h = '<div class="small muted">'+dispDateFull(date)+'</div>' +
-      '<div style="margin:6px 0 4px;font-size:16px"><b>'+esc(names)+'</b> の思い出</div>';
-    if(d.photos && d.photos.length){
-      h += '<div class="diary-view-photos" style="margin-top:8px">' + d.photos.map(u=>'<img src="'+u+'" alt="">').join("") + '</div>';
-    }
-    h += '<div class="diary-paper">' + (d.text? esc(d.text).replace(/\n/g, "<br>") : '<span class="muted">メモは書かれていません</span>') + '</div>' +
+function openDiaryView(id){
+  const d = diaryById(id);
+  if(!d) return;
+  const names = diaryPetIds(d).map(pid=>{ const p = petById(pid); return p? p.name : ""; }).filter(Boolean).join("・");
+  openSheet(body=>{
+    body.innerHTML =
+      '<h2 style="font-size:19px">'+dispDateFull(d.date)+'</h2>' +
+      '<div style="font-weight:700;font-size:16px;margin-bottom:10px">'+esc(names)+' の思い出</div>' +
+      (d.photos && d.photos.length? '<div class="diary-view-photos">'+d.photos.map(u=>'<img src="'+u+'">').join("")+'</div>' : "") +
+      (d.text? '<div class="diary-paper">'+esc(d.text)+'</div>' : "") +
       '<button type="button" class="btn btn-block" id="diaryShareBtn" style="margin-top:14px">📤 画像でシェア</button>' +
       '<div class="small muted" style="margin-top:6px">共有シートで「画像を保存」を押すと、写真アプリに保存されます。</div>' +
-      '<button type="button" class="btn sub btn-block" id="diaryEditBtn">編集する</button>';
-    body.innerHTML = h;
-    $("#diaryShareBtn", body).addEventListener("click", async (ev)=>{
-      const btn = ev.currentTarget; btn.disabled = true; const old = btn.textContent; btn.textContent = "画像を作っています…";
-      try{ await shareDiaryImage(d); }catch(e){ alert("画像を作れませんでした"); }
-      btn.disabled = false; btn.textContent = old;
-    });
-    $("#diaryEditBtn", body).addEventListener("click", ()=> openDiarySheet(date));
+      '<button type="button" class="btn sub btn-block" id="diaryEditBtn" style="margin-top:10px">編集する</button>';
+    body.querySelector("#diaryEditBtn").addEventListener("click", ()=>openDiarySheet(d.date, d.id));
+    body.querySelector("#diaryShareBtn").addEventListener("click", ()=>shareDiaryImage(d));
   });
-}
-function loadImgEl(srcUrl){
-  return new Promise(res=>{ const im = new Image(); im.onload = ()=> res(im); im.onerror = ()=> res(null); im.src = srcUrl; });
-}
-function roundRectPath(ctx, x, y, w, h, r){
-  ctx.beginPath();
-  ctx.moveTo(x+r, y);
-  ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r);
-  ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r);
-  ctx.closePath();
 }
 async function shareDiaryImage(d){
   try{ await document.fonts.load('40px "Zen Kurenaido"'); await document.fonts.load('46px "Zen Kurenaido"'); }catch(e){}
@@ -2156,84 +2141,74 @@ async function shareDiaryImage(d){
     body.innerHTML = '<img src="'+url+'" style="width:100%;border-radius:12px" alt=""><div class="small muted" style="margin-top:8px">画像を長押しすると保存できます。保存した画像をInstagramやLINEでシェアしてください。</div>';
   });
 }
-function openDiarySheet(date){
-  let curDate = date;
-  const first = diaryOn(date);
-  const cp = pet();
-  let selPets = first? diaryPetIds(first).slice() : (cp? [cp.id] : []);
-  const draft = { text: first? (first.text||"") : "", photos: first? (first.photos||[]).slice() : [] };
-  openSheet("思い出日記", body=>{
-    function loadDate(dstr){
-      const d2 = diaryOn(dstr);
-      selPets = d2? diaryPetIds(d2).slice() : (cp? [cp.id] : []);
-      draft.text = d2? (d2.text||"") : "";
-      draft.photos = d2? (d2.photos||[]).slice() : [];
-    }
-    function renderForm(){
-      let h = "";
-      if(DB.pets.length>1){
-        h += '<div class="small muted" style="margin-bottom:4px">この思い出の犬（複数選べます）</div><div class="wt-pets">' + DB.pets.map(x=> '<button type="button" class="wt-chip'+(selPets.indexOf(x.id)>=0? " on":"")+'" data-dpet="'+x.id+'">'+(x.photo? '<img src="'+x.photo+'" alt="">' : '<span class="wt-paw">🐾</span>')+esc(x.name)+'</button>').join("") + '</div>';
+function openDiarySheet(date, diaryId){
+  const existing = diaryId? diaryById(diaryId) : null;
+  let curDate = existing? existing.date : date;
+  let selPets = new Set(existing? diaryPetIds(existing) : [DB.currentPetId]);
+  const draft = { text: existing? (existing.text||"") : "", photos: existing? [...(existing.photos||[])] : [] };
+  openSheet(body=>{
+    const chips = DB.pets.map(pt=>{
+      const on = selPets.has(pt.id);
+      return '<button type="button" class="wt-chip'+(on? " on":"")+'" data-dpet="'+pt.id+'">'+(pt.photo? '<img src="'+pt.photo+'">':"🐾")+' '+esc(pt.name)+'</button>';
+    }).join("");
+    body.innerHTML =
+      '<h2>📖 思い出日記</h2>' +
+      '<form id="diaryForm">' +
+      '<label class="fl">日付</label><input type="date" id="diaryDate" value="'+curDate+'" required>' +
+      '<label class="fl">この思い出の子（複数選べます）</label><div class="wt-pets">'+chips+'</div>' +
+      '<label class="fl">思い出メモ</label>' +
+      '<textarea id="diaryText" placeholder="今日の様子や思い出を書いてね" style="min-height:110px">'+esc(draft.text)+'</textarea>' +
+      '<label class="fl">写真（1枚まで）</label>' +
+      '<div id="diaryPhotos"></div>' +
+      '<button type="button" class="btn sub btn-block" id="diaryAddPhoto" style="margin-top:8px">🖼 写真を選ぶ</button>' +
+      '<input type="file" id="diaryFile" accept="image/*" style="display:none">' +
+      '<div class="small muted" style="margin-top:6px">写真は思い出1件につき1枚までです。小さく圧縮して保存しますが、ブラウザの容量には限りがあります。アップロードした写真や記録は、自分のスマホのブラウザの中にだけ保存され、他人に見られることはありません。</div>' +
+      '<button class="btn btn-block" style="margin-top:14px">保存する</button>' +
+      (existing? '<button type="button" class="btn danger btn-block" id="diaryDel" style="margin-top:8px">この思い出を削除</button>' : "") +
+      '</form>';
+    const renderPhotos = ()=>{
+      const box = body.querySelector("#diaryPhotos");
+      box.innerHTML = draft.photos.map((u,ix)=>'<span class="thumb-wrap"><img class="thumb" src="'+u+'"><button type="button" class="thumb-x" data-dph="'+ix+'">×</button></span>').join("");
+      box.querySelectorAll("[data-dph]").forEach(b=>b.addEventListener("click", ()=>{ draft.photos.splice(Number(b.dataset.dph),1); renderPhotos(); }));
+    };
+    renderPhotos();
+    body.querySelectorAll("[data-dpet]").forEach(b=>b.addEventListener("click", ()=>{
+      const id = b.dataset.dpet;
+      if(selPets.has(id)){ if(selPets.size>1) selPets.delete(id); }
+      else selPets.add(id);
+      b.classList.toggle("on", selPets.has(id));
+    }));
+    const fileEl = body.querySelector("#diaryFile");
+    body.querySelector("#diaryAddPhoto").addEventListener("click", ()=>fileEl.click());
+    fileEl.addEventListener("change", async ()=>{
+      const files = [...(fileEl.files||[])];
+      fileEl.value = "";
+      for(const f of files){
+        const u = await fileToResizedDataUrl(f, 1000, 0.82);
+        if(u){ draft.photos = [u]; break; }
       }
-      h += '<label class="fl">日付</label><input type="date" id="diaryDate" value="'+esc(curDate)+'">' +
-        '<label class="fl">その日のメモ</label><textarea id="diaryText" rows="4" placeholder="例：ドッグランでたくさん走った。ごはんも完食！">'+esc(draft.text)+'</textarea>' +
-        '<label class="fl">写真（1枚まで）</label>' +
-        '<div class="diary-grid" id="diaryGrid">' + draft.photos.map((u,i)=> '<span class="diary-cell"><img src="'+u+'" alt=""><button type="button" class="diary-del" data-deldia="'+i+'">×</button></span>').join("") + '</div>' +
-        '<button type="button" class="btn sub btn-block" id="diaryAddPhoto" style="margin-top:10px">＋ 写真を追加</button>' +
-        '<input type="file" id="diaryFile" accept="image/*" style="display:none">' +
-        '<div class="small muted" style="margin-top:6px">写真は1日1枚までです。小さく圧縮して保存しますが、ブラウザの容量には限りがあります。アップロードした写真や記録は、自分のスマホのブラウザの中にだけ保存され、他人に見られることはありません。</div>' +
-        '<button type="button" class="btn btn-block" id="diarySave">保存する</button>' +
-        (diaryOn(curDate)? '<button type="button" class="btn danger btn-block" id="diaryDelete">この日記を削除</button>' : '');
-      body.innerHTML = h;
-      $$("[data-dpet]", body).forEach(b=> b.addEventListener("click", ()=>{
-        const id = b.dataset.dpet;
-        const i = selPets.indexOf(id);
-        if(i>=0){ if(selPets.length>1) selPets.splice(i,1); }
-        else selPets.push(id);
-        draft.text = $("#diaryText", body).value;
-        renderForm();
-      }));
-      $("#diaryDate", body).addEventListener("change", e=>{
-        curDate = e.target.value || curDate;
-        loadDate(curDate);
-        renderForm();
-      });
-      $("#diaryAddPhoto", body).addEventListener("click", ()=> $("#diaryFile", body).click());
-      $("#diaryFile", body).addEventListener("change", async e=>{
-        const files = Array.prototype.slice.call(e.target.files||[]);
-        draft.text = $("#diaryText", body).value;
-        for(const f of files){
-          const u = await fileToResizedDataUrl(f, 1000, 0.82);
-          if(u){ draft.photos = [u]; break; }
-        }
-        e.target.value = "";
-        renderForm();
-      });
-      $$("[data-deldia]", body).forEach(b=> b.addEventListener("click", ()=>{
-        draft.text = $("#diaryText", body).value;
-        draft.photos.splice(Number(b.dataset.deldia), 1);
-        renderForm();
-      }));
-      $("#diarySave", body).addEventListener("click", ()=>{
-        const text = $("#diaryText", body).value.trim();
-        const ex = diaryOn(curDate);
-        if(!text && !draft.photos.length){
-          if(ex){ if(!confirm("メモも写真も空です。この日記を削除しますか？")) return;
-            DB.diaries = DB.diaries.filter(x=>x.id!==ex.id); }
-          else { alert("メモを書くか、写真を追加してください"); return; }
-        } else if(ex){ ex.petIds = selPets.slice(); delete ex.petId; ex.text = text; ex.photos = draft.photos.slice(); }
-        else DB.diaries.push({id: uid(), date: curDate, petIds: selPets.slice(), text: text, photos: draft.photos.slice()});
-        saveDB(); closeAllSheets(); refreshCalendar();
-      });
-      const del = $("#diaryDelete", body);
-      if(del) del.addEventListener("click", ()=>{
-        if(confirm("この日記を削除します。よろしいですか？")){
-          const ex = diaryOn(curDate);
-          if(ex) DB.diaries = DB.diaries.filter(x=>x.id!==ex.id);
-          saveDB(); closeAllSheets(); refreshCalendar();
-        }
-      });
-    }
-    renderForm();
+      renderPhotos();
+    });
+    body.querySelector("#diaryDate").addEventListener("change", e=>{ curDate = e.target.value; });
+    const delBtn = body.querySelector("#diaryDel");
+    if(delBtn) delBtn.addEventListener("click", ()=>{
+      if(!confirm("この思い出を削除しますか？")) return;
+      DB.diaries = DB.diaries.filter(d=>String(d.id)!==String(existing.id));
+      saveDB(); closeAllSheets(); refreshCalendar();
+    });
+    body.querySelector("#diaryForm").addEventListener("submit", e=>{
+      e.preventDefault();
+      const text = body.querySelector("#diaryText").value.trim();
+      if(!text && !draft.photos.length){ alert("メモか写真を入れてください"); return; }
+      const petIds = DB.pets.filter(pt=>selPets.has(pt.id)).map(pt=>pt.id);
+      if(existing){
+        existing.date = curDate; existing.petIds = petIds; existing.text = text; existing.photos = draft.photos;
+        delete existing.petId;
+      } else {
+        DB.diaries.push({id:uid(), date:curDate, petIds, text, photos:draft.photos});
+      }
+      saveDB(); closeAllSheets(); refreshCalendar();
+    });
   });
 }
 function shiftMonth(dir){
