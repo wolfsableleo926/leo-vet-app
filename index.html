@@ -45,7 +45,7 @@ a{color:var(--accent);}
 .head-right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:none;}
 .head-right .head-actions{margin-left:0;}
 .pet-head .grow{min-width:0;}
-.weight-pill{display:inline-flex;flex-direction:column;align-items:center;gap:0;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:5px 12px;font-family:inherit;cursor:pointer;box-shadow:var(--shadow);color:var(--brown);white-space:nowrap;line-height:1.25;}
+.weight-pill{display:inline-flex;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 13px;font-family:inherit;cursor:pointer;box-shadow:var(--shadow);color:var(--brown);white-space:nowrap;line-height:1.25;}
 .weight-pill .wp-w{font-weight:800;font-size:15px;white-space:nowrap;}
 .weight-pill .wp-ic{font-size:11px;margin-right:2px;}
 .weight-pill .wp-d{font-size:10.5px;color:var(--muted);font-weight:700;white-space:nowrap;}
@@ -1863,8 +1863,7 @@ function weightPillHtml(p){
   const hist = weightHistory(p.id);
   const cur = hist[hist.length-1];
   if(!cur) return '<button class="weight-pill" id="weightPill"><span class="wp-t">⚖️ 体重を記録</span></button>';
-  const md = Number(cur.date.slice(5,7)) + "/" + Number(cur.date.slice(8,10));
-  return '<button class="weight-pill" id="weightPill"><span class="wp-w"><span class="wp-ic">⚖️</span>' + fmtKg(cur.weight) + 'kg</span><span class="wp-d">' + md + '</span></button>';
+  return '<button class="weight-pill" id="weightPill"><span class="wp-w"><span class="wp-ic">⚖️</span>' + fmtKg(cur.weight) + 'kg</span></button>';
 }
 function weightChartSvg(hist){
   const W=330, H=150, pl=10, pr=10, pt=18, pb=22;
