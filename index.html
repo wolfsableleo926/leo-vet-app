@@ -1798,10 +1798,23 @@ function renderCalUpcoming(events){
     const p = petById(it.ev.petId);
     h += '<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line);'+(it.ev.eventId? "cursor:pointer":"")+'" '+(it.ev.eventId? 'data-calevent="'+it.ev.eventId+'"':"")+'><span class="small muted" style="flex:none">'+dispDate(it.date)+'</span><span><b>'+esc(p? p.name:"")+'</b> の '+esc(it.ev.label)+'</span>'+(it.ev.eventId? '<span class="right muted">›</span>':'')+'</div>';
   }
+  const diaries = DB.diaries.slice().sort((a,b)=> a.date<b.date? 1 : -1);
+  if(diaries.length){
+    h += '</div><div class="card" style="margin-top:12px"><h2>📖 思い出</h2>';
+    for(const d of diaries){
+      const names = diaryPetIds(d).map(id=>{ const p = petById(id); return p? p.name : ""; }).filter(Boolean).join("・");
+      const thumbs = (d.photos&&d.photos.length)? '<span class="diary-thumbs">'+d.photos.slice(0,3).map(u=>'<img src="'+u+'" alt="">').join("")+'</span>' : "";
+      h += '<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line);cursor:pointer" data-caldiarylist="'+d.id+'"><span class="small muted" style="flex:none">'+dispDate(d.date)+'</span><span><b>'+esc(names)+'</b>'+(d.text? '　'+esc(d.text.slice(0,30))+(d.text.length>30? "…":"") : "")+thumbs+'</span><span class="right muted">›</span></div>';
+    }
+  }
   box.innerHTML = h + '</div>';
   $$("[data-calevent]", box).forEach(el=> el.addEventListener("click", ()=>{
     const ev = DB.events.find(x=>x.id===el.dataset.calevent);
     if(ev) openEventForm(ev);
+  }));
+  $$("[data-caldiarylist]", box).forEach(el=> el.addEventListener("click", ()=>{
+    const d = DB.diaries.find(x=>x.id===el.dataset.caldiarylist);
+    if(d) openDiarySheet(d.date);
   }));
 }
 function openCalendar(){
