@@ -270,8 +270,8 @@ select.period-sel{width:auto;padding:6px 9px;font-size:13.5px;}
 .author-link{display:flex;align-items:center;justify-content:center;gap:9px;margin:12px 0 28px;color:var(--accent);font-weight:700;font-size:13.5px;text-decoration:none;}
 .author-mini{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--accent);font-weight:700;font-size:12px;text-decoration:none;}
 .author-mini img{width:20px;height:20px;border-radius:50%;object-fit:cover;}
-.sheet-credit{padding:18px 4px 2px;}
-.cal-credit{padding:18px 4px 2px;}
+.sheet-credit{padding:6px 4px 0;}
+.cal-credit{padding:6px 4px 0;}
 .wt-pets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
 .wt-chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px 5px 6px;font-family:inherit;font-weight:700;font-size:13px;color:var(--ink);cursor:pointer;}
 .wt-chip img{width:22px;height:22px;border-radius:50%;object-fit:cover;}
@@ -603,7 +603,7 @@ function authorMiniHtml(){
   return '<a class="author-mini" href="https://www.instagram.com/wolfsableleo926/" target="_blank" rel="noopener"><img src="'+AUTHOR_PHOTO+'" alt="">制作者 レオのInstagram @wolfsableleo926</a>';
 }
 function authorFootHtml(){
-  return authorMiniHtml() + '<div class="small muted" style="text-align:center;margin-top:5px">ご意見・ご要望はInstagramのDMへお願いします</div>';
+  return authorLinkHtml();
 }
 function authorLinkHtml(){
   return '<a class="author-link" href="https://www.instagram.com/wolfsableleo926/" target="_blank" rel="noopener"><img class="author-ava" src="'+AUTHOR_PHOTO+'" alt=""><span>制作者 レオのInstagram @wolfsableleo926</span></a>' +
