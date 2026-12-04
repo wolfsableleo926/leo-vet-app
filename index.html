@@ -2059,9 +2059,8 @@ function openDiaryView(id){
   const d = diaryById(id);
   if(!d) return;
   const names = diaryPetIds(d).map(pid=>{ const p = petById(pid); return p? p.name : ""; }).filter(Boolean).join("・");
-  openSheet(body=>{
+  openSheet(dispDateFull(d.date), body=>{
     body.innerHTML =
-      '<h2 style="font-size:19px">'+dispDateFull(d.date)+'</h2>' +
       '<div style="font-weight:700;font-size:16px;margin-bottom:10px">'+esc(names)+' の思い出</div>' +
       (d.photos && d.photos.length? '<div class="diary-view-photos">'+d.photos.map(u=>'<img src="'+u+'">').join("")+'</div>' : "") +
       (d.text? '<div class="diary-paper">'+esc(d.text)+'</div>' : "") +
@@ -2146,13 +2145,12 @@ function openDiarySheet(date, diaryId){
   let curDate = existing? existing.date : date;
   let selPets = new Set(existing? diaryPetIds(existing) : [DB.currentPetId]);
   const draft = { text: existing? (existing.text||"") : "", photos: existing? [...(existing.photos||[])] : [] };
-  openSheet(body=>{
+  openSheet("思い出日記", body=>{
     const chips = DB.pets.map(pt=>{
       const on = selPets.has(pt.id);
       return '<button type="button" class="wt-chip'+(on? " on":"")+'" data-dpet="'+pt.id+'">'+(pt.photo? '<img src="'+pt.photo+'">':"🐾")+' '+esc(pt.name)+'</button>';
     }).join("");
     body.innerHTML =
-      '<h2>📖 思い出日記</h2>' +
       '<form id="diaryForm">' +
       '<label class="fl">日付</label><input type="date" id="diaryDate" value="'+curDate+'" required>' +
       '<label class="fl">この思い出の子（複数選べます）</label><div class="wt-pets">'+chips+'</div>' +
