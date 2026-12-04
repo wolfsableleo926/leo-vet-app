@@ -99,6 +99,7 @@ a{color:var(--accent);}
 .btn.sm{padding:5px 12px;font-size:13px;}
 .btn:disabled{opacity:.45;}
 .btn-block{width:100%;margin-top:10px;}
+.sticky-add{position:sticky;z-index:5;transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;}
 
 .chip{display:inline-flex;align-items:center;background:var(--chip);border:1px solid var(--line);color:var(--brown);border-radius:999px;padding:4px 11px;font-size:13px;margin:0 6px 6px 0;cursor:pointer;}
 .chip.on{background:var(--brown);color:#fff;border-color:var(--brown);}
@@ -476,6 +477,8 @@ function render(){
   app.innerHTML = h;
   const cmpHeadEl = app.querySelector('.sec-head[data-sec="cmp"]'), cmpTabsEl = app.querySelector('.cmp-tabs');
   if(cmpHeadEl && cmpTabsEl) cmpTabsEl.style.top = "calc(env(safe-area-inset-top, 0px) + var(--petH, 0px) + " + cmpHeadEl.offsetHeight + "px)";
+  const visHeadEl = app.querySelector('.sec-head[data-sec="vis"]'), addVisitBtnEl = app.querySelector('#addVisitBtn');
+  if(visHeadEl && addVisitBtnEl) addVisitBtnEl.style.top = "calc(env(safe-area-inset-top, 0px) + var(--petH, 0px) + " + visHeadEl.offsetHeight + "px)";
   const phEl = app.querySelector('.pet-head');
   if(window.__applySlimBar) window.__applySlimBar();
   bindHome(p);
@@ -716,7 +719,7 @@ function renderVisitList(p){
   const total = list.reduce((s,v)=> s+(Number(v.paid)||0), 0);
   let h = '<div class="card">' + secHead("vis", "🏥 通院記録", list.length? list.length+"件・"+yen(total) : "");
   {
-    h += '<div class="sec-body" data-secbody="vis"' + (open? '' : ' style="display:none"') + '><button class="btn btn-block" id="addVisitBtn">＋ 通院を記録</button>';
+    h += '<div class="sec-body" data-secbody="vis"' + (open? '' : ' style="display:none"') + '><button class="btn btn-block sticky-add" id="addVisitBtn">＋ 通院を記録</button>';
     if(!list.length) h += '<div class="empty-note">まだ通院記録がありません<br><span class="small">上の「＋ 通院を記録」ボタンから、病院でもらった明細を記録できます</span></div>';
     for(const v of list.slice(0,60)) h += visitCardHtml(v);
     if(list.length>60) h += '<div class="small muted" style="margin-top:8px">直近60件を表示しています</div>';
