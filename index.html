@@ -2179,7 +2179,7 @@ function openDiarySheet(date){
         '<div class="diary-grid" id="diaryGrid">' + draft.photos.map((u,i)=> '<span class="diary-cell"><img src="'+u+'" alt=""><button type="button" class="diary-del" data-deldia="'+i+'">×</button></span>').join("") + '</div>' +
         '<button type="button" class="btn sub btn-block" id="diaryAddPhoto" style="margin-top:10px">＋ 写真を追加</button>' +
         '<input type="file" id="diaryFile" accept="image/*" multiple style="display:none">' +
-        '<div class="small muted" style="margin-top:6px">写真は小さく圧縮して保存します。容量の都合で、写真は全部で数十枚までが目安です。</div>' +
+        '<div class="small muted" style="margin-top:6px">写真は1日4枚までです。小さく圧縮して保存しますが、ブラウザの容量には限りがあります。アップロードした写真や記録は、自分のスマホのブラウザの中にだけ保存され、他人に見られることはありません。</div>' +
         '<button type="button" class="btn btn-block" id="diarySave">保存する</button>' +
         (diaryOn(curDate)? '<button type="button" class="btn danger btn-block" id="diaryDelete">この日記を削除</button>' : '');
       body.innerHTML = h;
