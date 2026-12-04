@@ -63,7 +63,7 @@ a{color:var(--accent);}
 /* ---------- cards & sections ---------- */
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px;margin-top:14px;}
 .card h2{font-size:16px;color:var(--brown);}
-.sec-head{cursor:pointer;user-select:none;}
+.sec-head{cursor:pointer;user-select:none;position:sticky;top:env(safe-area-inset-top, 0px);z-index:6;background:var(--card);margin:-14px -14px 0;padding:14px 14px 9px;border-radius:16px 16px 0 0;border-bottom:1px solid var(--line);}
 .sec-head .sec-top{display:flex;align-items:center;gap:8px;}
 .sec-head h2{white-space:nowrap;flex:none;}
 .sec-head .chev{margin-left:auto;color:var(--muted);font-size:13px;flex:none;white-space:nowrap;}
