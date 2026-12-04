@@ -795,12 +795,31 @@ function openDoseForm(p, m){
     });
   });
 }
+function prescribedNames(petId){
+  const seen = new Set(); const out = [];
+  const vs = visitsOf(petId).slice().sort((a,b)=> a.date<b.date? 1:-1);
+  for(const v of vs){
+    for(const line of (v.details||"").split("\n")){
+      const t = line.trim();
+      if(!t.startsWith("処方：")) continue;
+      for(const part of t.slice(3).split(/[・、]/)){
+        const s = part.trim().replace(/（[^）]*）/g, "").trim();
+        if(s && !seen.has(s)){ seen.add(s); out.push(s); }
+      }
+    }
+  }
+  return out;
+}
 function openMedForm(p, m){
   const isNew = !m;
   m = m || {name:"", monthsFrom:1, monthsTo:12, stock:0, standing:false, doseDay:1};
+  const rxNames = isNew? prescribedNames(p.id).filter(n=> !medsOf(p.id).some(x=> x.name===n)) : [];
+  const rxHtml = rxNames.length? '<div class="small muted" style="margin:8px 0 5px">病院でもらった薬から選ぶ</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px">' +
+    rxNames.map(n=> '<button type="button" class="chip rx-chip" style="margin:0" data-name="'+esc(n)+'">💊 '+esc(n)+'</button>').join("") + '</div>' : "";
   openSheet(isNew? "薬を追加" : "薬を編集", body=>{
     body.innerHTML = '<form id="medForm">' +
       '<label class="fl">薬の名前</label><input type="text" name="name" value="'+esc(m.name)+'" required placeholder="例：クレデリオ錠">' +
+      rxHtml +
       '<label class="checkline"><input type="checkbox" name="standing" '+(m.standing?"checked":"")+'> 常備薬（必要なときにあげる薬）</label>' +
       '<div class="form-row"><div><label class="fl">あげる月（開始）</label><input type="number" min="1" max="12" name="monthsFrom" value="'+(m.monthsFrom||1)+'"></div>' +
       '<div><label class="fl">あげる月（終了）</label><input type="number" min="1" max="12" name="monthsTo" value="'+(m.monthsTo||12)+'"></div></div>' +
@@ -809,6 +828,9 @@ function openMedForm(p, m){
       '<button class="btn btn-block" type="submit">'+(isNew? "追加する":"更新する")+'</button>' +
       (isNew? "" : '<button class="btn danger btn-block" type="button" id="delMedBtn">この薬を削除</button>') +
       '</form>';
+    body.querySelectorAll(".rx-chip").forEach(ch=> ch.addEventListener("click", ()=>{
+      const inp = body.querySelector('[name="name"]'); if(inp) inp.value = ch.dataset.name || "";
+    }));
     $("#medForm", body).addEventListener("submit", e=>{
       e.preventDefault();
       const f=e.target;
