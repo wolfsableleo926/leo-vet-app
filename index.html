@@ -2278,6 +2278,25 @@ function applyVisitScan(body, obj){
 }
 
 /* ================= pull to refresh ================= */
+(function initEdgeSwipeGuard(){
+  let sx = null, sy = null;
+  document.addEventListener("touchstart", e=>{
+    const t = e.touches && e.touches[0]; if(!t){ sx = null; return; }
+    const w = window.innerWidth || 0;
+    sx = (t.clientX <= 24 || t.clientX >= w - 24) ? t.clientX : null;
+    sy = t.clientY;
+  }, {passive:true});
+  document.addEventListener("touchmove", e=>{
+    if(sx == null) return;
+    if(document.querySelector(".sheet-wrap")) return;
+    const t = e.touches && e.touches[0]; if(!t) return;
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    if(Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) && e.cancelable) e.preventDefault();
+  }, {passive:false});
+  document.addEventListener("touchend", ()=>{ sx = null; }, {passive:true});
+  document.addEventListener("touchcancel", ()=>{ sx = null; }, {passive:true});
+})();
+
 (function initPullToRefresh(){
   const ind = document.createElement("div");
   ind.id = "ptr-ind";
@@ -2352,7 +2371,7 @@ function applyVisitScan(body, obj){
 document.addEventListener("click", (e)=>{
   if(e.target && e.target.id === "inappNoteX"){ inappDismissed = true; const n = document.getElementById("inappNote"); if(n) n.remove(); }
 });
-if(window.navigator.standalone){ document.body.classList.add("standalone"); try{ history.pushState(null, "", location.href); }catch(e){} }
+if(window.navigator.standalone){ document.body.classList.add("standalone"); }
 DB = loadDB();
 if(!DB.currentPetId && DB.pets.length) DB.currentPetId = DB.pets[0].id;
 initPhotoEditor();
