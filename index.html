@@ -784,6 +784,47 @@ function nextDoseInfo(p, m){
   }
   return {date:null, last:last};
 }
+function icsEsc(s){ return String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
+function doseDatesFor(p, m, count){
+  const out = [];
+  const doses = dosesOf(p.id).filter(d=>d.medId===m.id);
+  const today = todayStr();
+  let y = Number(today.slice(0,4)), mo = Number(today.slice(5,7));
+  for(let i=0;i<48 && out.length<count;i++){
+    const mm = ((mo-1+i)%12)+1, yy = y + Math.floor((mo-1+i)/12);
+    if(mm < (m.monthsFrom||1) || mm > (m.monthsTo||12)) continue;
+    const lastDay = new Date(yy, mm, 0).getDate();
+    const cand = yy+"-"+pad2(mm)+"-"+pad2(Math.min(m.doseDay||1, lastDay));
+    if(cand < today) continue;
+    if(doses.some(d=> d.date.slice(0,7)===cand.slice(0,7))) continue;
+    out.push(cand);
+  }
+  return out;
+}
+function buildDoseIcs(p){
+  const monthly = medsOf(p.id).filter(medIsMonthly);
+  const stamp = new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
+  let ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Leo Vet App//JP\r\nCALSCALE:GREGORIAN\r\n";
+  for(const m of monthly){
+    for(const d of doseDatesFor(p, m, 12)){
+      const dt = d.replace(/-/g,"");
+      ics += "BEGIN:VEVENT\r\nUID:"+m.id+"-"+dt+"@leo-vet-app\r\nDTSTAMP:"+stamp+"\r\nDTSTART:"+dt+"T090000\r\nDTEND:"+dt+"T093000\r\nSUMMARY:"+icsEsc("💊 "+p.name+"に"+m.name+"をあげる")+"\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\n";
+    }
+  }
+  return ics + "END:VCALENDAR\r\n";
+}
+async function shareDoseCalendar(p){
+  const ics = buildDoseIcs(p);
+  const fname = "予防薬カレンダー.ics";
+  try{
+    const file = new File([ics], fname, {type:"text/calendar"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file]}); return; }
+  }catch(e){ if(e && e.name==="AbortError") return; }
+  const a = document.createElement("a");
+  a.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+  a.download = fname;
+  document.body.appendChild(a); a.click(); a.remove();
+}
 function renderMeds(p){
   const open = UI.openSecs.med;
   const meds = medsOf(p.id);
@@ -798,7 +839,9 @@ function renderMeds(p){
   let h = '<div class="card">' + secHead("med", "💊 予防・駆虫薬と常備薬", summary);
   if(open){
     h += '<div class="sec-body">';
-    if(nextBest) h += '<div class="next-banner">💊 次回の予防薬は '+dispDate(nextBest.date)+'（'+esc(nextBest.med.name)+'）</div>';
+    if(nextBest) h += '<div class="next-banner">💊 次回の予防薬は '+dispDate(nextBest.date)+'（'+esc(nextBest.med.name)+'）</div>' +
+      '<button type="button" class="btn sub btn-block" id="doseCalBtn" style="margin-top:8px">📅 投与日をカレンダーに追加（通知用）</button>' +
+      '<p class="small muted" style="margin:6px 0 2px">カレンダーに登録すると、投与日にカレンダーアプリから通知が届きます（今後12回分まとめて登録）。</p>';
     if(!meds.length) h += '<div class="empty-note">まだ薬が登録されていません<br><span class="small">下の「＋ 薬を追加」から、予防薬や常備薬を登録できます</span></div>';
     meds.forEach((m, idx)=>{
       const doses = dosesOf(p.id).filter(d=>d.medId===m.id).sort((a,b)=> a.date<b.date? -1:1);
@@ -1382,6 +1425,7 @@ function bindHomeSections(p){
     const v = DB.visits.find(x=>x.id===c.dataset.vid); if(v) openVisitDetail(v);
   }));
   $$("[data-dose]").forEach(b=> b.addEventListener("click", ()=>{ const m=DB.meds.find(x=>x.id===b.dataset.dose); if(m) openDoseForm(p, m); }));
+  const dcb = $("#doseCalBtn"); if(dcb) dcb.addEventListener("click", ()=> shareDoseCalendar(p));
   $$("[data-mededit]").forEach(b=> b.addEventListener("click", ()=>{ const m=DB.meds.find(x=>x.id===b.dataset.mededit); if(m) openMedForm(p, m); }));
   $$("[data-stockadj]").forEach(b=> b.addEventListener("click", ()=>{
     const m=DB.meds.find(x=>x.id===b.dataset.stockadj); if(!m) return;
