@@ -85,6 +85,9 @@ a{color:var(--accent);}
 .vf-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
 .vf-chip{border:1px solid var(--line);background:var(--card);color:var(--brown);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;}
 .vf-chip.on{background:var(--brown);color:#fff;border-color:var(--brown);}
+.vis-tabs{display:flex;gap:6px;margin-top:12px;}
+.rx-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer;}
+.rx-name{font-weight:700;color:var(--brown);}
 .hidden{display:none !important;}
 .muted{color:var(--muted);}
 .small{font-size:12.5px;}
@@ -435,7 +438,7 @@ function inferSymptom(v){
 }
 
 /* ================= home rendering ================= */
-const UI = { yearSel: null, yearOpen: false, openSecs: {ins:false, cmp:false, med:false, vac:false, lab:false, vis:true} };
+const UI = { yearSel: null, yearOpen: false, visTab: "list", openSecs: {ins:false, cmp:false, med:false, vac:false, lab:false, vis:true} };
 function sexIcon(sex){
   if(sex==="♂") return '<svg class="sex-ic" viewBox="0 0 24 24" fill="none" stroke="#2B7CD3" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="14" r="5.2"/><path d="M13.8 10.2 20 4M14.5 4H20v5.5"/></svg>';
   if(sex==="♀") return '<svg class="sex-ic" viewBox="0 0 24 24" fill="none" stroke="#D3567F" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="9" r="5.2"/><path d="M12 14.2V21M8.8 17.8h6.4"/></svg>';
@@ -725,6 +728,12 @@ function renderVisitList(p){
   let h = '<div class="card">' + secHead("vis", "🏥 通院記録", summary);
   {
     h += '<div class="sec-body" data-secbody="vis"' + (open? '' : ' style="display:none"') + '><button class="btn btn-block" id="addVisitBtn">＋ 通院を記録</button>';
+    const rxh = prescriptionHistory(p.id);
+    const tab = all.length? UI.visTab : "list";
+    if(all.length){
+      h += '<div class="vis-tabs"><button type="button" class="cmp-tab'+(tab!=="rx"?" on":"")+'" data-vistab="list">記録</button><button type="button" class="cmp-tab'+(tab==="rx"?" on":"")+'" data-vistab="rx">お薬履歴</button></div>';
+    }
+    h += '<div id="visTabList"' + (tab==="rx"? ' style="display:none"' : '') + '>';
     if(years.length > 1){
       h += '<div class="vf-chips"><button type="button" class="vf-chip'+(vf==="ALL"?" on":"")+'" data-vf="ALL">全期間</button>' +
         years.map(y=> '<button type="button" class="vf-chip'+(vf===y?" on":"")+'" data-vf="'+y+'">'+y+'年</button>').join("") + '</div>';
@@ -733,6 +742,11 @@ function renderVisitList(p){
     else if(!list.length) h += '<div class="empty-note">その年の記録はありません</div>';
     for(const v of list.slice(0,60)) h += visitCardHtml(v);
     if(list.length>60) h += '<div class="small muted" style="margin-top:8px">直近60件を表示しています</div>';
+    h += '</div>';
+    h += '<div id="visTabRx"' + (tab!=="rx"? ' style="display:none"' : '') + '>';
+    if(!rxh.length) h += '<div class="empty-note">まだ処方薬の記録がありません<br><span class="small">通院記録の明細に「処方：薬の名前」と入っている記録から自動で集計します</span></div>';
+    rxh.forEach((e,i)=>{ h += '<div class="rx-row" data-rxh="'+i+'"><span class="rx-name">'+esc(e.name)+'</span><span class="small muted">最終 '+dispDate(e.lastDate)+'・'+e.count+'回</span></div>'; });
+    h += '</div>';
     h += '</div>';
   }
   return h + '</div>';
@@ -934,6 +948,31 @@ function prescribedNames(petId){
       }
     }
   }
+  return out;
+}
+
+function prescriptionHistory(petId){
+  const map = new Map();
+  for(const v of visitsOf(petId)){
+    const inVisit = new Set();
+    for(const line of (v.details||"").split("\n")){
+      const t = line.trim();
+      if(!t.startsWith("処方：")) continue;
+      for(const part of t.slice(3).split(/[・、]/)){
+        const s = part.trim().replace(/（[^）]*）/g, "").trim();
+        if(s) inVisit.add(s);
+      }
+    }
+    for(const name of inVisit){
+      if(!map.has(name)) map.set(name, {name, count:0, lastDate:"", visits:[]});
+      const e = map.get(name);
+      e.count++;
+      if(v.date > e.lastDate) e.lastDate = v.date;
+      e.visits.push({date: v.date, clinic: v.clinic||""});
+    }
+  }
+  const out = [...map.values()];
+  out.sort((x,y)=> (y.lastDate<x.lastDate? -1 : y.lastDate>x.lastDate? 1 : x.name.localeCompare(y.name, "ja")));
   return out;
 }
 function openMedForm(p, m){
@@ -1422,6 +1461,23 @@ function showPhotoEditor(){
 function bindHomeSections(p){
 
   const av = $("#addVisitBtn"); if(av) av.addEventListener("click", ()=> openVisitForm(null));
+  $$("[data-vistab]").forEach(b=> b.addEventListener("click", ()=>{
+    UI.visTab = b.dataset.vistab;
+    $$("[data-vistab]").forEach(x=> x.classList.toggle("on", x.dataset.vistab===UI.visTab));
+    const l = $("#visTabList"), r = $("#visTabRx");
+    if(l) l.style.display = UI.visTab==="rx"? "none":"";
+    if(r) r.style.display = UI.visTab==="rx"? "":"none";
+  }));
+  $$("[data-rxh]").forEach(row=> row.addEventListener("click", ()=>{
+    const e = prescriptionHistory(p.id)[Number(row.dataset.rxh)];
+    if(!e) return;
+    openSheet(e.name+" の処方履歴", body=>{
+      let h = '<div class="card" style="margin-top:0">';
+      for(const v of e.visits) h += '<div class="rx-row" style="cursor:default"><span>'+dispDate(v.date)+'</span><span class="small muted">'+esc(v.clinic||"")+'</span></div>';
+      h += '<div class="small muted" style="margin-top:8px">合計 '+e.count+'回</div></div>';
+      body.innerHTML = h;
+    });
+  }));
   $$("[data-vf]").forEach(b=> b.addEventListener("click", ()=>{
     DB.settings = DB.settings || {};
     DB.settings.visFilter = DB.settings.visFilter || {};
