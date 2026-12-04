@@ -6,6 +6,9 @@
 <title>ペット病院記録</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kurenaido&display=swap" rel="stylesheet">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="病院記録">
@@ -231,8 +234,9 @@ textarea{min-height:64px;resize:vertical;}
 .diary-thumbs{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;}
 .diary-thumbs img{width:46px;height:46px;border-radius:8px;object-fit:cover;}
 .diary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;}
+#diaryText{font-family:"Zen Kurenaido","Hiragino Maru Gothic ProN",sans-serif;font-size:16.5px;line-height:1.9;}
 .diary-view-photos img{width:100%;border-radius:14px;display:block;margin-bottom:8px;}
-.diary-paper{margin-top:10px;background-color:#FFFDF6;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;font-size:15.5px;line-height:31px;color:var(--ink);background-image:repeating-linear-gradient(transparent, transparent 30px, #EFE0CB 31px);background-position:0 8px;min-height:80px;}
+.diary-paper{font-family:"Zen Kurenaido","Hiragino Maru Gothic ProN",sans-serif;margin-top:10px;background-color:#FFFDF6;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;font-size:15.5px;line-height:31px;color:var(--ink);background-image:repeating-linear-gradient(transparent, transparent 30px, #EFE0CB 31px);background-position:0 8px;min-height:80px;}
 .diary-cell{position:relative;}
 .diary-cell img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;}
 .diary-del{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:none;background:#B3261E;color:#fff;font-size:13px;line-height:1;cursor:pointer;box-shadow:var(--shadow);}
@@ -2083,13 +2087,15 @@ function roundRectPath(ctx, x, y, w, h, r){
   ctx.closePath();
 }
 async function shareDiaryImage(d){
+  try{ await document.fonts.load('40px "Zen Kurenaido"'); await document.fonts.load('46px "Zen Kurenaido"'); }catch(e){}
+  const HAND = '"Zen Kurenaido", sans-serif';
   const W = 1080, PAD = 64, CW = W - PAD*2;
   const names = diaryPetIds(d).map(id=>petById(id)).filter(Boolean).map(p=>p.name).join("・");
   const imgs = [];
   for(const u of (d.photos||[])){ const im = await loadImgEl(u); if(im) imgs.push(im); }
   const photoH = imgs.map(im=> Math.round(CW * im.naturalHeight / im.naturalWidth));
   const probe = document.createElement("canvas").getContext("2d");
-  probe.font = "40px sans-serif";
+  probe.font = "40px " + HAND;
   const lines = [];
   if(d.text){
     for(const para of d.text.split("\n")){
@@ -2114,7 +2120,7 @@ async function shareDiaryImage(d){
   let y = 84;
   ctx.fillStyle = "#9A7B5F"; ctx.font = "700 34px sans-serif"; ctx.textBaseline = "alphabetic";
   ctx.fillText(dispDateFull(d.date), PAD, y); y += 58;
-  ctx.fillStyle = "#4A3220"; ctx.font = "800 46px sans-serif";
+  ctx.fillStyle = "#4A3220"; ctx.font = "46px " + HAND;
   ctx.fillText(names + " の思い出", PAD, y); y += 26;
   for(let i=0;i<imgs.length;i++){
     const im = imgs[i], h = photoH[i];
@@ -2128,7 +2134,7 @@ async function shareDiaryImage(d){
     ctx.fillStyle = "#FFFDF6"; roundRectPath(ctx, PAD, boxY, CW, textH, 20); ctx.fill();
     ctx.strokeStyle = "#EFE0CB"; ctx.lineWidth = 2;
     for(let ly = boxY + 64; ly < boxY + textH - 10; ly += 64){ ctx.beginPath(); ctx.moveTo(PAD+8, ly); ctx.lineTo(PAD+CW-8, ly); ctx.stroke(); }
-    ctx.fillStyle = "#3E2A18"; ctx.font = "40px sans-serif";
+    ctx.fillStyle = "#3E2A18"; ctx.font = "40px " + HAND;
     let ty = boxY + 58;
     for(const ln of lines){ ctx.fillText(ln, PAD + 24, ty); ty += 64; }
     y = boxY + textH + 26;
