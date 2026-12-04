@@ -789,17 +789,16 @@ function renderMeds(p){
   const meds = medsOf(p.id);
   let summary = "";
   const monthly = meds.filter(medIsMonthly);
-  if(monthly.length){
-    const info = nextDoseInfo(p, monthly[0]);
-    if(info && info.date) summary = "次回 "+dispDate(info.date);
+  let nextBest = null;
+  for(const m of monthly){
+    const info = nextDoseInfo(p, m);
+    if(info && info.date && (!nextBest || info.date < nextBest.date)) nextBest = {date: info.date, med: m};
   }
+  if(nextBest) summary = "次回 "+dispDate(nextBest.date);
   let h = '<div class="card">' + secHead("med", "💊 予防・駆虫薬と常備薬", summary);
   if(open){
     h += '<div class="sec-body">';
-    if(monthly.length){
-      const info = nextDoseInfo(p, monthly[0]);
-      if(info && info.date) h += '<div class="next-banner">💊 次回の予防薬は '+dispDate(info.date)+'（'+esc(monthly[0].name)+'）</div>';
-    }
+    if(nextBest) h += '<div class="next-banner">💊 次回の予防薬は '+dispDate(nextBest.date)+'（'+esc(nextBest.med.name)+'）</div>';
     if(!meds.length) h += '<div class="empty-note">まだ薬が登録されていません<br><span class="small">下の「＋ 薬を追加」から、予防薬や常備薬を登録できます</span></div>';
     meds.forEach((m, idx)=>{
       const doses = dosesOf(p.id).filter(d=>d.medId===m.id).sort((a,b)=> a.date<b.date? -1:1);
