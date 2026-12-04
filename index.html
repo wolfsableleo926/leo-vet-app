@@ -100,8 +100,8 @@ a{color:var(--accent);}
 .vc-date{flex:none;width:74px;background:var(--accent-soft);border-radius:11px;text-align:center;padding:8px 3px;color:var(--accent);align-self:flex-start;}
 .vc-date .vc-md{font-size:19px;font-weight:800;line-height:1.2;white-space:nowrap;}
 .vc-main{flex:1;min-width:0;}
-.vc-clinic{font-size:15.5px;flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.35;}
-.vc-amt{margin-left:auto;text-align:right;flex:none;font-size:12.5px;line-height:1.5;color:var(--muted);}
+.vc-clinic{font-size:15.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vc-amt{text-align:right;font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:2px;}
 .vc-paid{font-size:16.5px;color:var(--ink);}
 .med-chip{background:#EAF3EC;color:#3E6B4F;border-radius:999px;padding:3px 9px;font-size:12.5px;}
 .infer-chip{border:1px solid #9DBFA9;color:#3E6B4F;border-radius:999px;padding:2px 8px;font-size:11.5px;}
@@ -589,7 +589,7 @@ function visitCardHtml(v){
     amounts = '<div class="vc-amt"><b class="vc-paid">'+yen(v.paid)+'</b></div>';
   }
   let h = '<div class="visit-card" data-vid="'+v.id+'"><div class="vc-date"><div class="small">'+d.getFullYear()+'年</div><div class="vc-md">'+(d.getMonth()+1)+'/'+d.getDate()+'</div><div class="small">（'+wd+'）</div></div>' +
-    '<div class="vc-main"><div class="row" style="align-items:flex-start"><b class="vc-clinic">'+esc(v.clinic||"")+'</b>'+amounts+'</div>';
+    '<div class="vc-main"><b class="vc-clinic">'+esc(v.clinic||"")+'</b>'+amounts;
   if(v.type && v.type!=="通院") h += '<div style="margin-top:2px"><span class="tag '+TYPE_TAG[v.type]+'">'+esc(v.type)+'</span></div>';
   if(v.reason) h += '<div class="small muted" style="margin-top:3px">'+esc(v.reason)+'</div>';
   if(inf) h += '<div style="margin-top:5px"><span class="infer-chip">薬から推測</span> <span class="small">'+esc(inf)+'</span></div>';
