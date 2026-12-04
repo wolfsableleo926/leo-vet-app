@@ -439,7 +439,6 @@ function render(){
     (p.memorial && p.memorialDate ? '<span>・命日 '+dispDate(p.memorialDate)+'</span>' : '') +
     '</div></div>' +
     '<div class="head-actions"><button class="icon-btn" id="calBtn" aria-label="カレンダー">📅</button><button class="icon-btn" id="setBtn" aria-label="設定">' + GEAR_SVG + '</button></div></div>';
-  h += authorLinkHtml();
   h += renderYearCard(p);
   h += renderInsuranceRemaining(p);
   h += renderInsuranceCompare(p);
@@ -448,6 +447,7 @@ function render(){
   h += renderLabs(p);
   h += renderVisitList(p);
   h += '<div class="footer-note">データはこのブラウザの中（localStorage）にだけ保存されます。<br>他の端末やブラウザとは共有されません。</div>';
+  h += authorLinkHtml();
   app.innerHTML = h;
   bindHome(p);
 }
