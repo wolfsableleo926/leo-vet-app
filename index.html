@@ -564,7 +564,7 @@ function renderYearCard(p){
   });
   const cur = sum(sel==="ALL" || !sel? all : all.filter(v=>v.date.startsWith(sel)));
   const label = sel==="ALL"? "全期間" : (sel? sel+"年" : "医療費");
-  let h = '<div class="card" id="yearCard" style="cursor:pointer"><div class="sec-head"><div class="row"><h2>'+label+'の医療費</h2><span class="chev right muted small">'+(UI.yearOpen? "閉じる ▲" : "全期間・他の年 ▼")+'</span></div>' +
+  let h = '<div class="card" id="yearCard" style="cursor:pointer"><div class="sec-head"><div class="row"><h2>🧾 '+label+'の医療費</h2><span class="chev right muted small">'+(UI.yearOpen? "閉じる ▲" : "全期間・他の年 ▼")+'</span></div>' +
     '<div class="row" style="margin-top:4px"><span class="big-num">'+yen(cur.paid)+'</span><span class="muted small">'+cur.n+'件</span></div>';
   if(cur.burden>0) h += '<div class="small muted">適用前 '+yen(cur.gross)+' ／ 保険負担 '+yen(cur.burden)+'</div>';
   h += '</div>';
@@ -613,10 +613,10 @@ function renderVisitList(p){
   const list = visitsOf(p.id);
   const open = UI.openSecs.vis;
   const total = list.reduce((s,v)=> s+(Number(v.paid)||0), 0);
-  let h = '<div class="card">' + secHead("vis", "通院記録", list.length? list.length+"件・"+yen(total) : "");
+  let h = '<div class="card">' + secHead("vis", "🏥 通院記録", list.length? list.length+"件・"+yen(total) : "");
   if(open){
     h += '<div class="sec-body"><button class="btn btn-block" id="addVisitBtn">＋ 通院を記録</button>';
-    if(!list.length) h += '<div class="empty-note">まだ記録がありません</div>';
+    if(!list.length) h += '<div class="empty-note">まだ通院記録がありません<br><span class="small">上の「＋ 通院を記録」ボタンから、病院でもらった明細を記録できます</span></div>';
     for(const v of list.slice(0,60)) h += visitCardHtml(v);
     if(list.length>60) h += '<div class="small muted" style="margin-top:8px">直近60件を表示しています</div>';
     h += '</div>';
@@ -728,14 +728,14 @@ function renderMeds(p){
     const info = nextDoseInfo(p, monthly[0]);
     if(info && info.date) summary = "次回 "+dispDate(info.date);
   }
-  let h = '<div class="card">' + secHead("med", "予防・駆虫薬と常備薬", summary);
+  let h = '<div class="card">' + secHead("med", "💊 予防・駆虫薬と常備薬", summary);
   if(open){
     h += '<div class="sec-body">';
     if(monthly.length){
       const info = nextDoseInfo(p, monthly[0]);
       if(info && info.date) h += '<div class="next-banner">💊 次回の予防薬は '+dispDate(info.date)+'（'+esc(monthly[0].name)+'）</div>';
     }
-    if(!meds.length) h += '<div class="empty-note">まだ薬が登録されていません</div>';
+    if(!meds.length) h += '<div class="empty-note">まだ薬が登録されていません<br><span class="small">下の「＋ 薬を追加」から、予防薬や常備薬を登録できます</span></div>';
     meds.forEach((m, idx)=>{
       const doses = dosesOf(p.id).filter(d=>d.medId===m.id).sort((a,b)=> a.date<b.date? -1:1);
       h += '<div class="med-card"><div class="row wrap"><span class="med-name">'+esc(m.name)+'</span>' +
@@ -887,10 +887,10 @@ function renderVaccines(p){
   const open = UI.openSecs.vac;
   const groups = vaccineGroups(p);
   const summary = groups.map(g=> g.type.replace("ワクチン","")+" "+dispDate(g.last.date)).join(" ・ ");
-  let h = '<div class="card">' + secHead("vac", "ワクチン接種", summary);
+  let h = '<div class="card">' + secHead("vac", "💉 ワクチン接種", summary);
   if(open){
     h += '<div class="sec-body">';
-    if(!groups.length) h += '<div class="empty-note">まだ記録がありません</div>';
+    if(!groups.length) h += '<div class="empty-note">まだワクチン接種の記録がありません<br><span class="small">下の「＋ 接種を記録」から追加できます。証明書の写真からも読み取れます</span></div>';
     for(const g of groups){
       const days = diffDays(todayStr(), g.next);
       const daysHtml = days===null? "" : (days<0? '<span class="overdue">'+(-days)+'日過ぎています</span>' : (days<=60? '<span class="soon">あと'+days+'日</span>' : '<span class="muted">あと'+days+'日</span>'));
@@ -964,10 +964,10 @@ function labOutCount(lab){ return lab.items.filter(i=>{ const e=labEval(i); retu
 function renderLabs(p){
   const open = UI.openSecs.lab;
   const labs = labsOf(p.id);
-  let h = '<div class="card">' + secHead("lab", "検査結果", labs.length? labs.length+"件" : "");
+  let h = '<div class="card">' + secHead("lab", "🧪 検査結果", labs.length? labs.length+"件" : "");
   if(open){
     h += '<div class="sec-body">';
-    if(!labs.length) h += '<div class="empty-note">まだ記録がありません</div>';
+    if(!labs.length) h += '<div class="empty-note">まだ検査結果がありません<br><span class="small">下の「＋ 検査結果を追加」から追加できます。結果表の写真からも読み取れます</span></div>';
     const byDate = {};
     for(const l of labs){ (byDate[l.date] = byDate[l.date]||[]).push(l); }
     for(const l of labs){
@@ -1617,11 +1617,11 @@ function renderInsuranceRemaining(p){
   const open = UI.openSecs.ins;
   const r = insuranceRemaining(p);
   const summary = r? "通院あと"+(r.outRemain===null?"―":r.outRemain)+"日・手術あと"+(r.surgRemain===null?"―":r.surgRemain)+"回" : "未設定";
-  let h = '<div class="card">' + secHead("ins", "保険の残り", summary);
+  let h = '<div class="card">' + secHead("ins", "🛡️ 保険の残り", summary);
   if(open){
     h += '<div class="sec-body">';
     if(!r){
-      h += '<div class="empty-note">契約が未設定です。自分の契約（プランまたはカスタム）を設定すると、残りの日数・回数・金額を表示します</div>';
+      h += '<div class="empty-note">契約が未設定です<br><span class="small">下の「契約を設定する」ボタンから自分の契約を設定すると、残りの日数・回数・金額を表示します</span></div>';
     } else {
       const t = r.terms;
       let gAll = 0, pdAll = 0;
@@ -1855,11 +1855,11 @@ function renderInsuranceCompare(p){
     CMP.period = saveP;
     if(results.length) headSummary = years[0]+"年は "+results[0].plan.product_name+" "+results[0].plan.plan_name+" が1番お得";
   }
-  let h = '<div class="card">' + secHead("cmp", "保険比較", headSummary);
+  let h = '<div class="card">' + secHead("cmp", "⚖️ 保険比較", headSummary);
   if(open){
     h += '<div class="sec-body" id="cmpBody">';
     if(!years.length){
-      h += '<div class="empty-note">通院記録が入ると、実績ベースで保険を比較できます</div>';
+      h += '<div class="empty-note">通院記録が入ると、実績ベースで保険を比較できます<br><span class="small">まずは「🏥 通院記録」に記録を追加してみてください</span></div>';
     } else {
       if(!CMP.period) CMP.period = years[0];
       const tab = CMP.tab || "rank";
