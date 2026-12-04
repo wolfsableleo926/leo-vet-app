@@ -1662,25 +1662,13 @@ function openInsuranceSettings(p){
     const planOpts = CATALOG.map(pl=>'<option value="'+pl.id+'"'+(Number(c.planId)===pl.id?" selected":"")+'>'+esc(pl.insurer+" "+pl.product_name+" "+pl.plan_name)+'</option>').join("");
     body.innerHTML = '<div style="border:1px dashed var(--line);border-radius:11px;padding:10px;background:#FFFCF7;margin-bottom:12px"><div style="display:flex;gap:8px"><button type="button" class="btn sub" id="insScanBtn" style="margin-top:0;flex:1">📷 カメラで読み取る</button><button type="button" class="btn sub" id="insPickBtn" style="margin-top:0;flex:1">🖼 写真を選ぶ</button></div><div class="small" id="insScanStatus" style="margin-top:6px"></div><div class="small muted">保険証（カード）・保険会社のマイページのスクショ・証券の写真から自動入力されます（要Gemini APIキー）。写真は保存されません。</div></div>' +
       '<form id="insForm">' +
-      '<label class="fl">契約の選び方</label><select name="mode"><option value="plan"'+(c.mode==="plan"?" selected":"")+'>プラン一覧から選ぶ</option><option value="custom"'+(c.mode==="custom"?" selected":"")+'>カスタム（自分で入力）</option></select>' +
-      '<div id="insPlanBox"><label class="fl">加入中のプラン</label><select name="planId">'+planOpts+'</select></div>' +
-      '<div id="insCustomBox">' +
-        '<div class="form-row"><div><label class="fl">補償割合（%）</label><input type="number" name="rate" min="1" max="100" value="'+esc(c.rate||50)+'"></div>' +
-        '<div><label class="fl">年間補償上限（円）</label><input type="number" name="annualCap" value="'+esc(c.annualCap||"")+'" placeholder="空欄＝上限なし"></div></div>' +
-        '<div class="form-row"><div><label class="fl">通院 1日上限（円）</label><input type="number" name="outDailyCap" value="'+esc(c.outDailyCap||"")+'" placeholder="空欄＝なし"></div>' +
-        '<div><label class="fl">通院 年間日数</label><input type="number" name="outDays" value="'+esc(c.outDays||"")+'" placeholder="空欄＝なし"></div></div>' +
-        '<div class="form-row"><div><label class="fl">入院 1日上限（円）</label><input type="number" name="inDailyCap" value="'+esc(c.inDailyCap||"")+'" placeholder="空欄＝なし"></div>' +
-        '<div><label class="fl">入院 年間日数</label><input type="number" name="inDays" value="'+esc(c.inDays||"")+'" placeholder="空欄＝なし"></div></div>' +
-        '<div class="form-row"><div><label class="fl">手術 1回上限（円）</label><input type="number" name="surgCap" value="'+esc(c.surgCap||"")+'" placeholder="空欄＝なし"></div>' +
-        '<div><label class="fl">手術 年間回数</label><input type="number" name="surgCount" value="'+esc(c.surgCount||"")+'" placeholder="空欄＝なし"></div></div>' +
-      '</div>' +
+      (c.mode==="custom"? '<p class="small" style="color:var(--amber);font-weight:700">※現在はカスタム設定で保存されています。保存すると、プランから選ぶ設定に切り替わります。</p>' : '') +
+      '<label class="fl">加入中のプラン</label><select name="planId">'+planOpts+'</select>' +
+      '<p class="small muted" style="margin:2px 0 10px">一覧に無い保険は、InstagramのDMで教えてください。確認して追加します。</p>' +
       '<div class="form-row"><div><label class="fl">保険期間 開始</label><input type="date" name="periodStart" value="'+esc(c.periodStart||"")+'"></div>' +
       '<div><label class="fl">保険期間 終了</label><input type="date" name="periodEnd" value="'+esc(c.periodEnd||"")+'"></div></div>' +
       '<label class="fl">年間保険料（円）※比較計算用</label><input type="number" name="annualPremium" value="'+esc(c.annualPremium==null?"":c.annualPremium)+'" placeholder="空欄＝プランの料率を使用">' +
       '<button class="btn btn-block" type="submit">保存する</button></form>';
-    const modeSel = body.querySelector("[name=mode]");
-    const sync = ()=>{ $("#insPlanBox", body).style.display = modeSel.value==="plan"? "":"none"; $("#insCustomBox", body).style.display = modeSel.value==="custom"? "":"none"; };
-    modeSel.addEventListener("change", sync); sync();
     const setF = (name, val)=>{ if(val==null || val==="") return; const el = body.querySelector('[name="'+name+'"]'); if(el) el.value = val; };
     const applyInsScan = (j)=>{
       if(!j) return;
@@ -1700,16 +1688,11 @@ function openInsuranceSettings(p){
         if(best < 4) matched = null;
       }
       if(matched){
-        modeSel.value = "plan";
         body.querySelector('[name="planId"]').value = matched.id;
       } else {
-        modeSel.value = "custom";
-        setF("rate", j.rate); setF("annualCap", j.annual_cap);
-        setF("outDailyCap", j.out_daily_cap); setF("outDays", j.out_days);
-        setF("inDailyCap", j.in_daily_cap); setF("inDays", j.in_days);
-        setF("surgCap", j.surg_cap); setF("surgCount", j.surg_count);
+        const st = $("#insScanStatus", body);
+        if(st) st.innerHTML = '<span style="color:var(--amber);font-weight:700">プランが特定できませんでした。一覧から手動で選んでください（一覧に無い場合はInstagramのDMで教えてください）。</span>';
       }
-      sync();
       setF("periodStart", j.period_start); setF("periodEnd", j.period_end);
       setF("annualPremium", j.annual_premium);
     };
@@ -1718,13 +1701,9 @@ function openInsuranceSettings(p){
     $("#insForm", body).addEventListener("submit", e=>{
       e.preventDefault();
       const f=e.target; const num = el => el.value===""? null : Number(el.value);
-      DB.insurance[p.id] = {mode:f.querySelector('[name="mode"]').value, planId:Number(f.querySelector('[name="planId"]').value),
+      DB.insurance[p.id] = {mode:"plan", planId:Number(f.querySelector('[name="planId"]').value),
         periodStart:f.querySelector('[name="periodStart"]').value||"", periodEnd:f.querySelector('[name="periodEnd"]').value||"",
-        annualPremium: num(f.querySelector('[name="annualPremium"]')),
-        rate: Number(f.querySelector('[name="rate"]').value)||50, annualCap: num(f.querySelector('[name="annualCap"]')),
-        outDailyCap: num(f.querySelector('[name="outDailyCap"]')), outDays: num(f.querySelector('[name="outDays"]')),
-        inDailyCap: num(f.querySelector('[name="inDailyCap"]')), inDays: num(f.querySelector('[name="inDays"]')),
-        surgCap: num(f.querySelector('[name="surgCap"]')), surgCount: num(f.querySelector('[name="surgCount"]'))};
+        annualPremium: num(f.querySelector('[name="annualPremium"]'))};
       saveDB(); closeSheet(); render();
     });
   });
