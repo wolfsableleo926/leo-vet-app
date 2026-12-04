@@ -218,6 +218,7 @@ textarea{min-height:64px;resize:vertical;}
 .cal-ev.visit{background:#EAF2FB;color:#2B5C8A;}
 .cal-ev.appt{background:#F3E4F6;color:#6A3D9A;}
 .cal-ev.mem{background:#EFE7F5;color:#5B4A8A;}
+.cal-ev.plan{background:#E7EDDF;color:#44543A;}
 .cal-more{font-size:9.5px;color:var(--muted);padding-left:3px;}
 .sun{color:#C0392B;} .sat{color:#2B5C8A;}
 
@@ -340,7 +341,7 @@ function kaikiName(yearsAfter){
 /* ================= state ================= */
 const LS_KEY = "petVetRecord.v1";
 let DB = null;
-function emptyDB(){ return {pets:[], currentPetId:null, visits:[], meds:[], doses:[], vaccines:[], labs:[], insurance:{}, settings:{geminiKey:""}}; }
+function emptyDB(){ return {pets:[], currentPetId:null, visits:[], meds:[], doses:[], vaccines:[], labs:[], events:[], insurance:{}, settings:{geminiKey:""}}; }
 function loadDB(){
   try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const d=JSON.parse(raw); if(d && Array.isArray(d.pets)) return Object.assign(emptyDB(), d); } }catch(e){}
   return emptyDB();
@@ -355,6 +356,7 @@ function medsOf(pid){ return DB.meds.filter(m=>m.petId===pid).slice().sort((a,b)
 function dosesOf(pid){ return DB.doses.filter(d=>d.petId===pid); }
 function vaccinesOf(pid){ return DB.vaccines.filter(v=>v.petId===pid).slice().sort((a,b)=> b.date<a.date? -1 : 1); }
 function labsOf(pid){ return DB.labs.filter(l=>l.petId===pid).slice().sort((a,b)=> b.date<a.date? -1 : 1); }
+function eventsOf(pid){ return DB.events.filter(e=>e.petId===pid); }
 function visitGross(v){ if(v.gross!=null && v.gross!=="") return Number(v.gross)||0; return (Number(v.paid)||0)+(Number(v.burden)||0); }
 
 /* ================= navigation / sheets ================= */
@@ -1651,6 +1653,9 @@ function calEvents(){
       add(v.date, {petId:p.id, kind:"visit", label: v.type||"通院", visitId:v.id});
       if(v.nextDate) add(v.nextDate, {petId:p.id, kind:"appt", label:"通院予定", visitId:v.id});
     }
+    for(const e of eventsOf(p.id)){
+      add(e.date, {petId:p.id, kind:"plan", label: e.title, eventId: e.id, memo: e.memo||""});
+    }
   }
   return map;
 }
@@ -1710,12 +1715,20 @@ function renderCalDayDetail(events){
   if(!evs.length) h += '<div class="empty-note">予定はありません</div>';
   for(const ev of evs){
     const p = petById(ev.petId);
-    h += '<div class="row" style="padding:7px 0;border-bottom:1px dashed var(--line);'+(ev.visitId? "cursor:pointer":"")+'" '+(ev.visitId? 'data-calvisit="'+ev.visitId+'"':"")+'">' +
+    const tappable = ev.visitId || ev.eventId;
+    h += '<div class="row" style="padding:7px 0;border-bottom:1px dashed var(--line);'+(tappable? "cursor:pointer":"")+'" '+(ev.visitId? 'data-calvisit="'+ev.visitId+'"': ev.eventId? 'data-calevent="'+ev.eventId+'"':"")+'">' +
       (p? (p.photo? '<img class="cal-pet-ic" style="width:24px;height:24px" src="'+p.photo+'">' : '<span class="cal-pet-dot" style="width:24px;height:24px;font-size:12px">'+esc((p.name||"").slice(0,1))+'</span>') : "") +
-      '<span><b>'+esc(p? p.name : "")+'</b> の '+esc(ev.label)+'</span>' +
-      (ev.visitId? '<span class="right muted">›</span>':'') + '</div>';
+      '<span><b>'+esc(p? p.name : "")+'</b> の '+esc(ev.label)+(ev.memo? '<br><span class="small muted">'+esc(ev.memo)+'</span>':'')+'</span>' +
+      (tappable? '<span class="right muted">›</span>':'') + '</div>';
   }
+  h += '<button class="btn sub btn-block" id="calAddEvent" style="margin-top:10px">＋ この日に予定を追加</button>';
   box.innerHTML = h + '</div>';
+  const addBtn = $("#calAddEvent", box);
+  if(addBtn) addBtn.addEventListener("click", ()=> openEventForm(null));
+  $$("[data-calevent]", box).forEach(el=> el.addEventListener("click", ()=>{
+    const ev = DB.events.find(x=>x.id===el.dataset.calevent);
+    if(ev) openEventForm(ev);
+  }));
   $$("[data-calvisit]", box).forEach(el=> el.addEventListener("click", ()=>{
     const v = DB.visits.find(x=>x.id===el.dataset.calvisit);
     if(v){
@@ -1736,9 +1749,13 @@ function renderCalUpcoming(events){
   if(!items.length) h += '<div class="empty-note">これからの予定はありません</div>';
   for(const it of items.slice(0,12)){
     const p = petById(it.ev.petId);
-    h += '<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line)"><span class="small muted" style="flex:none">'+dispDate(it.date)+'</span><span><b>'+esc(p? p.name:"")+'</b> の '+esc(it.ev.label)+'</span></div>';
+    h += '<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line);'+(it.ev.eventId? "cursor:pointer":"")+'" '+(it.ev.eventId? 'data-calevent="'+it.ev.eventId+'"':"")+'><span class="small muted" style="flex:none">'+dispDate(it.date)+'</span><span><b>'+esc(p? p.name:"")+'</b> の '+esc(it.ev.label)+'</span>'+(it.ev.eventId? '<span class="right muted">›</span>':'')+'</div>';
   }
   box.innerHTML = h + '</div>';
+  $$("[data-calevent]", box).forEach(el=> el.addEventListener("click", ()=>{
+    const ev = DB.events.find(x=>x.id===el.dataset.calevent);
+    if(ev) openEventForm(ev);
+  }));
 }
 function openCalendar(){
   const now = parseDate(CAL.sel) || new Date();
@@ -1822,6 +1839,39 @@ function renderCalJump(){
 }
 function closeCalendar(){ $("#calRoot").classList.remove("open"); calendarOpen=false; }
 function refreshCalendar(){ if(calendarOpen) renderCalendarPanels(); }
+function openEventForm(ev){
+  const isNew = !ev;
+  const cp = pet();
+  ev = ev || {petId: cp? cp.id : (DB.pets[0]||{}).id, date: CAL.sel || todayStr(), title:"", memo:""};
+  openSheet(isNew? "予定を追加" : "予定を編集", body=>{
+    body.innerHTML =
+    '<form id="eventForm">' +
+    '<label class="fl">ペット</label><select name="epet">' + DB.pets.map(p=>'<option value="'+p.id+'"'+(ev.petId===p.id?" selected":"")+'>'+esc(p.name)+'</option>').join("") + '</select>' +
+    '<label class="fl">日付</label><input type="date" name="edate" value="'+esc(ev.date)+'" required>' +
+    '<label class="fl">予定の内容</label><input type="text" name="etitle" value="'+esc(ev.title||"")+'" placeholder="例：トリミング、再診の予約" required>' +
+    '<label class="fl">メモ（任意）</label><input type="text" name="ememo" value="'+esc(ev.memo||"")+'" placeholder="例：〇〇サロン 10時から">' +
+    '<button class="btn btn-block" type="submit">'+(isNew? "追加する" : "更新する")+'</button>' +
+    (isNew? "" : '<button class="btn danger btn-block" type="button" id="delEventBtn">この予定を削除</button>') + '</form>';
+    $("#eventForm", body).addEventListener("submit", e=>{
+      e.preventDefault();
+      const f = e.target;
+      const nev = { id: ev.id || uid(), petId: f.querySelector('[name="epet"]').value,
+        date: f.querySelector('[name="edate"]').value, title: f.querySelector('[name="etitle"]').value.trim(),
+        memo: f.querySelector('[name="ememo"]').value.trim() };
+      if(!nev.date || !nev.title) return;
+      if(isNew) DB.events.push(nev);
+      else DB.events = DB.events.map(x=> x.id===nev.id? nev : x);
+      saveDB(); closeAllSheets(); refreshCalendar();
+    });
+    const del = $("#delEventBtn", body);
+    if(del) del.addEventListener("click", ()=>{
+      if(confirm("この予定を削除します。よろしいですか？")){
+        DB.events = DB.events.filter(x=>x.id!==ev.id);
+        saveDB(); closeAllSheets(); refreshCalendar();
+      }
+    });
+  });
+}
 function shiftMonth(dir){
   const track = $("#calTrack"); if(!track) return;
   track.style.transition = "transform .3s ease";
