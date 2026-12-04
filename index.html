@@ -76,7 +76,7 @@ a{color:var(--accent);}
 /* ---------- cards & sections ---------- */
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px;margin-top:14px;}
 .card h2{font-size:16px;color:var(--brown);}
-.sec-head{cursor:pointer;user-select:none;position:sticky;top:calc(env(safe-area-inset-top, 0px) + var(--petH, 0px));z-index:6;background:var(--card);margin:-14px -14px 0;padding:14px 14px 9px;border-radius:16px 16px 0 0;border-bottom:1px solid var(--line);}
+.sec-head{cursor:pointer;user-select:none;position:sticky;top:calc(env(safe-area-inset-top, 0px) + var(--petH, 0px));z-index:6;background:var(--card);margin:-14px -14px 0;padding:14px 14px 9px;border-radius:16px 16px 0 0;border-bottom:1px solid var(--line);transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;}
 .sec-head .sec-top{display:flex;align-items:center;gap:8px;}
 .sec-head h2{white-space:nowrap;flex:none;}
 .sec-head .chev{margin-left:auto;color:var(--muted);font-size:13px;flex:none;white-space:nowrap;}
@@ -247,7 +247,7 @@ body.has-banner #app{padding-bottom:200px;}
 #installBanner .ib-btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:9px 14px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;}
 #installBanner .ib-x{background:none;border:none;color:var(--muted);font-size:15px;cursor:pointer;padding:4px;}
 body.has-banner{padding-bottom:86px;}
-.cmp-tabs{display:flex;gap:6px;margin:-4px -14px 12px;padding:10px 14px;position:sticky;top:110px;z-index:5;background:var(--card);border-bottom:1px solid var(--line);}
+.cmp-tabs{display:flex;gap:6px;margin:-4px -14px 12px;padding:10px 14px;position:sticky;top:110px;z-index:5;background:var(--card);border-bottom:1px solid var(--line);transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;}
 .ins-cost{background:var(--accent-soft);border-radius:12px;padding:10px 12px;margin:8px 0 14px;}
 .ins-bar{height:10px;border-radius:5px;background:var(--accent-soft);overflow:hidden;margin-top:5px;}
 .ins-bar>div{height:100%;background:#68785A;border-radius:5px;}
@@ -605,7 +605,23 @@ function bindHome(p){
   const cb2 = $("#calBtn2"); if(cb2) cb2.addEventListener("click", openCalendar);
   const st2 = $("#setBtn2"); if(st2) st2.addEventListener("click", ()=> openSettingsSheet());
   $$(".sec-head[data-sec]").forEach(el=> el.addEventListener("click", ()=>{
-    const k = el.dataset.sec; UI.openSecs[k] = !UI.openSecs[k]; render();
+    const k = el.dataset.sec;
+    const wasOpen = !!UI.openSecs[k];
+    UI.openSecs[k] = !wasOpen;
+    render();
+    if(wasOpen){
+      /* After closing, the page is much shorter and the browser leaves
+         the scroll position wherever it clamps to. Put the closed
+         section's header right under the slim bar instead. */
+      const head = document.querySelector('.sec-head[data-sec="'+k+'"]');
+      if(head){
+        const bar = document.getElementById("slimBar");
+        const topOff = (bar ? bar.offsetHeight : 59) + 2;
+        const y = head.getBoundingClientRect().top + window.scrollY - topOff;
+        window.scrollTo(0, Math.max(0, y));
+        if(window.__applySlimBar) window.__applySlimBar();
+      }
+    }
   }));
   bindHomeSections(p);
 }
