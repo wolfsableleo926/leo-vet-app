@@ -616,6 +616,19 @@ function bindHome(p){
     if(body) body.style.display = nowOpen ? "" : "none";
     const chev = el.querySelector(".chev");
     if(chev) chev.textContent = nowOpen ? "▲ 閉じる" : "▼ 開く";
+    if(!nowOpen && card){
+      /* The header may be stuck to the top; the card itself is not
+         sticky, so its position is the reliable reference. When the
+         header was stuck, keep the closed section at the top of the
+         screen instead of letting the view land somewhere else. */
+      const bar = document.getElementById("slimBar");
+      const topOff = (bar ? bar.offsetHeight : 59) + 2;
+      if(card.getBoundingClientRect().top < topOff){
+        const cardTop = card.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo(0, Math.max(0, cardTop - topOff + 1));
+        if(window.__applySlimBar) window.__applySlimBar();
+      }
+    }
   }));
   bindHomeSections(p);
 }
