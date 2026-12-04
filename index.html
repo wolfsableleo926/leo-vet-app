@@ -1768,12 +1768,23 @@ function premiumAtAge(plan, age){
   return {ok:false, reason: plan.age_premium_note || "この年齢の保険料が公開情報で確認できないため、この年齢の予測には含まれません"};
 }
 const CMP = {period:null, age:10, disease:"dental", tab:"rank"};
+/* Premium years for the all-period view: counted from the span between the
+   first and last recorded visit (e.g. Dec 2022 - Oct 2026 = 4 years),
+   not from the number of calendar years that happen to have records. */
+function spanYearCount(pid){
+  const vs = visitsOf(pid);
+  if(!vs.length) return 1;
+  const dates = vs.map(v=>v.date).sort();
+  const a = dates[0], b = dates[dates.length-1];
+  const months = (Number(b.slice(0,4))-Number(a.slice(0,4)))*12 + (Number(b.slice(5,7))-Number(a.slice(5,7)));
+  return Math.max(1, Math.floor(months/12)+1);
+}
 function periodRecords(pid){
   const years = yearListOf(pid);
   if(CMP.period==="ALL"){
     let gross=0, perYear=[];
     for(const y of years){ const recs=recordsOf(pid, y); gross += recs.reduce((s,r)=>s+r.gross,0); perYear.push(recs); }
-    return {kind:"ALL", years, gross, perYear};
+    return {kind:"ALL", years, gross, perYear, spanYears: spanYearCount(pid)};
   }
   if(CMP.period==="AVG"){
     let gross=0, perYear=[];
@@ -1788,7 +1799,7 @@ function planResultForPeriod(plan, pr){
   let payout = 0;
   for(const recs of pr.perYear) payout += simulate(plan, recs);
   if(pr.kind==="AVG" && pr.years.length) payout = payout / pr.years.length;
-  const premium = plan.annual_premium * (pr.kind==="ALL"? Math.max(1, pr.years.length) : 1);
+  const premium = plan.annual_premium * (pr.kind==="ALL"? Math.max(1, pr.spanYears||pr.years.length) : 1);
   return {plan, payout, premium, selfPay: pr.gross - payout, total: pr.gross - payout + premium};
 }
 /* The current contract's result uses the insurance amounts actually
@@ -1803,7 +1814,7 @@ function actualBurdenForPeriod(pid, pr){
 }
 function actualCurrentResult(pid, pr, annualPremium){
   const payout = actualBurdenForPeriod(pid, pr);
-  const premium = (annualPremium||0) * (pr.kind==="ALL"? Math.max(1, pr.years.length) : 1);
+  const premium = (annualPremium||0) * (pr.kind==="ALL"? Math.max(1, pr.spanYears||pr.years.length) : 1);
   return {payout, premium, selfPay: pr.gross - payout, total: pr.gross - payout + premium};
 }
 function rankingForPeriod(pid){
