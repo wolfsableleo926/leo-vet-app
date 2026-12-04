@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>ペット病院記録</title>
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="病院記録">
@@ -2496,11 +2497,16 @@ function applyVisitScan(body, obj){
   try{ dismissed = localStorage.getItem("leoVetInstallDismissed")==="1"; }catch(e){}
   if(dismissed) return;
   const inAppBrowser = /Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent || "");
+  const isAndroid = /Android/i.test(navigator.userAgent || "");
   const bar = document.createElement("div");
   bar.id = "installBanner";
   bar.innerHTML = '<div class="ib-txt">' + (inAppBrowser
-    ? '📲 <b>アプリとして使うには</b><br>下のボタン→「Safariで開く」→ Safariの共有ボタン→「ホーム画面に追加」'
-    : '📲 <b>アプリとして使うのがおすすめ</b><br>Safariの共有ボタン（下の⬆）から「ホーム画面に追加」すると、アイコンからすぐ開けます') + '</div>' +
+    ? (isAndroid
+      ? '📲 <b>アプリとして使うには</b><br>下のボタン→「ブラウザで開く」→ Chromeのメニュー（︙）→「ホーム画面に追加」'
+      : '📲 <b>アプリとして使うには</b><br>下のボタン→「Safariで開く」→ Safariの共有ボタン→「ホーム画面に追加」')
+    : (isAndroid
+      ? '📲 <b>アプリとして使うのがおすすめ</b><br>Chromeのメニュー（︙）から「ホーム画面に追加」すると、アイコンからすぐ開けます'
+      : '📲 <b>アプリとして使うのがおすすめ</b><br>Safariの共有ボタン（下の⬆）から「ホーム画面に追加」すると、アイコンからすぐ開けます')) + '</div>' +
     (inAppBrowser ? '<button type="button" class="ib-btn" id="ibShare">共有を開く</button>' : '') +
     '<button type="button" class="ib-x" id="ibClose" aria-label="閉じる">✕</button>';
   document.body.appendChild(bar);
