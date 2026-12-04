@@ -344,6 +344,8 @@ function openSheet(title, renderFn, opts){
   $(".back-btn", wrap).addEventListener("click", doClose);
   $(".sheet-back", wrap).addEventListener("click", doClose);
   renderFn(body, entry);
+  body.querySelectorAll("form").forEach(f=> f.setAttribute("autocomplete", "off"));
+  body.querySelectorAll("input, select, textarea").forEach(el=>{ el.setAttribute("autocomplete", "off"); el.setAttribute("autocapitalize", "off"); el.setAttribute("spellcheck", "false"); });
   body.scrollTop = 0;
   requestAnimationFrame(()=>{ wrap.classList.add("open"); sheet.style.transition="transform .28s ease"; sheet.style.transform="translateX(0)"; });
   sheet.style.transform = "translateX(100%)";
@@ -814,28 +816,30 @@ function prescribedNames(petId){
 function openMedForm(p, m){
   const isNew = !m;
   m = m || {name:"", monthsFrom:1, monthsTo:12, stock:0, standing:false, doseDay:1};
+  const monthOpts = sel => Array.from({length:12}, (_,i)=> '<option value="'+(i+1)+'"'+(Number(sel)===i+1? " selected":"")+'>'+(i+1)+'月</option>').join("");
+  const dayOpts = sel => Array.from({length:28}, (_,i)=> '<option value="'+(i+1)+'"'+(Number(sel)===i+1? " selected":"")+'>'+(i+1)+'日</option>').join("");
   const rxNames = isNew? prescribedNames(p.id).filter(n=> !medsOf(p.id).some(x=> x.name===n)) : [];
   const rxHtml = rxNames.length? '<div class="small muted" style="margin:8px 0 5px">病院でもらった薬から選ぶ</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px">' +
     rxNames.map(n=> '<button type="button" class="chip rx-chip" style="margin:0" data-name="'+esc(n)+'">💊 '+esc(n)+'</button>').join("") + '</div>' : "";
   openSheet(isNew? "薬を追加" : "薬を編集", body=>{
     body.innerHTML = '<form id="medForm">' +
-      '<label class="fl">薬の名前</label><input type="text" name="name" value="'+esc(m.name)+'" required placeholder="例：クレデリオ錠">' +
+      '<label class="fl">薬の名前</label><input type="text" name="medname" value="'+esc(m.name)+'" required placeholder="例：クレデリオ錠">' +
       rxHtml +
       '<label class="checkline"><input type="checkbox" name="standing" '+(m.standing?"checked":"")+'> 常備薬（必要なときにあげる薬）</label>' +
-      '<div class="form-row"><div><label class="fl">あげる月（開始）</label><input type="number" min="1" max="12" name="monthsFrom" value="'+(m.monthsFrom||1)+'"></div>' +
-      '<div><label class="fl">あげる月（終了）</label><input type="number" min="1" max="12" name="monthsTo" value="'+(m.monthsTo||12)+'"></div></div>' +
-      '<label class="fl">毎月の投与日</label><input type="number" min="1" max="28" name="doseDay" value="'+(m.doseDay||1)+'">' +
+      '<div class="form-row"><div><label class="fl">あげる月（開始）</label><select name="monthsFrom">'+monthOpts(m.monthsFrom||1)+'</select></div>' +
+      '<div><label class="fl">あげる月（終了）</label><select name="monthsTo">'+monthOpts(m.monthsTo||12)+'</select></div></div>' +
+      '<label class="fl">毎月の投与日</label><select name="doseDay">'+dayOpts(m.doseDay||1)+'</select>' +
       '<label class="fl">残数（錠）</label><input type="number" min="0" name="stock" value="'+(Number(m.stock)||0)+'">' +
       '<button class="btn btn-block" type="submit">'+(isNew? "追加する":"更新する")+'</button>' +
       (isNew? "" : '<button class="btn danger btn-block" type="button" id="delMedBtn">この薬を削除</button>') +
       '</form>';
     body.querySelectorAll(".rx-chip").forEach(ch=> ch.addEventListener("click", ()=>{
-      const inp = body.querySelector('[name="name"]'); if(inp) inp.value = ch.dataset.name || "";
+      const inp = body.querySelector('[name="medname"]'); if(inp) inp.value = ch.dataset.name || "";
     }));
     $("#medForm", body).addEventListener("submit", e=>{
       e.preventDefault();
       const f=e.target;
-      const nm = {id: m.id||uid(), petId:p.id, name:f.querySelector('[name="name"]').value.trim(),
+      const nm = {id: m.id||uid(), petId:p.id, name:f.querySelector('[name="medname"]').value.trim(),
         monthsFrom: Math.min(12, Math.max(1, Number(f.querySelector('[name="monthsFrom"]').value)||1)),
         monthsTo: Math.min(12, Math.max(1, Number(f.querySelector('[name="monthsTo"]').value)||12)),
         doseDay: Math.min(28, Math.max(1, Number(f.querySelector('[name="doseDay"]').value)||1)),
