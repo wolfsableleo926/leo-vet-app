@@ -64,6 +64,9 @@ a{color:var(--accent);}
 .menu button:hover{background:var(--chip);}
 .menu img{width:30px;height:30px;border-radius:50%;object-fit:cover;}
 .menu .menu-sep{border-top:1px solid var(--line);margin:5px 4px;}
+.menu button[data-act="switch"]{touch-action:none;-webkit-touch-callout:none;user-select:none;}
+.menu button.dragging{background:var(--chip);box-shadow:0 8px 20px rgba(62,42,26,.25);position:relative;z-index:2;}
+.menu-hint{font-size:11.5px;color:var(--muted);padding:2px 10px 6px;}
 .menu .danger{color:var(--red);}
 
 /* ---------- cards & sections ---------- */
@@ -496,6 +499,52 @@ function renderWelcome(app){
   $("#firstPetBtn").addEventListener("click", ()=> openPetForm(null));
   $("#welcomeSetBtn").addEventListener("click", ()=> openSettingsSheet());
 }
+/* Long-press a pet in the switcher menu and drag to reorder the pets. */
+function attachPetDrag(btn, menu, onDragEnd){
+  let startY = 0, top0 = 0, H = 44, timer = null, dragging = false;
+  btn.addEventListener("contextmenu", e=> e.preventDefault());
+  btn.addEventListener("pointerdown", e=>{
+    startY = e.clientY; dragging = false;
+    if(timer) clearTimeout(timer);
+    timer = setTimeout(()=>{
+      timer = null; dragging = true;
+      top0 = btn.offsetTop; H = btn.offsetHeight || 44;
+      btn.classList.add("dragging");
+      try{ btn.setPointerCapture(e.pointerId); }catch(_){ }
+      if(navigator.vibrate) navigator.vibrate(10);
+    }, 450);
+  });
+  btn.addEventListener("pointermove", e=>{
+    if(timer && Math.abs(e.clientY - startY) > 10){ clearTimeout(timer); timer = null; }
+    if(!dragging) return;
+    e.preventDefault();
+    const dy = e.clientY - startY;
+    const sibs = [...menu.querySelectorAll('button[data-act="switch"]')];
+    const idx = sibs.indexOf(btn);
+    btn.style.transform = "translateY(" + (dy - (btn.offsetTop - top0)) + "px)";
+    const origin = sibs[0].offsetTop;
+    const center = top0 + dy + H/2;
+    let target = Math.floor((center - origin) / H);
+    target = Math.max(0, Math.min(sibs.length - 1, target));
+    if(target !== idx && sibs[target]){
+      const ref = sibs[target];
+      if(target > idx) menu.insertBefore(btn, ref.nextSibling); else menu.insertBefore(btn, ref);
+      btn.style.transform = "translateY(" + (dy - (btn.offsetTop - top0)) + "px)";
+    }
+  });
+  const end = ()=>{
+    if(timer){ clearTimeout(timer); timer = null; }
+    if(!dragging) return;
+    dragging = false;
+    btn.classList.remove("dragging"); btn.style.transform = "";
+    const ids = [...menu.querySelectorAll('button[data-act="switch"]')].map(x=> x.dataset.id);
+    DB.pets.sort((a, b)=> ids.indexOf(a.id) - ids.indexOf(b.id));
+    saveDB();
+    onDragEnd();
+  };
+  btn.addEventListener("pointerup", end);
+  btn.addEventListener("pointercancel", end);
+}
 function bindHome(p){
   const menuBtn = $("#petMenuBtn"), menu = $("#petMenu");
   menuBtn.addEventListener("click", e=>{
@@ -505,13 +554,17 @@ function bindHome(p){
     for(const q of DB.pets){
       mh += '<button data-act="switch" data-id="'+q.id+'">' + (q.photo? '<img src="'+q.photo+'">' : '<span>🐾</span>') + esc(q.name) + (q.id===p.id? ' ✓':'') + '</button>';
     }
+    if(DB.pets.length>1) mh += '<div class="menu-hint">長押しで並び替えできます</div>';
     mh += '<div class="menu-sep"></div><button data-act="add">＋ 新しい子を登録する</button>' +
           '<button data-act="edit">✏️ この子の情報を編集</button>' +
           (DB.pets.length>1 ? '<button data-act="del" class="danger">この子を削除</button>' : '');
     menu.innerHTML = mh;
     menu.classList.add("open");
+    let suppressClick = false;
     $$("button", menu).forEach(b=> b.addEventListener("click", ev=>{
-      ev.stopPropagation(); menu.classList.remove("open");
+      ev.stopPropagation();
+      if(suppressClick){ suppressClick = false; return; }
+      menu.classList.remove("open");
       const act=b.dataset.act;
       if(act==="switch"){ DB.currentPetId=b.dataset.id; saveDB(); render(); }
       else if(act==="add") openPetForm(null);
@@ -530,6 +583,7 @@ function bindHome(p){
         }
       }
     }));
+    if(DB.pets.length>1) $$('button[data-act="switch"]', menu).forEach(b=> attachPetDrag(b, menu, ()=>{ suppressClick = true; setTimeout(()=>{ suppressClick = false; }, 400); }));
   });
   document.addEventListener("click", ()=>{ const m=$("#petMenu"); if(m) m.classList.remove("open"); });
   $("#calBtn").addEventListener("click", openCalendar);
