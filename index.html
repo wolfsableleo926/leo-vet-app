@@ -42,11 +42,14 @@ a{color:var(--accent);}
 .pet-meta{color:var(--muted);font-size:13px;margin-top:2px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
 .sex-ic{width:15px;height:15px;vertical-align:-2px;}
 .head-actions{margin-left:auto;display:flex;gap:8px;}
-.head-right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:7px;}
+.head-right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:none;}
 .head-right .head-actions{margin-left:0;}
-.weight-pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-family:inherit;cursor:pointer;box-shadow:var(--shadow);color:var(--brown);}
-.weight-pill .wp-w{font-weight:800;font-size:15px;}
-.weight-pill .wp-d{font-size:11px;color:var(--muted);font-weight:700;}
+.pet-head .grow{min-width:0;}
+.weight-pill{display:inline-flex;flex-direction:column;align-items:center;gap:0;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:5px 12px;font-family:inherit;cursor:pointer;box-shadow:var(--shadow);color:var(--brown);white-space:nowrap;line-height:1.25;}
+.weight-pill .wp-w{font-weight:800;font-size:15px;white-space:nowrap;}
+.weight-pill .wp-ic{font-size:11px;margin-right:2px;}
+.weight-pill .wp-d{font-size:10.5px;color:var(--muted);font-weight:700;white-space:nowrap;}
+.weight-pill .wp-t{font-weight:700;font-size:12px;white-space:nowrap;}
 .icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);font-size:19px;display:flex;align-items:center;justify-content:center;color:var(--brown);}
 .slim-bar{position:fixed;top:0;left:0;right:0;z-index:9;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:9px;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;transform:translateY(-115%);transition:transform .25s ease;}
 .slim-bar.show{transform:translateY(0);}
@@ -1859,8 +1862,9 @@ function weightHistory(pid){
 function weightPillHtml(p){
   const hist = weightHistory(p.id);
   const cur = hist[hist.length-1];
-  if(!cur) return '<button class="weight-pill" id="weightPill"><span class="wp-w">⚖️ 体重を記録</span></button>';
-  return '<button class="weight-pill" id="weightPill"><span class="wp-w">⚖️ ' + fmtKg(cur.weight) + 'kg</span><span class="wp-d">' + dispDate(cur.date) + '</span></button>';
+  if(!cur) return '<button class="weight-pill" id="weightPill"><span class="wp-t">⚖️ 体重を記録</span></button>';
+  const md = Number(cur.date.slice(5,7)) + "/" + Number(cur.date.slice(8,10));
+  return '<button class="weight-pill" id="weightPill"><span class="wp-w"><span class="wp-ic">⚖️</span>' + fmtKg(cur.weight) + 'kg</span><span class="wp-d">' + md + '</span></button>';
 }
 function weightChartSvg(hist){
   const W=330, H=150, pl=10, pr=10, pt=18, pb=22;
