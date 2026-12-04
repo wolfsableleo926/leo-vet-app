@@ -1949,7 +1949,11 @@ function openPlanDetail(plan){
 function bindInsuranceHome(p){
   const sb = $("#insSettingBtn"); if(sb) sb.addEventListener("click", ()=> openInsuranceSettings(p));
   const per = $("#cmpPeriod"); if(per) per.addEventListener("change", ()=>{ CMP.period = per.value; render(); });
-  $$("[data-cmptab]").forEach(b=> b.addEventListener("click", ()=>{ CMP.tab = b.dataset.cmptab; render(); }));
+  $$("[data-cmptab]").forEach(b=> b.addEventListener("click", ()=>{
+    CMP.tab = b.dataset.cmptab; render();
+    const head = document.querySelector('.sec-head[data-sec="cmp"]');
+    if(head){ const y = head.getBoundingClientRect().top + window.scrollY - 6; window.scrollTo(0, Math.max(0, y)); }
+  }));
   const age = $("#cmpAge"); if(age) age.addEventListener("change", ()=>{ CMP.age = Number(age.value); render(); });
   $$("[data-disease]").forEach(b=> b.addEventListener("click", ()=>{ CMP.disease = b.dataset.disease; render(); }));
   $$("[data-plan]").forEach(r=> r.addEventListener("click", ()=>{ const pl = planById(r.dataset.plan); if(pl) openPlanDetail(pl); }));
