@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>ペット病院記録</title>
+<title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kurenaido&display=swap" rel="stylesheet">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="病院記録">
+<meta name="apple-mobile-web-app-title" content="愛犬記録">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#FBF6EF">
 <style>
@@ -617,7 +617,7 @@ function authorLinkHtml(){
 }
 function renderWelcome(app){
   app.innerHTML = inAppNoticeHtml() +
-    '<div class="welcome-hero"><div style="font-size:42px">🐶</div><div class="big">ペット病院記録</div>' +
+    '<div class="welcome-hero"><div style="font-size:42px">🐶</div><div class="big">愛犬記録</div>' +
     '<p class="muted">通院記録・予防薬・ワクチン・検査結果と、<br>ペット保険の残り確認と比較をまとめて管理できます。</p></div>' +
     '<div class="card"><h2>まずは1匹目を登録してください</h2>' +
     '<p class="small muted">記録はこのブラウザの中にだけ保存されます。空の状態から始まります。</p>' +
@@ -2119,7 +2119,7 @@ async function shareDiaryImage(d){
   let y = 84;
   ctx.fillStyle = "#9A7B5F"; ctx.font = "700 34px sans-serif"; ctx.textBaseline = "alphabetic";
   ctx.fillText(dispDateFull(d.date), PAD, y); y += 58;
-  ctx.fillStyle = "#4A3220"; ctx.font = "46px " + HAND;
+  ctx.fillStyle = "#4A3220"; ctx.font = "800 46px sans-serif";
   ctx.fillText(names + " の思い出", PAD, y); y += 26;
   for(let i=0;i<imgs.length;i++){
     const im = imgs[i], h = photoH[i];
@@ -2139,7 +2139,7 @@ async function shareDiaryImage(d){
     y = boxY + textH + 26;
   }
   ctx.fillStyle = "#9A7B5F"; ctx.font = "700 30px sans-serif";
-  ctx.fillText("ペット病院記録", PAD, H - 58);
+  ctx.fillText("愛犬記録", PAD, H - 58);
   ctx.font = "28px sans-serif";
   const credit = "制作者 レオのInstagram @wolfsableleo926";
   ctx.fillText(credit, W - PAD - ctx.measureText(credit).width, H - 58);
@@ -2174,7 +2174,7 @@ function openDiarySheet(date){
       }
       h += '<label class="fl">日付</label><input type="date" id="diaryDate" value="'+esc(curDate)+'">' +
         '<label class="fl">その日のメモ</label><textarea id="diaryText" rows="4" placeholder="例：ドッグランでたくさん走った。ごはんも完食！">'+esc(draft.text)+'</textarea>' +
-        '<label class="fl">写真（最大6枚）</label>' +
+        '<label class="fl">写真（最大4枚）</label>' +
         '<div class="diary-grid" id="diaryGrid">' + draft.photos.map((u,i)=> '<span class="diary-cell"><img src="'+u+'" alt=""><button type="button" class="diary-del" data-deldia="'+i+'">×</button></span>').join("") + '</div>' +
         '<button type="button" class="btn sub btn-block" id="diaryAddPhoto" style="margin-top:10px">＋ 写真を追加</button>' +
         '<input type="file" id="diaryFile" accept="image/*" multiple style="display:none">' +
@@ -2200,7 +2200,7 @@ function openDiarySheet(date){
         const files = Array.prototype.slice.call(e.target.files||[]);
         draft.text = $("#diaryText", body).value;
         for(const f of files){
-          if(draft.photos.length>=6) break;
+          if(draft.photos.length>=4) break;
           const u = await fileToResizedDataUrl(f, 1000, 0.82);
           if(u) draft.photos.push(u);
         }
@@ -2732,7 +2732,7 @@ function openSettingsSheet(){
       const text = JSON.stringify(copy, null, 1);
       const file = new File([text], "pet-vet-data.json", {type:"application/json"});
       if(navigator.canShare && navigator.canShare({files:[file]})){
-        try{ await navigator.share({files:[file], title:"ペット病院記録データ"}); }catch(e){}
+        try{ await navigator.share({files:[file], title:"愛犬記録データ"}); }catch(e){}
         return;
       }
       const blob = new Blob([text], {type:"application/json"});
@@ -3126,7 +3126,7 @@ function applyVisitScan(body, obj){
   if(ibShareEl) ibShareEl.addEventListener("click", async ()=>{
     const url = location.origin + location.pathname;
     if(navigator.share){
-      try{ await navigator.share({title:"ペット病院記録", url}); }catch(e){}
+      try{ await navigator.share({title:"愛犬記録", url}); }catch(e){}
     } else {
       bar.querySelector(".ib-txt").innerHTML = "📲 画面下の<b>共有ボタン</b>を押して、<br>「<b>ホーム画面に追加</b>」を選んでください";
     }

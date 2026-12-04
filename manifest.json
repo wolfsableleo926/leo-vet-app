@@ -1,6 +1,6 @@
 {
-  "name": "ペット病院記録",
-  "short_name": "病院記録",
+  "name": "愛犬記録",
+  "short_name": "愛犬記録",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
