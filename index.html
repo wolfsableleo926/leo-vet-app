@@ -470,7 +470,7 @@ function render(){
     '<span class="menu" id="petMenu"></span></span>' +
     (p.memorial ? '<span class="memorial-tag">虹組</span>' : '') +
     '</div><div class="pet-meta">' + esc(p.breed||"") + " " + sexIcon(p.sex) +
-    (p.birthdate ? '<span>・'+dispDate(p.birthdate)+'生まれ（'+ageText(p.birthdate)+'）</span>' : '') +
+    (p.birthdate ? '<span>・'+dispDate(p.birthdate)+'生まれ<span style="white-space:nowrap">（'+ageText(p.birthdate)+'）</span></span>' : '') +
     (p.memorial && p.memorialDate ? '<span>・命日 '+dispDate(p.memorialDate)+'</span>' : '') +
     '</div></div>' +
     '<div class="head-actions"><button class="icon-btn" id="calBtn" aria-label="カレンダー">📅</button><button class="icon-btn" id="setBtn" aria-label="設定">' + GEAR_SVG + '</button></div></div>';
