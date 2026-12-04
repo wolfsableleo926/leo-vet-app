@@ -236,6 +236,7 @@ textarea{min-height:64px;resize:vertical;}
 .diary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;}
 #diaryText{font-family:"Zen Kurenaido","Hiragino Maru Gothic ProN",sans-serif;font-size:16.5px;line-height:1.9;}
 .diary-view-photos img{width:100%;border-radius:14px;display:block;margin-bottom:8px;}
+.ellipsis{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;}
 .diary-paper{font-family:"Zen Kurenaido","Hiragino Maru Gothic ProN",sans-serif;margin-top:10px;background-color:#FFFDF6;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;font-size:15.5px;line-height:31px;color:var(--ink);background-image:repeating-linear-gradient(transparent, transparent 30px, #EFE0CB 31px);background-position:0 8px;min-height:80px;}
 .diary-cell{position:relative;}
 .diary-cell img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;}
@@ -1763,7 +1764,7 @@ function renderCalDayDetail(events){
     const thumbs = "";
     h += '<div class="row" style="padding:7px 0;border-bottom:1px dashed var(--line);'+(tappable? "cursor:pointer":"")+'" '+(ev.visitId? 'data-calvisit="'+ev.visitId+'"': ev.eventId? 'data-calevent="'+ev.eventId+'"': ev.diaryId? 'data-caldiary="'+ev.diaryId+'"':"")+'">' +
       (p? (p.photo? '<img class="cal-pet-ic" style="width:24px;height:24px" src="'+p.photo+'">' : '<span class="cal-pet-dot" style="width:24px;height:24px;font-size:12px">'+esc((p.name||"").slice(0,1))+'</span>') : "") +
-      '<span'+(ev.diaryId? ' style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0"' : '')+'><b>'+esc(p? p.name : "")+'</b> の '+esc(ev.label)+(ev.memo? '<br><span class="small muted">'+esc(ev.memo)+'</span>':'')+(ev.diaryId && ev.text? ' <span class="small muted">'+esc(ev.text.slice(0,12))+(ev.text.length>12? "…":"")+'</span>':'')+'</span>' +
+      '<span'+(ev.diaryId? ' style="white-space:nowrap;overflow:hidden;min-width:0"' : '')+'><b>'+esc(p? p.name : "")+'</b> の '+esc(ev.label)+(ev.memo? '<br><span class="small muted">'+esc(ev.memo)+'</span>':'')+(ev.diaryId && ev.text? ' <span class="small muted">'+esc(ev.text.slice(0,12))+(ev.text.length>12? '<span class="ellipsis">…</span>':"")+'</span>':'')+'</span>' +
       (tappable? '<span class="right muted">›</span>':'') + '</div>';
   }
   h += '<button class="btn sub btn-block" id="calAddEvent" style="margin-top:10px">＋ この日に予定を追加</button>';
@@ -1808,7 +1809,7 @@ function renderCalUpcoming(events){
     h += '</div><div class="card" style="margin-top:12px"><h2>📖 思い出</h2>';
     for(const d of diaries){
       const names = diaryPetIds(d).map(id=>{ const p = petById(id); return p? p.name : ""; }).filter(Boolean).join("・");
-      h += '<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line);cursor:pointer" data-caldiarylist="'+d.id+'"><span class="small muted" style="flex:none">'+dispDate(d.date)+'</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0"><b>'+esc(names)+'</b>'+(d.text? '　'+esc(d.text.slice(0,12))+(d.text.length>12? "…":"") : "")+'</span><span class="right muted" style="flex:none">›</span></div>';
+      h += '<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line);cursor:pointer" data-caldiarylist="'+d.id+'"><span class="small muted" style="flex:none">'+dispDate(d.date)+'</span><span style="white-space:nowrap;overflow:hidden;min-width:0"><b>'+esc(names)+'</b>'+(d.text? '　'+esc(d.text.slice(0,12))+(d.text.length>12? '<span class="ellipsis">…</span>':"") : "")+'</span><span class="right muted" style="flex:none">›</span></div>';
     }
   }
   box.innerHTML = h + '</div>';
