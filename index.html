@@ -231,6 +231,8 @@ textarea{min-height:64px;resize:vertical;}
 .diary-thumbs{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;}
 .diary-thumbs img{width:46px;height:46px;border-radius:8px;object-fit:cover;}
 .diary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;}
+.diary-view-photos img{width:100%;border-radius:14px;display:block;margin-bottom:8px;}
+.diary-paper{margin-top:10px;background-color:#FFFDF6;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;font-size:15.5px;line-height:31px;color:var(--ink);background-image:repeating-linear-gradient(transparent, transparent 30px, #EFE0CB 31px);background-position:0 8px;min-height:80px;}
 .diary-cell{position:relative;}
 .diary-cell img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;}
 .diary-del{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:none;background:#B3261E;color:#fff;font-size:13px;line-height:1;cursor:pointer;box-shadow:var(--shadow);}
@@ -1774,7 +1776,7 @@ function renderCalDayDetail(events){
   if(diaryBtn) diaryBtn.addEventListener("click", ()=> openDiarySheet(CAL.sel));
   $$("[data-caldiary]", box).forEach(el=> el.addEventListener("click", ()=>{
     const d = DB.diaries.find(x=>x.id===el.dataset.caldiary);
-    if(d) openDiarySheet(d.date);
+    if(d) openDiaryView(d.date);
   }));
   $$("[data-calvisit]", box).forEach(el=> el.addEventListener("click", ()=>{
     const v = DB.visits.find(x=>x.id===el.dataset.calvisit);
@@ -1803,8 +1805,7 @@ function renderCalUpcoming(events){
     h += '</div><div class="card" style="margin-top:12px"><h2>📖 思い出</h2>';
     for(const d of diaries){
       const names = diaryPetIds(d).map(id=>{ const p = petById(id); return p? p.name : ""; }).filter(Boolean).join("・");
-      const thumbs = (d.photos&&d.photos.length)? '<span class="diary-thumbs">'+d.photos.slice(0,3).map(u=>'<img src="'+u+'" alt="">').join("")+'</span>' : "";
-      h += '<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line);cursor:pointer" data-caldiarylist="'+d.id+'"><span class="small muted" style="flex:none">'+dispDate(d.date)+'</span><span><b>'+esc(names)+'</b>'+(d.text? '　'+esc(d.text.slice(0,30))+(d.text.length>30? "…":"") : "")+thumbs+'</span><span class="right muted">›</span></div>';
+      h += '<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line);cursor:pointer" data-caldiarylist="'+d.id+'"><span class="small muted" style="flex:none">'+dispDate(d.date)+'</span><span><b>'+esc(names)+'</b>'+(d.text? '　'+esc(d.text.slice(0,30))+(d.text.length>30? "…":"") : "")+'</span><span class="right muted">›</span></div>';
     }
   }
   box.innerHTML = h + '</div>';
@@ -1814,7 +1815,7 @@ function renderCalUpcoming(events){
   }));
   $$("[data-caldiarylist]", box).forEach(el=> el.addEventListener("click", ()=>{
     const d = DB.diaries.find(x=>x.id===el.dataset.caldiarylist);
-    if(d) openDiarySheet(d.date);
+    if(d) openDiaryView(d.date);
   }));
 }
 function openCalendar(){
@@ -2048,6 +2049,21 @@ function fileToResizedDataUrl(file, maxDim, quality){
     }catch(e){ URL.revokeObjectURL(url); res(null); } };
     img.onerror = ()=>{ URL.revokeObjectURL(url); res(null); };
     img.src = url;
+  });
+}
+function openDiaryView(date){
+  const d = diaryOn(date); if(!d) return;
+  openSheet("思い出", body=>{
+    const names = diaryPetIds(d).map(id=>petById(id)).filter(Boolean).map(p=>p.name).join("・");
+    let h = '<div class="small muted">'+dispDateFull(date)+'</div>' +
+      '<div style="margin:6px 0 4px;font-size:16px"><b>'+esc(names)+'</b> の思い出</div>';
+    if(d.photos && d.photos.length){
+      h += '<div class="diary-view-photos" style="margin-top:8px">' + d.photos.map(u=>'<img src="'+u+'" alt="">').join("") + '</div>';
+    }
+    h += '<div class="diary-paper">' + (d.text? esc(d.text).replace(/\n/g, "<br>") : '<span class="muted">メモは書かれていません</span>') + '</div>' +
+      '<button type="button" class="btn btn-block" id="diaryEditBtn" style="margin-top:14px">編集する</button>';
+    body.innerHTML = h;
+    $("#diaryEditBtn", body).addEventListener("click", ()=> openDiarySheet(date));
   });
 }
 function openDiarySheet(date){
