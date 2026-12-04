@@ -2120,9 +2120,9 @@ async function shareDiaryImage(d){
   ctx.fillStyle = "#fff"; roundRectPath(ctx, 28, 28, W-56, H-56, 36); ctx.fill();
   ctx.strokeStyle = "#E7DAC6"; ctx.lineWidth = 3; roundRectPath(ctx, 28, 28, W-56, H-56, 36); ctx.stroke();
   let y = 84;
-  ctx.fillStyle = "#9A7B5F"; ctx.font = "700 34px sans-serif"; ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#9A7B5F"; ctx.font = "700 34px 'Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP',sans-serif"; ctx.textBaseline = "alphabetic";
   ctx.fillText(dispDateFull(d.date), PAD, y); y += 58;
-  ctx.fillStyle = "#4A3220"; ctx.font = "800 46px sans-serif";
+  ctx.fillStyle = "#4A3220"; ctx.font = "800 46px 'Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP',sans-serif";
   ctx.fillText(names + " の思い出", PAD, y); y += 26;
   for(let i=0;i<imgs.length;i++){
     const im = imgs[i], h = photoH[i];
