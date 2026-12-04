@@ -1760,11 +1760,10 @@ function renderCalDayDetail(events){
   for(const ev of evs){
     const p = petById(ev.petId);
     const tappable = ev.visitId || ev.eventId || ev.diaryId;
-    let thumbs = "";
-    if(ev.diaryId && ev.photos && ev.photos.length) thumbs = '<span class="diary-thumbs">'+ev.photos.slice(0,4).map(u=>'<img src="'+u+'" alt="">').join("")+'</span>';
+    const thumbs = "";
     h += '<div class="row" style="padding:7px 0;border-bottom:1px dashed var(--line);'+(tappable? "cursor:pointer":"")+'" '+(ev.visitId? 'data-calvisit="'+ev.visitId+'"': ev.eventId? 'data-calevent="'+ev.eventId+'"': ev.diaryId? 'data-caldiary="'+ev.diaryId+'"':"")+'">' +
       (p? (p.photo? '<img class="cal-pet-ic" style="width:24px;height:24px" src="'+p.photo+'">' : '<span class="cal-pet-dot" style="width:24px;height:24px;font-size:12px">'+esc((p.name||"").slice(0,1))+'</span>') : "") +
-      '<span><b>'+esc(p? p.name : "")+'</b> の '+esc(ev.label)+(ev.memo? '<br><span class="small muted">'+esc(ev.memo)+'</span>':'')+(ev.diaryId && ev.text? '<br><span class="small muted">'+esc(ev.text.slice(0,40))+(ev.text.length>40? "…":"")+'</span>':'')+thumbs+'</span>' +
+      '<span><b>'+esc(p? p.name : "")+'</b> の '+esc(ev.label)+(ev.memo? '<br><span class="small muted">'+esc(ev.memo)+'</span>':'')+(ev.diaryId && ev.text? '<br><span class="small muted">'+esc(ev.text.slice(0,40))+(ev.text.length>40? "…":"")+'</span>':'')+'</span>' +
       (tappable? '<span class="right muted">›</span>':'') + '</div>';
   }
   h += '<button class="btn sub btn-block" id="calAddEvent" style="margin-top:10px">＋ この日に予定を追加</button>';
