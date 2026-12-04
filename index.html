@@ -439,6 +439,7 @@ function render(){
     (p.memorial && p.memorialDate ? '<span>・命日 '+dispDate(p.memorialDate)+'</span>' : '') +
     '</div></div>' +
     '<div class="head-actions"><button class="icon-btn" id="calBtn" aria-label="カレンダー">📅</button><button class="icon-btn" id="setBtn" aria-label="設定">' + GEAR_SVG + '</button></div></div>';
+  h += authorLinkHtml();
   h += renderYearCard(p);
   h += renderInsuranceRemaining(p);
   h += renderInsuranceCompare(p);
@@ -447,7 +448,6 @@ function render(){
   h += renderLabs(p);
   h += renderVisitList(p);
   h += '<div class="footer-note">データはこのブラウザの中（localStorage）にだけ保存されます。<br>他の端末やブラウザとは共有されません。</div>';
-  h += authorLinkHtml();
   app.innerHTML = h;
   bindHome(p);
 }
@@ -462,7 +462,8 @@ function inAppNoticeHtml(){
     '<div class="inapp-body">Instagram内ブラウザでは「ホーム画面に追加」ができず、ここで登録した記録もSafariには引き継がれません。<br>① 共有ボタンなどから<b>「Safariで開く」</b><br>② Safariの共有ボタンから<b>「ホーム画面に追加」</b></div></div>';
 }
 function authorLinkHtml(){
-  return '<a class="author-link" href="https://www.instagram.com/wolfsableleo926/" target="_blank" rel="noopener"><img class="author-ava" src="'+AUTHOR_PHOTO+'" alt=""><span>制作者 レオのInstagram @wolfsableleo926</span></a>';
+  return '<a class="author-link" href="https://www.instagram.com/wolfsableleo926/" target="_blank" rel="noopener"><img class="author-ava" src="'+AUTHOR_PHOTO+'" alt=""><span>制作者 レオのInstagram @wolfsableleo926</span></a>' +
+    '<div class="small muted" style="text-align:center;margin:-20px 0 24px">ご意見・ご要望はInstagramのDMへお願いします</div>';
 }
 function renderWelcome(app){
   app.innerHTML = inAppNoticeHtml() +
