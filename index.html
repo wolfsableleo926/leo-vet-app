@@ -2061,9 +2061,92 @@ function openDiaryView(date){
       h += '<div class="diary-view-photos" style="margin-top:8px">' + d.photos.map(u=>'<img src="'+u+'" alt="">').join("") + '</div>';
     }
     h += '<div class="diary-paper">' + (d.text? esc(d.text).replace(/\n/g, "<br>") : '<span class="muted">メモは書かれていません</span>') + '</div>' +
-      '<button type="button" class="btn btn-block" id="diaryEditBtn" style="margin-top:14px">編集する</button>';
+      '<button type="button" class="btn btn-block" id="diaryShareBtn" style="margin-top:14px">📤 画像でシェア</button>' +
+      '<button type="button" class="btn sub btn-block" id="diaryEditBtn">編集する</button>';
     body.innerHTML = h;
+    $("#diaryShareBtn", body).addEventListener("click", async (ev)=>{
+      const btn = ev.currentTarget; btn.disabled = true; const old = btn.textContent; btn.textContent = "画像を作っています…";
+      try{ await shareDiaryImage(d); }catch(e){ alert("画像を作れませんでした"); }
+      btn.disabled = false; btn.textContent = old;
+    });
     $("#diaryEditBtn", body).addEventListener("click", ()=> openDiarySheet(date));
+  });
+}
+function loadImgEl(srcUrl){
+  return new Promise(res=>{ const im = new Image(); im.onload = ()=> res(im); im.onerror = ()=> res(null); im.src = srcUrl; });
+}
+function roundRectPath(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+async function shareDiaryImage(d){
+  const W = 1080, PAD = 64, CW = W - PAD*2;
+  const names = diaryPetIds(d).map(id=>petById(id)).filter(Boolean).map(p=>p.name).join("・");
+  const imgs = [];
+  for(const u of (d.photos||[])){ const im = await loadImgEl(u); if(im) imgs.push(im); }
+  const photoH = imgs.map(im=> Math.round(CW * im.naturalHeight / im.naturalWidth));
+  const probe = document.createElement("canvas").getContext("2d");
+  probe.font = "40px sans-serif";
+  const lines = [];
+  if(d.text){
+    for(const para of d.text.split("\n")){
+      let cur = "";
+      for(const ch of para){
+        if(probe.measureText(cur + ch).width > CW - 48 && cur){ lines.push(cur); cur = ch; }
+        else cur += ch;
+      }
+      lines.push(cur);
+    }
+  }
+  const textH = lines.length? lines.length*64 + 44 : 0;
+  let H = 84 + 44 + 58 + 26;
+  if(imgs.length) H += photoH.reduce((a,b)=>a+b,0) + (imgs.length-1)*20 + 26;
+  if(lines.length) H += textH + 26;
+  H += 96;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "#FBF6EF"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#fff"; roundRectPath(ctx, 28, 28, W-56, H-56, 36); ctx.fill();
+  ctx.strokeStyle = "#E7DAC6"; ctx.lineWidth = 3; roundRectPath(ctx, 28, 28, W-56, H-56, 36); ctx.stroke();
+  let y = 84;
+  ctx.fillStyle = "#9A7B5F"; ctx.font = "700 34px sans-serif"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(dispDateFull(d.date), PAD, y); y += 58;
+  ctx.fillStyle = "#4A3220"; ctx.font = "800 46px sans-serif";
+  ctx.fillText(names + " の思い出", PAD, y); y += 26;
+  for(let i=0;i<imgs.length;i++){
+    const im = imgs[i], h = photoH[i];
+    ctx.save(); roundRectPath(ctx, PAD, y, CW, h, 24); ctx.clip();
+    ctx.drawImage(im, PAD, y, CW, h); ctx.restore();
+    y += h + 20;
+  }
+  if(lines.length){
+    y += 6;
+    const boxY = y;
+    ctx.fillStyle = "#FFFDF6"; roundRectPath(ctx, PAD, boxY, CW, textH, 20); ctx.fill();
+    ctx.strokeStyle = "#EFE0CB"; ctx.lineWidth = 2;
+    for(let ly = boxY + 64; ly < boxY + textH - 10; ly += 64){ ctx.beginPath(); ctx.moveTo(PAD+8, ly); ctx.lineTo(PAD+CW-8, ly); ctx.stroke(); }
+    ctx.fillStyle = "#3E2A18"; ctx.font = "40px sans-serif";
+    let ty = boxY + 58;
+    for(const ln of lines){ ctx.fillText(ln, PAD + 24, ty); ty += 64; }
+    y = boxY + textH + 26;
+  }
+  ctx.fillStyle = "#9A7B5F"; ctx.font = "700 30px sans-serif";
+  ctx.fillText("ペット病院記録", PAD, H - 58);
+  ctx.font = "28px sans-serif";
+  const credit = "制作者 レオのInstagram @wolfsableleo926";
+  ctx.fillText(credit, W - PAD - ctx.measureText(credit).width, H - 58);
+  const blob = await new Promise(res=> cv.toBlob(res, "image/png"));
+  if(!blob) throw new Error("blob");
+  const file = new File([blob], "diary-" + d.date + ".png", {type: "image/png"});
+  if(navigator.canShare && navigator.canShare({files: [file]})){
+    try{ await navigator.share({files: [file]}); return; }catch(e){ if(e && e.name === "AbortError") return; }
+  }
+  const url = URL.createObjectURL(blob);
+  openSheet("シェア用画像", body=>{
+    body.innerHTML = '<img src="'+url+'" style="width:100%;border-radius:12px" alt=""><div class="small muted" style="margin-top:8px">画像を長押しすると保存できます。保存した画像をInstagramやLINEでシェアしてください。</div>';
   });
 }
 function openDiarySheet(date){
