@@ -703,7 +703,8 @@ function nextDoseInfo(p, m){
   for(let i=0;i<26;i++){
     const mm = ((mo-1+i-1)%12)+1, yy = y + Math.floor((mo-1+i-1)/12);
     if(mm < (m.monthsFrom||1) || mm > (m.monthsTo||12)) continue;
-    const cand = yy+"-"+pad2(mm)+"-"+pad2(Math.min(m.doseDay||1, 28));
+    const lastDay = new Date(yy, mm, 0).getDate();
+    const cand = yy+"-"+pad2(mm)+"-"+pad2(Math.min(m.doseDay||1, lastDay));
     if(cand >= today && !(last && last.date.slice(0,7)===cand.slice(0,7))) return {date:cand, last:last};
     if(cand >= today && last && last.date.slice(0,7)===cand.slice(0,7)) { /* already given this month; continue to next */ }
   }
@@ -817,7 +818,7 @@ function openMedForm(p, m){
   const isNew = !m;
   m = m || {name:"", monthsFrom:1, monthsTo:12, stock:0, standing:false, doseDay:1};
   const monthOpts = sel => Array.from({length:12}, (_,i)=> '<option value="'+(i+1)+'"'+(Number(sel)===i+1? " selected":"")+'>'+(i+1)+'月</option>').join("");
-  const dayOpts = sel => Array.from({length:28}, (_,i)=> '<option value="'+(i+1)+'"'+(Number(sel)===i+1? " selected":"")+'>'+(i+1)+'日</option>').join("");
+  const dayOpts = sel => Array.from({length:31}, (_,i)=> '<option value="'+(i+1)+'"'+(Number(sel)===i+1? " selected":"")+'>'+(i+1)+'日</option>').join("");
   const rxNames = isNew? prescribedNames(p.id).filter(n=> !medsOf(p.id).some(x=> x.name===n)) : [];
   const rxHtml = rxNames.length? '<div class="small muted" style="margin:8px 0 5px">病院でもらった薬から選ぶ</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px">' +
     rxNames.map(n=> '<button type="button" class="chip rx-chip" style="margin:0" data-name="'+esc(n)+'">💊 '+esc(n)+'</button>').join("") + '</div>' : "";
@@ -842,7 +843,7 @@ function openMedForm(p, m){
       const nm = {id: m.id||uid(), petId:p.id, name:f.querySelector('[name="medname"]').value.trim(),
         monthsFrom: Math.min(12, Math.max(1, Number(f.querySelector('[name="monthsFrom"]').value)||1)),
         monthsTo: Math.min(12, Math.max(1, Number(f.querySelector('[name="monthsTo"]').value)||12)),
-        doseDay: Math.min(28, Math.max(1, Number(f.querySelector('[name="doseDay"]').value)||1)),
+        doseDay: Math.min(31, Math.max(1, Number(f.querySelector('[name="doseDay"]').value)||1)),
         stock: Number(f.querySelector('[name="stock"]').value)||0, standing: f.querySelector('[name="standing"]').checked,
         sortOrder: m.sortOrder!=null? m.sortOrder : medsOf(p.id).length};
       if(isNew) DB.meds.push(nm); else DB.meds = DB.meds.map(x=> x.id===nm.id? nm : x);
