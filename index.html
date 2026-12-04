@@ -82,6 +82,9 @@ a{color:var(--accent);}
 .sec-head .chev{margin-left:auto;color:var(--muted);font-size:13px;flex:none;white-space:nowrap;}
 .sec-summary{display:block;font-size:12.5px;color:var(--muted);font-weight:400;margin-top:3px;line-height:1.55;}
 .sec-body{margin-top:10px;}
+.vf-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+.vf-chip{border:1px solid var(--line);background:var(--card);color:var(--brown);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;}
+.vf-chip.on{background:var(--brown);color:#fff;border-color:var(--brown);}
 .hidden{display:none !important;}
 .muted{color:var(--muted);}
 .small{font-size:12.5px;}
@@ -711,13 +714,23 @@ function visitCardHtml(v){
   return h;
 }
 function renderVisitList(p){
-  const list = visitsOf(p.id);
+  const all = visitsOf(p.id);
   const open = UI.openSecs.vis;
+  const years = [...new Set(all.map(v=> (v.date||"").slice(0,4)).filter(y=> y))];
+  let vf = (DB.settings && DB.settings.visFilter && DB.settings.visFilter[p.id]) || "ALL";
+  if(vf !== "ALL" && !years.includes(vf)) vf = "ALL";
+  const list = vf === "ALL" ? all : all.filter(v=> (v.date||"").slice(0,4) === vf);
   const total = list.reduce((s,v)=> s+(Number(v.paid)||0), 0);
-  let h = '<div class="card">' + secHead("vis", "🏥 通院記録", list.length? list.length+"件・"+yen(total) : "");
+  const summary = list.length? ((vf==="ALL"? "" : vf+"年・") + list.length+"件・"+yen(total)) : "";
+  let h = '<div class="card">' + secHead("vis", "🏥 通院記録", summary);
   {
     h += '<div class="sec-body" data-secbody="vis"' + (open? '' : ' style="display:none"') + '><button class="btn btn-block" id="addVisitBtn">＋ 通院を記録</button>';
-    if(!list.length) h += '<div class="empty-note">まだ通院記録がありません<br><span class="small">上の「＋ 通院を記録」ボタンから、病院でもらった明細を記録できます</span></div>';
+    if(years.length > 1){
+      h += '<div class="vf-chips"><button type="button" class="vf-chip'+(vf==="ALL"?" on":"")+'" data-vf="ALL">全期間</button>' +
+        years.map(y=> '<button type="button" class="vf-chip'+(vf===y?" on":"")+'" data-vf="'+y+'">'+y+'年</button>').join("") + '</div>';
+    }
+    if(!all.length) h += '<div class="empty-note">まだ通院記録がありません<br><span class="small">上の「＋ 通院を記録」ボタンから、病院でもらった明細を記録できます</span></div>';
+    else if(!list.length) h += '<div class="empty-note">その年の記録はありません</div>';
     for(const v of list.slice(0,60)) h += visitCardHtml(v);
     if(list.length>60) h += '<div class="small muted" style="margin-top:8px">直近60件を表示しています</div>';
     h += '</div>';
@@ -1409,6 +1422,22 @@ function showPhotoEditor(){
 function bindHomeSections(p){
 
   const av = $("#addVisitBtn"); if(av) av.addEventListener("click", ()=> openVisitForm(null));
+  $$("[data-vf]").forEach(b=> b.addEventListener("click", ()=>{
+    DB.settings = DB.settings || {};
+    DB.settings.visFilter = DB.settings.visFilter || {};
+    DB.settings.visFilter[p.id] = b.dataset.vf;
+    saveDB();
+    render();
+    const head = document.querySelector('.sec-head[data-sec="vis"]');
+    if(head){
+      const card = head.closest(".card");
+      const bar = document.getElementById("slimBar");
+      const topOff = (bar ? bar.offsetHeight : 59) + 2;
+      const cardTop = card.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo(0, Math.max(0, cardTop - topOff + 1));
+      if(window.__applySlimBar) window.__applySlimBar();
+    }
+  }));
   const yc = $("#yearCard"); if(yc) yc.addEventListener("click", e=>{
     const row = e.target.closest("[data-y]");
     if(row){ UI.yearSel = row.dataset.y; UI.yearOpen = false; render(); return; }
