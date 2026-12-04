@@ -1819,7 +1819,7 @@ function renderCalUpcoming(events){
   }));
   $$("[data-caldiarylist]", box).forEach(el=> el.addEventListener("click", ()=>{
     const d = DB.diaries.find(x=>x.id===el.dataset.caldiarylist);
-    if(d) openDiaryView(d.date);
+    if(d) openDiaryView(d.id);
   }));
 }
 function openCalendar(){
