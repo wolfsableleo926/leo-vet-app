@@ -1962,8 +1962,17 @@ function bindInsuranceHome(p){
   const per = $("#cmpPeriod"); if(per) per.addEventListener("change", ()=>{ CMP.period = per.value; render(); });
   $$("[data-cmptab]").forEach(b=> b.addEventListener("click", ()=>{
     CMP.tab = b.dataset.cmptab; render();
+    /* Bring the new tab's content to just under the sticky header + tab bar,
+       moving the page as little as possible. The header/tab positions are
+       sticky, so measure from the first non-sticky element after the tabs. */
     const head = document.querySelector('.sec-head[data-sec="cmp"]');
-    if(head){ const y = head.getBoundingClientRect().top + window.scrollY - 6; window.scrollTo(0, Math.max(0, y)); }
+    const tabs = document.querySelector('.cmp-tabs');
+    const first = tabs? tabs.nextElementSibling : null;
+    if(head && tabs && first){
+      const want = head.getBoundingClientRect().bottom + tabs.offsetHeight + 2;
+      const delta = first.getBoundingClientRect().top - want;
+      if(delta < -2) window.scrollBy(0, delta);
+    }
   }));
   const age = $("#cmpAge"); if(age) age.addEventListener("change", ()=>{ CMP.age = Number(age.value); render(); });
   $$("[data-disease]").forEach(b=> b.addEventListener("click", ()=>{ CMP.disease = b.dataset.disease; render(); }));
