@@ -605,23 +605,17 @@ function bindHome(p){
   const cb2 = $("#calBtn2"); if(cb2) cb2.addEventListener("click", openCalendar);
   const st2 = $("#setBtn2"); if(st2) st2.addEventListener("click", ()=> openSettingsSheet());
   $$(".sec-head[data-sec]").forEach(el=> el.addEventListener("click", ()=>{
+    /* Toggle in place: section bodies are always in the DOM and are
+       only shown/hidden. A full re-render on every toggle made iOS
+       reset the scroll position and desync the sticky headers. */
     const k = el.dataset.sec;
-    const wasOpen = !!UI.openSecs[k];
-    UI.openSecs[k] = !wasOpen;
-    render();
-    if(wasOpen){
-      /* After closing, the page is much shorter and the browser leaves
-         the scroll position wherever it clamps to. Put the closed
-         section's header right under the slim bar instead. */
-      const head = document.querySelector('.sec-head[data-sec="'+k+'"]');
-      if(head){
-        const bar = document.getElementById("slimBar");
-        const topOff = (bar ? bar.offsetHeight : 59) + 2;
-        const y = head.getBoundingClientRect().top + window.scrollY - topOff;
-        window.scrollTo(0, Math.max(0, y));
-        if(window.__applySlimBar) window.__applySlimBar();
-      }
-    }
+    const nowOpen = !UI.openSecs[k];
+    UI.openSecs[k] = nowOpen;
+    const card = el.closest(".card");
+    const body = card ? card.querySelector('.sec-body[data-secbody="'+k+'"]') : null;
+    if(body) body.style.display = nowOpen ? "" : "none";
+    const chev = el.querySelector(".chev");
+    if(chev) chev.textContent = nowOpen ? "▲ 閉じる" : "▼ 開く";
   }));
   bindHomeSections(p);
 }
@@ -708,8 +702,8 @@ function renderVisitList(p){
   const open = UI.openSecs.vis;
   const total = list.reduce((s,v)=> s+(Number(v.paid)||0), 0);
   let h = '<div class="card">' + secHead("vis", "🏥 通院記録", list.length? list.length+"件・"+yen(total) : "");
-  if(open){
-    h += '<div class="sec-body"><button class="btn btn-block" id="addVisitBtn">＋ 通院を記録</button>';
+  {
+    h += '<div class="sec-body" data-secbody="vis"' + (open? '' : ' style="display:none"') + '><button class="btn btn-block" id="addVisitBtn">＋ 通院を記録</button>';
     if(!list.length) h += '<div class="empty-note">まだ通院記録がありません<br><span class="small">上の「＋ 通院を記録」ボタンから、病院でもらった明細を記録できます</span></div>';
     for(const v of list.slice(0,60)) h += visitCardHtml(v);
     if(list.length>60) h += '<div class="small muted" style="margin-top:8px">直近60件を表示しています</div>';
@@ -825,8 +819,8 @@ function renderMeds(p){
   }
   if(nextBest) summary = "次回 "+dispDate(nextBest.date);
   let h = '<div class="card">' + secHead("med", "💊 予防・駆虫薬と常備薬", summary);
-  if(open){
-    h += '<div class="sec-body">';
+  {
+    h += '<div class="sec-body" data-secbody="med"' + (open? '' : ' style="display:none"') + '>';
     if(nextBest) h += '<div class="next-banner">💊 次回の予防薬は '+dispDate(nextBest.date)+'（'+esc(nextBest.med.name)+'）</div>';
     if(!meds.length) h += '<div class="empty-note">まだ薬が登録されていません<br><span class="small">下の「＋ 薬を追加」から、予防薬や常備薬を登録できます</span></div>';
     meds.forEach((m, idx)=>{
@@ -981,8 +975,8 @@ function renderVaccines(p){
   const groups = vaccineGroups(p);
   const summary = groups.map(g=> g.type.replace("ワクチン","")+" "+dispDate(g.last.date)).join(" ・ ");
   let h = '<div class="card">' + secHead("vac", "💉 ワクチン接種", summary);
-  if(open){
-    h += '<div class="sec-body">';
+  {
+    h += '<div class="sec-body" data-secbody="vac"' + (open? '' : ' style="display:none"') + '>';
     if(!groups.length) h += '<div class="empty-note">まだワクチン接種の記録がありません<br><span class="small">下の「＋ 接種を記録」から追加できます。証明書の写真からも読み取れます</span></div>';
     for(const g of groups){
       const days = diffDays(todayStr(), g.next);
@@ -1058,8 +1052,8 @@ function renderLabs(p){
   const open = UI.openSecs.lab;
   const labs = labsOf(p.id);
   let h = '<div class="card">' + secHead("lab", "🧪 検査結果", labs.length? labs.length+"件" : "");
-  if(open){
-    h += '<div class="sec-body">';
+  {
+    h += '<div class="sec-body" data-secbody="lab"' + (open? '' : ' style="display:none"') + '>';
     if(!labs.length) h += '<div class="empty-note">まだ検査結果がありません<br><span class="small">下の「＋ 検査結果を追加」から追加できます。結果表の写真からも読み取れます</span></div>';
     const byDate = {};
     for(const l of labs){ (byDate[l.date] = byDate[l.date]||[]).push(l); }
@@ -1711,8 +1705,8 @@ function renderInsuranceRemaining(p){
   const r = insuranceRemaining(p);
   const summary = r? "通院あと"+(r.outRemain===null?"―":r.outRemain)+"日・手術あと"+(r.surgRemain===null?"―":r.surgRemain)+"回" : "未設定";
   let h = '<div class="card">' + secHead("ins", "🛡️ 加入中の保険", summary);
-  if(open){
-    h += '<div class="sec-body">';
+  {
+    h += '<div class="sec-body" data-secbody="ins"' + (open? '' : ' style="display:none"') + '>';
     if(!r){
       h += '<div class="empty-note">契約が未設定です<br><span class="small">下の「契約を設定する」ボタンから自分の契約を設定すると、残りの日数・回数・金額を表示します</span></div>';
     } else {
@@ -1928,8 +1922,8 @@ function renderInsuranceCompare(p){
     if(results.length) headSummary = years[0]+"年は "+results[0].plan.product_name+" "+results[0].plan.plan_name+" が1番お得";
   }
   let h = '<div class="card">' + secHead("cmp", "⚖️ 保険比較", headSummary);
-  if(open){
-    h += '<div class="sec-body" id="cmpBody">';
+  {
+    h += '<div class="sec-body" id="cmpBody" data-secbody="cmp"' + (open? '' : ' style="display:none"') + '>';
     if(!years.length){
       h += '<div class="empty-note">通院記録が入ると、実績ベースで保険を比較できます<br><span class="small">まずは「🏥 通院記録」に記録を追加してみてください</span></div>';
     } else {
