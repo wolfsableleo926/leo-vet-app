@@ -495,19 +495,43 @@ function render(){
 const AUTHOR_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCABgAGADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDoEj+yam0m0+XtAOPT1rR1T5rWPynHLfKw5p2rRMYHKYzjH4VjTF4baO43N5cUoLRAAA5OD/MGtBF6C0mMglG6U7SCDgHHHH09q1LOdizREEgcgE9P85qS2wY1K5wRSy2xWUXO04A2c8daLlxi2tEUdUtcplCV5yD2B/wp+lqSnJ5HX3rTWGLdD9pKyRMA5VWzgejeh9qW7Wwtnt7a02BtpbIOSQT3NRzWdi407xcr7GdqMRbyjEpeUEgIBknv/Ssw3bLCyjKtkcMD6810lxeRxX0c6xiJc/6tOmMYP+NUbnUIr/U4EEQFogOGIwWOeSO3StELljyc19exmb5ZTGznKOOvoayXglubpEQkBJM5/HkV10OmwXbS29rI6Rx5ZN4y3UgA4rPj064trqSORSp27sfhRzXfL1IcJcqk9hkceGZ+pLH8qlVAXBwelLCD5HTBGeD601WPmqCRyOlUQalxGpBBGRisKWHd51ucGKX5cEfdPqK37j7pNRaMLcTPLcEqc/Ke3WsZSsrmsI80khmjoJLDzFkjBiwNrHDMc44HtUeva9a2kaQTP++dgdqDJx6kdqr6pfRR+IWFpKrRTIrsF6BuQx/HArnr+A3WoTtbgbJX3yP3Ptn0GKwqVUo36nRBSg3CL0ZsLq8Use+BsbupYYNRyTieRZMrvUjn8ax5IdqhOmO9MjWSORT1XvXK69S9x+zitDp7iX7Xt6KQOSKj/dwSHY3yxnAz71izSTtGDGzqE+Zivan6feCa8Ftd/MSu9JB/GpP8xXZQxHPpIwq07ao6izuJbSYGMBfOUZ4z3yT+tdbBcWL2UhmIM+3riuHvdzIixt90dRVzTZgZTIQzoG4564FdkWo6pERm/hb0H3C7bggoyhueRjNVFRUuC7AbeRWpqk8U+wqGEg9T2rNb95G6kkEHrS3CpGMZWi7os3bnbgdTUVxMYbFI/KRctuEmPmPHTPp3qSUSuWZUJRRy1UdZ1iKPTGgijaWUrtO/ovv71izWlCEk+Z2OaQj7UZWc4g3KOa3Lbydqs3yhhk5rmvMHkMMZ8zBP1Fbdw0Y0xJNhJ6fI3JPoK45pPUuDtoN1oQxw5RhnOeDWXZuLq5TachQT+NcdPdXOlvdS6pqgmjlYiGDYFCfU9zjtSR65fW2m20+jWq3sqyFZkBwwHqO2KmybHJ2PS5bMmArJzG3UA1jz2PlROsTE4+7zzU0NxqFzbpMWQIVBOW4H5Csk3kslzIpIZc8YzwPU+lZSi90UmupNaapNCrRuWPPftT59ekGYYZfJ2nIAHU1h3NyIN5GG5yOawL2S5aRJwfLXOSWPT3rWlKbWjMpWueq+HtW1G7aS3CxywyBd7FRlcHg57c/nWuILpC7tEwTkAnoTXNeDZLywtoM7biK7O8qOBGOxz1JPpXVy6iZEETKSgP3c8Cu+ip/a2Jqex5E4v3upPPKyqyKxVSOQKyNRsbu60xvItBJEshk3rGC+cYwD1I9qvGQOreoOKfbapLp1pKkVtLNMxynPyg/Spne2hNNRb992R5XczPFayxnGUY8lsGs5fE9zZWkiMrTkchSxyD/hVrxet1btN/aCSC5klLMH4J55yP6VFoXhz+00YrE0nUlRjKjufcVChcuCbdkcxrurya1o/wBntUEV2swlcFh8w6cE1o+GtW07TLewtpriL7Xk+cVHDsfXtxVzxB4Sgjtz5H7yIfdz39TjtXJvolvBJEJwsa9dqnk/hScE1YiTakeiah4pia1Wxs23t0dkO1QPr0rMF/EIZsyA3DDggHaB7ep96wksfJhDRkCMcqp/hrWm0W9ttAmvYl3CbCoHOACaiVO6sUplG51AGKMNOOR8xC/dFQyF9RiJg5Ufd+nrXLTy3txcNYpHliRuCgk9fSt63W60pRHdxzQN/dkG39KdOnyImU+ZnqPw1NzNZww2eTcWrbXdWxsKng+3aum1SG5tZytxIrSSfOWDZzk9TXmnw4vb611eaewjeWPY0swVS21V6sQO2Op+legXl8L+6acqqF8cKcjpXbTb0Bqn7P8AvHaCFF4iiUf7q1E9pK2CFI9DW6FHrShFzUGRwniLwQNePnz3YW4Ocs6l859Tmnaf4VnsY9lvdxxnbsJjQqSvpkk13flJyfSnSRRxgbht47+tTtqdHOtPZLU88bwjlMPCXAOcK2QT649afD4bs4yPPsIWP+3EDXfR7HB2Hp0qUIB06dcfSmrPUxne/vbnEL4V0KYqZdMttw5BAI/kavXfhrT7vTpLNXlhhdduFIO36ZFdQbaNj80ant09BUX2KM9Nynjv607IWqOG0b4c2dje3F7ZTxG4di5adDkZ7Ag1n6/4Cvdb1e1e/S1FijDzXhkxIR7ZFekT2U1qockhW6EinozmMAR7mJ+8p7fSk430LtKKUmtDy+/+G1rpsJk0W5u0ZwY3VjnKkc8jH5GsAeFtcsMC1l3oOiP8wH49a+hNOsifnlG1cfdIpdXgtlA2ohP0pwTirXHUs3zJWRh5p6feAbjJpShzwcn+frTMEZHb09v8+1IyN24W0FirJjzMDp1rFmYTYDndjgH096YXY5HJI6gdjTQcjg5H3f8AGhq6syotxd0XNNtxK6xhvfP8qTXre4skRIgzbv4gOmKZaTm3lEo6DLY7Yqe+1CS6X5hjC8c9zSSsrI2hVtU9pNXLGm3arGrX0ZR1XBUrg5NJLcW9xcho/lUMN2Kz2bzC28bssBkmnIyhhgBck5pe9fyFKUGm7al+8uTcwojdFB7deagVAPugAA9qiDjbnPG081KHwDnpwc1RlzNqzLq3bCAKBg4/Kqco3n58EZzTi2CM8DJFN4JHPPTFMJSb3P/Z";
 const GEAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>';
 const PILL_SVG = '<svg viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="2.6" y="8" width="18.8" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 8h5.4v8H6.6a4 4 0 0 1 0-8Z" fill="currentColor" opacity=".38"/><line x1="12" y1="8" x2="12" y2="16" stroke="currentColor" stroke-width="1.7"/></g></svg>';
-const MED_USE = [
-  ["ビオイムバスター","お腹の不調（整腸）"],["ディアバスター","下痢"],
-  ["クレデリオ","フィラリア・ノミダニ予防"],["ネクスガード","フィラリア・ノミダニ予防"],["シンパリカ","ノミダニ予防"],
-  ["ビルデンタマイシン","歯・口の細菌感染（抗生物質）"],
-  ["エンロクリア","細菌感染（抗生物質）"],["エンロフロキサシン","細菌感染（抗生物質）"],
-  ["アモキシシリン","細菌感染（抗生物質）"],["セファレキシン","細菌感染（抗生物質）"],["抗生物質","細菌感染（抗生物質）"],
-  ["リンデロンA","目の炎症（ステロイド点眼）"],["ヒアロンサン","目の乾燥・角膜の保護"],["ヒアルロン酸","目の乾燥・角膜の保護"],["ベストロン","目の細菌感染・炎症"],["ネオメドロール","目の炎症"],["点眼","目の炎症・不調"],
-  ["オンシオール","痛み・炎症（痛み止め）"],["メロキシカム","痛み・炎症（痛み止め）"],
-  ["ゲンタシン","皮膚の細菌感染"],["クロルヘキシジン","皮膚の消毒・洗浄"],["モメタオティック","耳の炎症（外耳炎）"],["ミミピュア","耳の炎症（外耳炎）"],["点耳","耳の炎症"],
-  ["アポキル","皮膚のかゆみ・アレルギー"],["リンデロン","炎症・アレルギー"],["ステロイド","炎症・アレルギー"],
-  ["ファモチジン","嘔吐・胃の不調"],["吐き気止め","吐き気"],["下痢止め","下痢"],["整腸","お腹の不調（整腸）"]
+const MED_INFO = [
+  ["ビオイムバスター","お腹の不調（整腸）","腸内環境を整える整腸剤です。下痢や軟便など、お腹の調子が悪いときに使われます。"],
+  ["ディアバスター","下痢","下痢のときに使う薬です。腸の状態を整えて、便を落ち着かせます。"],
+  ["クレデリオプラス","フィラリア・ノミダニ予防","フィラリア予防とノミ・マダニ駆除を兼ねた予防薬です。月1回の投与が基本です。"],
+  ["クレデリオ","ノミダニ予防","ノミ・マダニを駆除する予防薬です。月1回の投与が基本です。"],
+  ["ネクスガード","フィラリア・ノミダニ予防","フィラリア予防とノミ・マダニ駆除を兼ねた予防薬です。月1回の投与が基本です。"],
+  ["シンパリカ","ノミダニ予防","ノミ・マダニを駆除する予防薬です。月1回の投与が基本です。"],
+  ["ビルデンタマイシン","歯・口の細菌感染（抗生物質）","歯や口の中の細菌感染に使う抗生物質です。歯科治療の前後などに処方されます。"],
+  ["エンロクリア","細菌感染（抗生物質）","エンロフロキサシンという抗生物質です。皮膚や耳、尿路などの細菌感染の治療に使われます。"],
+  ["エンロフロキサシン","細菌感染（抗生物質）","フルオロキノロン系の抗生物質です。さまざまな細菌感染の治療に使われます。"],
+  ["アモキシシリン","細菌感染（抗生物質）","ペニシリン系の抗生物質です。皮膚や口、尿路などの細菌感染に使われます。"],
+  ["セファレキシン","細菌感染（抗生物質）","セフェム系の抗生物質です。皮膚などの細菌感染に使われます。"],
+  ["ゲンタシン","皮膚の細菌感染","ゲンタマイシンという抗生物質の塗り薬です。皮膚の細菌感染に使います。"],
+  ["クロルヘキシジン","皮膚の消毒・洗浄","消毒成分の薬です。皮膚の消毒や洗浄に使われます。"],
+  ["抗生物質","細菌感染（抗生物質）","細菌の感染を治療する薬の総称です。"],
+  ["リンデロンA","目の炎症（ステロイド点眼）","ステロイドと抗生物質を含む点眼・点鼻薬です。目の炎症をおさえます。"],
+  ["ヒアロンサン","目の乾燥・角膜の保護","ヒアルロン酸の点眼薬です。目をうるおして角膜を保護し、傷の回復を助けます。"],
+  ["ヒアルロン酸","目の乾燥・角膜の保護","角膜を保護する点眼薬です。目の乾燥をうるおし、角膜の傷の回復を助けます。"],
+  ["ベストロン","目の細菌感染・炎症","抗生物質の点眼薬です。結膜炎など目の細菌感染に使います。"],
+  ["ネオメドロール","目の炎症","ステロイドと抗生物質を含む眼軟膏です。目の炎症をおさえます。"],
+  ["点眼","目の炎症・不調","目薬の総称です。炎症や感染、乾燥など、目の症状に合わせて使われます。"],
+  ["オンシオール","痛み・炎症（痛み止め）","ロベナコキシブという痛み止めです。手術後などの痛みや炎症をおさえます。"],
+  ["メロキシカム","痛み・炎症（痛み止め）","痛みや炎症をおさえる薬です。関節炎や手術後の痛みなどに使われます。"],
+  ["モメタオティック","耳の炎症（外耳炎）","外耳炎の点耳薬です。炎症をおさえる成分と、菌やカビに効く成分を含みます。"],
+  ["ミミピュア","耳の炎症（外耳炎）","外耳炎の点耳薬です。耳の炎症やかゆみをおさえます。"],
+  ["点耳","耳の炎症","耳に使う薬の総称です。外耳炎などの治療に使われます。"],
+  ["アポキル","皮膚のかゆみ・アレルギー","オクラシチニブという、かゆみをおさえる薬です。アレルギー性皮膚炎などに使われます。"],
+  ["ファモチジン","嘔吐・胃の不調","胃酸をおさえる薬です。嘔吐や胃炎など、胃の不調に使われます。"],
+  ["リンデロン","炎症・アレルギー","ステロイドの薬です。炎症やアレルギーの症状をおさえます。"],
+  ["ステロイド","炎症・アレルギー","炎症やアレルギーをおさえる薬の総称です。"],
+  ["吐き気止め","吐き気","吐き気をおさえる薬です。"],
+  ["下痢止め","下痢","下痢をおさえる薬です。"],
+  ["整腸","お腹の不調（整腸）","腸内環境を整える薬です。お腹の調子が悪いときに使われます。"]
 ];
-function medUse(name){ for(const pair of MED_USE){ if(name.includes(pair[0])) return pair[1]; } return ""; }
+function medInfo(name){ for(const row of MED_INFO){ if(name.includes(row[0])) return row; } return null; }
+function medUse(name){ const r = medInfo(name); return r? r[1] : ""; }
+function medDesc(name){ const r = medInfo(name); return r? r[2] : ""; }
 function dispDateFull(ds){ if(!ds) return ""; const d = new Date(ds+"T00:00:00"); if(isNaN(d)) return ds; return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+"日月火水木金土"[d.getDay()]+"）"; }
 const IN_APP_BROWSER = /Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent || "");
 let inappDismissed = false;
@@ -1499,7 +1523,15 @@ function bindHomeSections(p){
     const e = prescriptionHistory(p.id)[Number(row.dataset.rxh)];
     if(!e) return;
     openSheet(e.name+" の処方履歴", body=>{
-      let h = '<div class="card" style="margin-top:0">';
+      let h = '';
+      const desc = medDesc(e.name), use = medUse(e.name);
+      if(desc){
+        h += '<div class="card" style="margin-top:0"><h3 style="margin-bottom:6px">この薬について</h3>' +
+          (use? '<div class="rx-use" style="font-size:13.5px">目安：'+use+'</div>' : '') +
+          '<p style="margin-top:6px;line-height:1.7">'+desc+'</p>' +
+          '<div class="small muted" style="margin-top:8px">※一般的な説明です。用量や使い方は病院の指示に従ってください。</div></div>';
+      }
+      h += '<div class="card"><h3 style="margin-bottom:4px">もらった日</h3>';
       for(const v of e.visits) h += '<div class="rx-row" style="cursor:default"><span>'+dispDate(v.date)+'</span><span class="small muted">'+esc(v.clinic||"")+'</span></div>';
       h += '<div class="small muted" style="margin-top:8px">合計 '+e.count+'回</div></div>';
       body.innerHTML = h;
