@@ -248,7 +248,10 @@ textarea{min-height:64px;resize:vertical;}
 .diary-viewer-stage img{width:100%;height:100%;object-fit:contain;display:block;}
 .diary-viewer-nav{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px;}
 .diary-main-badge{position:absolute;left:6px;bottom:6px;background:rgba(74,50,32,.82);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;}
-.diary-main-btn{position:absolute;left:6px;bottom:6px;background:rgba(255,255,255,.92);color:#4A3220;font-size:10.5px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:2px 8px;cursor:pointer;}
+.diary-grid .diary-cell{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;}
+.diary-grid .diary-cell img{-webkit-user-drag:none;}
+.diary-cell.dragging{z-index:5;box-shadow:0 10px 24px rgba(74,50,32,.35);border-radius:10px;transition:none;opacity:.92;}
+.diary-cell.drop-target{outline:3px solid var(--accent);outline-offset:-3px;border-radius:10px;}
 .ellipsis{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;}
 .diary-paper{font-family:"Zen Kurenaido","Hiragino Maru Gothic ProN",sans-serif;margin-top:10px;background-color:#FFFDF6;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;font-size:15.5px;line-height:31px;color:var(--ink);background-image:repeating-linear-gradient(transparent, transparent 30px, #EFE0CB 31px);background-position:0 8px;min-height:80px;white-space:pre-wrap;}
 .diary-cell{position:relative;}
@@ -2282,9 +2285,44 @@ function openDiarySheet(date, diaryId){
     const renderPhotos = ()=>{
       const box = body.querySelector("#diaryPhotos");
       box.className = "diary-grid";
-      box.innerHTML = draft.photos.map((u,ix)=>'<div class="diary-cell"><img src="'+u+'">' + (ix===0? '<span class="diary-main-badge">最初に表示</span>' : '<button type="button" class="diary-main-btn" data-dmain="'+ix+'">最初に表示</button>') + '<button type="button" class="diary-del" data-dph="'+ix+'">×</button></div>').join("") + (draft.photos.length? '<div class="small muted" style="grid-column:1/-1">'+draft.photos.length+' / 10枚</div>' : "");
+      box.innerHTML = draft.photos.map((u,ix)=>'<div class="diary-cell" data-cell="'+ix+'"><img src="'+u+'" draggable="false">' + (ix===0? '<span class="diary-main-badge">最初に表示</span>' : "") + '<button type="button" class="diary-del" data-dph="'+ix+'">×</button></div>').join("") + (draft.photos.length? '<div class="small muted" style="grid-column:1/-1">'+draft.photos.length+' / 10枚（写真を長押しすると並び替えできます）</div>' : "");
       box.querySelectorAll("[data-dph]").forEach(b=>b.addEventListener("click", ()=>{ draft.photos.splice(Number(b.dataset.dph),1); renderPhotos(); }));
-      box.querySelectorAll("[data-dmain]").forEach(b=>b.addEventListener("click", ()=>{ const ix = Number(b.dataset.dmain); const u = draft.photos.splice(ix,1)[0]; draft.photos.unshift(u); renderPhotos(); }));
+      box.querySelectorAll(".diary-cell").forEach(cell=>{
+        const img = cell.querySelector("img");
+        if(!img) return;
+        let timer=null, active=false, startX=0, startY=0, srcIx=Number(cell.dataset.cell), targetIx=srcIx, rects=[];
+        img.addEventListener("contextmenu", e=>e.preventDefault());
+        img.addEventListener("pointerdown", e=>{
+          startX=e.clientX; startY=e.clientY; srcIx=Number(cell.dataset.cell); targetIx=srcIx;
+          timer=setTimeout(()=>{
+            active=true; timer=null;
+            rects=[...box.querySelectorAll(".diary-cell")].map(c=>c.getBoundingClientRect());
+            cell.classList.add("dragging");
+            if(navigator.vibrate) try{ navigator.vibrate(10); }catch(err){}
+          }, 320);
+        });
+        img.addEventListener("pointermove", e=>{
+          if(timer && (Math.abs(e.clientX-startX)>10 || Math.abs(e.clientY-startY)>10)){ clearTimeout(timer); timer=null; }
+          if(!active) return;
+          e.preventDefault();
+          cell.style.transform="translate("+(e.clientX-startX)+"px,"+(e.clientY-startY)+"px) scale(1.05)";
+          let best=srcIx, bestDist=Infinity;
+          rects.forEach((r,i)=>{ const cx=r.left+r.width/2, cy=r.top+r.height/2; const d=(e.clientX-cx)*(e.clientX-cx)+(e.clientY-cy)*(e.clientY-cy); if(d<bestDist){ bestDist=d; best=i; } });
+          targetIx=best;
+          box.querySelectorAll(".diary-cell").forEach((c,i)=>c.classList.toggle("drop-target", i===targetIx && i!==srcIx));
+        });
+        const finish=()=>{
+          if(timer){ clearTimeout(timer); timer=null; }
+          if(!active) return;
+          active=false;
+          cell.classList.remove("dragging"); cell.style.transform="";
+          box.querySelectorAll(".diary-cell").forEach(c=>c.classList.remove("drop-target"));
+          if(targetIx!==srcIx){ const u=draft.photos.splice(srcIx,1)[0]; draft.photos.splice(targetIx,0,u); }
+          renderPhotos();
+        };
+        img.addEventListener("pointerup", finish);
+        img.addEventListener("pointercancel", finish);
+      });
       const addBtn = body.querySelector("#diaryAddPhoto");
       if(addBtn){ addBtn.disabled = draft.photos.length>=10; addBtn.textContent = draft.photos.length>=10? "🖼 写真は10枚までです" : "🖼 写真を選ぶ（あと"+(10-draft.photos.length)+"枚）"; }
       const leftEl = body.querySelector("#diaryPhotoLeft");
