@@ -235,7 +235,14 @@ textarea{min-height:64px;resize:vertical;}
 .diary-thumbs img{width:46px;height:46px;border-radius:8px;object-fit:cover;}
 .diary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;}
 #diaryText{font-size:16.5px;line-height:1.9;}
-.diary-view-photos img{width:100%;border-radius:14px;display:block;margin-bottom:8px;}
+.diary-view-photos img.diary-main-photo{width:100%;border-radius:14px;display:block;cursor:pointer;}
+.diary-view-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;}
+.diary-view-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;cursor:pointer;}
+.diary-photo-count{font-size:12px;color:var(--muted);margin-top:6px;text-align:right;}
+.diary-viewer-img{width:100%;border-radius:14px;display:block;}
+.diary-viewer-nav{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px;}
+.diary-main-badge{position:absolute;left:6px;bottom:6px;background:rgba(74,50,32,.82);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;}
+.diary-main-btn{position:absolute;left:6px;bottom:6px;background:rgba(255,255,255,.92);color:#4A3220;font-size:10.5px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:2px 8px;cursor:pointer;}
 .ellipsis{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;}
 .diary-paper{font-family:"Zen Kurenaido","Hiragino Maru Gothic ProN",sans-serif;margin-top:10px;background-color:#FFFDF6;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;font-size:15.5px;line-height:31px;color:var(--ink);background-image:repeating-linear-gradient(transparent, transparent 30px, #EFE0CB 31px);background-position:0 8px;min-height:80px;white-space:pre-wrap;}
 .diary-cell{position:relative;}
@@ -2062,13 +2069,39 @@ function openDiaryView(id){
   openSheet(dispDateFull(d.date), body=>{
     body.innerHTML =
       '<div style="font-weight:700;font-size:16px;margin-bottom:10px">'+esc(names)+' の思い出</div>' +
-      (d.photos && d.photos.length? '<div class="diary-view-photos">'+d.photos.map(u=>'<img src="'+u+'">').join("")+'</div>' : "") +
+      (d.photos && d.photos.length? '<div class="diary-view-photos"><img class="diary-main-photo" data-dview="0" src="'+d.photos[0]+'">' + (d.photos.length>1? '<div class="diary-view-grid">'+d.photos.slice(1).map((u,i)=>'<img data-dview="'+(i+1)+'" src="'+u+'">').join("")+'</div><div class="diary-photo-count">写真 '+d.photos.length+'枚（タップで大きく見られます）</div>' : "") + '</div>' : "") +
       (d.text? '<div class="diary-paper">'+esc(d.text)+'</div>' : "") +
       '<button type="button" class="btn btn-block" id="diaryShareBtn" style="margin-top:14px">📤 画像でシェア</button>' +
       '<div class="small muted" style="margin-top:6px">共有シートで「画像を保存」を押すと、写真アプリに保存されます。</div>' +
       '<button type="button" class="btn sub btn-block" id="diaryEditBtn" style="margin-top:10px">編集する</button>';
+    body.querySelectorAll("[data-dview]").forEach(el=> el.addEventListener("click", ()=> openDiaryPhotoViewer(d.photos, Number(el.dataset.dview))));
     body.querySelector("#diaryEditBtn").addEventListener("click", ()=>openDiarySheet(d.date, d.id));
     body.querySelector("#diaryShareBtn").addEventListener("click", ()=>{ shareDiaryImage(d).catch(()=>alert("画像を作れませんでした。もう一度お試しください")); });
+  });
+}
+function openDiaryPhotoViewer(photos, startIx){
+  if(!photos || !photos.length) return;
+  let ix = Math.min(Math.max(startIx||0, 0), photos.length-1);
+  openSheet("写真 " + (ix+1) + " / " + photos.length, body=>{
+    body.innerHTML =
+      '<img class="diary-viewer-img" id="dViewerImg" src="'+photos[ix]+'">' +
+      '<div class="diary-viewer-nav">' +
+      '<button type="button" class="btn sub" id="dViewerPrev" '+(ix<=0? "disabled":"")+'>‹ 前へ</button>' +
+      '<span class="small muted">'+(ix+1)+' / '+photos.length+'</span>' +
+      '<button type="button" class="btn sub" id="dViewerNext" '+(ix>=photos.length-1? "disabled":"")+'>次へ ›</button>' +
+      '</div>';
+    const go = delta=>{ const n = ix + delta; if(n<0 || n>=photos.length) return; closeSheet(); setTimeout(()=>openDiaryPhotoViewer(photos, n), 270); };
+    const prev = body.querySelector("#dViewerPrev"), next = body.querySelector("#dViewerNext");
+    if(prev) prev.addEventListener("click", ()=>go(-1));
+    if(next) next.addEventListener("click", ()=>go(1));
+    const img = body.querySelector("#dViewerImg");
+    let sx = null;
+    img.addEventListener("touchstart", e=>{ sx = e.touches[0].clientX; }, {passive:true});
+    img.addEventListener("touchend", e=>{
+      if(sx===null) return;
+      const dx = e.changedTouches[0].clientX - sx; sx = null;
+      if(dx <= -48) go(1); else if(dx >= 48) go(-1);
+    }, {passive:true});
   });
 }
 function loadImgEl(src){
@@ -2095,7 +2128,10 @@ async function shareDiaryImage(d){
   const names = diaryPetIds(d).map(id=>petById(id)).filter(Boolean).map(p=>p.name).join("・");
   const imgs = [];
   for(const u of (d.photos||[])){ const im = await loadImgEl(u); if(im) imgs.push(im); }
-  const photoH = imgs.map(im=> Math.round(CW * im.naturalHeight / im.naturalWidth));
+  const photoH = imgs.length? [Math.round(CW * imgs[0].naturalHeight / imgs[0].naturalWidth)] : [];
+  const gridCell = Math.floor((CW - 24) / 3);
+  const gridRows = imgs.length>1? Math.ceil((imgs.length-1)/3) : 0;
+  const gridH = gridRows? gridRows*gridCell + (gridRows-1)*12 : 0;
   const probe = document.createElement("canvas").getContext("2d");
   probe.font = "40px " + HAND;
   const lines = [];
@@ -2111,7 +2147,7 @@ async function shareDiaryImage(d){
   }
   const textH = lines.length? lines.length*64 + 44 : 0;
   let H = 84 + 44 + 58 + 26;
-  if(imgs.length) H += photoH.reduce((a,b)=>a+b,0) + (imgs.length-1)*20 + 26;
+  if(imgs.length) H += photoH[0] + (gridH? gridH + 12 : 0) + 26;
   if(lines.length) H += textH + 26;
   H += 96;
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
@@ -2124,11 +2160,24 @@ async function shareDiaryImage(d){
   ctx.fillText(dispDateFull(d.date), PAD, y); y += 58;
   ctx.fillStyle = "#4A3220"; ctx.font = "800 46px 'Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP',sans-serif";
   ctx.fillText(names + " の思い出", PAD, y); y += 26;
-  for(let i=0;i<imgs.length;i++){
-    const im = imgs[i], h = photoH[i];
-    ctx.save(); roundRectPath(ctx, PAD, y, CW, h, 24); ctx.clip();
-    ctx.drawImage(im, PAD, y, CW, h); ctx.restore();
-    y += h + 20;
+  if(imgs.length){
+    const im0 = imgs[0], h0 = photoH[0];
+    ctx.save(); roundRectPath(ctx, PAD, y, CW, h0, 24); ctx.clip();
+    ctx.drawImage(im0, PAD, y, CW, h0); ctx.restore();
+    y += h0;
+    if(gridH){
+      y += 12;
+      for(let i=1;i<imgs.length;i++){
+        const im = imgs[i], cellIx = i-1;
+        const gx = PAD + (cellIx%3)*(gridCell+12), gy = y + Math.floor(cellIx/3)*(gridCell+12);
+        const scale = Math.max(gridCell/im.naturalWidth, gridCell/im.naturalHeight);
+        const dw = im.naturalWidth*scale, dh = im.naturalHeight*scale;
+        ctx.save(); roundRectPath(ctx, gx, gy, gridCell, gridCell, 16); ctx.clip();
+        ctx.drawImage(im, gx + (gridCell-dw)/2, gy + (gridCell-dh)/2, dw, dh); ctx.restore();
+      }
+      y += gridH;
+    }
+    y += 20;
   }
   if(lines.length){
     y += 6;
@@ -2173,18 +2222,22 @@ function openDiarySheet(date, diaryId){
       '<label class="fl">この思い出の子（複数選べます）</label><div class="wt-pets">'+chips+'</div>' +
       '<label class="fl">思い出メモ</label>' +
       '<textarea id="diaryText" placeholder="今日の様子や思い出を書いてね" style="min-height:110px">'+esc(draft.text)+'</textarea>' +
-      '<label class="fl">写真（1枚まで）</label>' +
+      '<label class="fl">写真（10枚まで・1枚目がメイン）</label>' +
       '<div id="diaryPhotos"></div>' +
       '<button type="button" class="btn sub btn-block" id="diaryAddPhoto" style="margin-top:8px">🖼 写真を選ぶ</button>' +
-      '<input type="file" id="diaryFile" accept="image/*" style="display:none">' +
-      '<div class="small muted" style="margin-top:6px">写真は思い出1件につき1枚までです。小さく圧縮して保存しますが、ブラウザの容量には限りがあります。アップロードした写真や記録は、自分のスマホのブラウザの中にだけ保存され、他人に見られることはありません。</div>' +
+      '<input type="file" id="diaryFile" accept="image/*" multiple style="display:none">' +
+      '<div class="small muted" style="margin-top:6px">写真は思い出1件につき10枚までです。1枚目が大きく表示され、残りは小さく並びます。小さく圧縮して保存しますが、ブラウザの容量には限りがあります。アップロードした写真や記録は、自分のスマホのブラウザの中にだけ保存され、他人に見られることはありません。</div>' +
       '<button class="btn btn-block" style="margin-top:14px">保存する</button>' +
       (existing? '<button type="button" class="btn danger btn-block" id="diaryDel" style="margin-top:8px">この思い出を削除</button>' : "") +
       '</form>';
     const renderPhotos = ()=>{
       const box = body.querySelector("#diaryPhotos");
-      box.innerHTML = draft.photos.map((u,ix)=>'<span class="thumb-wrap"><img class="thumb" src="'+u+'"><button type="button" class="thumb-x" data-dph="'+ix+'">×</button></span>').join("");
+      box.className = "diary-grid";
+      box.innerHTML = draft.photos.map((u,ix)=>'<div class="diary-cell"><img src="'+u+'">' + (ix===0? '<span class="diary-main-badge">メイン</span>' : '<button type="button" class="diary-main-btn" data-dmain="'+ix+'">メインにする</button>') + '<button type="button" class="diary-del" data-dph="'+ix+'">×</button></div>').join("") + (draft.photos.length? '<div class="small muted" style="grid-column:1/-1">'+draft.photos.length+' / 10枚</div>' : "");
       box.querySelectorAll("[data-dph]").forEach(b=>b.addEventListener("click", ()=>{ draft.photos.splice(Number(b.dataset.dph),1); renderPhotos(); }));
+      box.querySelectorAll("[data-dmain]").forEach(b=>b.addEventListener("click", ()=>{ const ix = Number(b.dataset.dmain); const u = draft.photos.splice(ix,1)[0]; draft.photos.unshift(u); renderPhotos(); }));
+      const addBtn = body.querySelector("#diaryAddPhoto");
+      if(addBtn){ addBtn.disabled = draft.photos.length>=10; addBtn.textContent = draft.photos.length>=10? "🖼 写真は10枚までです" : "🖼 写真を選ぶ（あと"+(10-draft.photos.length)+"枚）"; }
     };
     renderPhotos();
     body.querySelectorAll("[data-dpet]").forEach(b=>b.addEventListener("click", ()=>{
@@ -2198,10 +2251,13 @@ function openDiarySheet(date, diaryId){
     fileEl.addEventListener("change", async ()=>{
       const files = [...(fileEl.files||[])];
       fileEl.value = "";
+      let skipped = 0;
       for(const f of files){
+        if(draft.photos.length>=10){ skipped++; continue; }
         const u = await fileToResizedDataUrl(f, 1000, 0.82);
-        if(u){ draft.photos = [u]; break; }
+        if(u) draft.photos.push(u);
       }
+      if(skipped) alert("写真は10枚までなので、"+skipped+"枚は追加できませんでした");
       renderPhotos();
     });
     body.querySelector("#diaryDate").addEventListener("change", e=>{ curDate = e.target.value; });
