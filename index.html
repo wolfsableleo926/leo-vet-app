@@ -244,10 +244,8 @@ textarea{min-height:64px;resize:vertical;}
 .diary-dots{display:flex;justify-content:center;gap:5px;margin-top:8px;}
 .diary-dots span{width:7px;height:7px;border-radius:50%;background:#D8C7B2;}
 .diary-dots span.on{background:var(--accent);}
-.diary-viewer-carousel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:14px;background:#241A12;}
-.diary-viewer-carousel::-webkit-scrollbar{display:none;}
-.diary-viewer-slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;aspect-ratio:4/3;}
-.diary-viewer-slide img{width:100%;height:100%;object-fit:contain;display:block;}
+.diary-viewer-stage{border-radius:14px;background:#241A12;aspect-ratio:4/3;overflow:hidden;touch-action:pan-y;}
+.diary-viewer-stage img{width:100%;height:100%;object-fit:contain;display:block;}
 .diary-viewer-nav{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px;}
 .diary-main-badge{position:absolute;left:6px;bottom:6px;background:rgba(74,50,32,.82);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;}
 .diary-main-btn{position:absolute;left:6px;bottom:6px;background:rgba(255,255,255,.92);color:#4A3220;font-size:10.5px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:2px 8px;cursor:pointer;}
@@ -2117,18 +2115,20 @@ function openDiaryPhotoViewer(photos, startIx){
   let ix = Math.min(Math.max(startIx||0, 0), photos.length-1);
   openSheet("写真 " + (ix+1) + " / " + photos.length, body=>{
     body.innerHTML =
-      '<div class="diary-viewer-carousel no-sheet-swipe">' + photos.map(u=>'<div class="diary-viewer-slide"><img src="'+u+'"></div>').join("") + '</div>' +
+      '<div class="diary-viewer-stage no-sheet-swipe" id="dViewerStage"><img id="dViewerImg" src="'+photos[ix]+'"></div>' +
       (photos.length>1? '<div class="diary-dots">' + photos.map((u,i)=>'<span'+(i===ix? ' class="on"':"")+'></span>').join("") + '</div>' : "") +
       '<div class="diary-viewer-nav">' +
       '<button type="button" class="btn sub" id="dViewerPrev">‹ 前へ</button>' +
       '<span class="small muted" id="dViewerCount">'+(ix+1)+' / '+photos.length+'</span>' +
       '<button type="button" class="btn sub" id="dViewerNext">次へ ›</button>' +
       '</div>';
-    const car = body.querySelector(".diary-viewer-carousel");
+    const img = body.querySelector("#dViewerImg");
     const counter = body.querySelector("#dViewerCount");
     const dots = body.querySelectorAll(".diary-dots span");
     const prev = body.querySelector("#dViewerPrev"), next = body.querySelector("#dViewerNext");
-    const sync = ()=>{
+    const show = n=>{
+      ix = Math.min(photos.length-1, Math.max(0, n));
+      img.src = photos[ix];
       if(counter) counter.textContent = (ix+1) + " / " + photos.length;
       dots.forEach((dt,i)=> dt.classList.toggle("on", i===ix));
       if(prev) prev.disabled = ix<=0;
@@ -2137,15 +2137,19 @@ function openDiaryPhotoViewer(photos, startIx){
       const titleEl = wrap? wrap.querySelector(".sheet-title") : null;
       if(titleEl) titleEl.textContent = "写真 " + (ix+1) + " / " + photos.length;
     };
-    requestAnimationFrame(()=>{ car.scrollLeft = ix * car.clientWidth; sync(); });
-    car.addEventListener("scroll", ()=>{
-      const n = Math.min(photos.length-1, Math.max(0, Math.round(car.scrollLeft / car.clientWidth)));
-      if(n!==ix){ ix = n; sync(); }
+    if(prev) prev.addEventListener("click", ()=>show(ix-1));
+    if(next) next.addEventListener("click", ()=>show(ix+1));
+    const stage = body.querySelector("#dViewerStage");
+    let sx = null, sy = null;
+    stage.addEventListener("touchstart", e=>{ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+    stage.addEventListener("touchend", e=>{
+      if(sx===null) return;
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      sx = null;
+      if(Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)) return;
+      show(dx < 0? ix+1 : ix-1);
     }, {passive:true});
-    const go = delta=>{ const n = Math.min(photos.length-1, Math.max(0, ix+delta)); car.scrollTo({left: n * car.clientWidth, behavior: "smooth"}); };
-    if(prev) prev.addEventListener("click", ()=>go(-1));
-    if(next) next.addEventListener("click", ()=>go(1));
-    sync();
+    show(ix);
   });
 }
 function loadImgEl(src){
