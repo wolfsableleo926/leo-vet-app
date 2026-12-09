@@ -386,7 +386,22 @@ function loadDB(){
 }
 let storageWarned = false;
 function storageAvailable(){ try{ localStorage.setItem("__vet_test","1"); localStorage.removeItem("__vet_test"); return true; }catch(e){ return false; } }
-function saveDB(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }catch(e){ if(!storageWarned){ storageWarned = true; if(!storageAvailable()) alert("この開き方（ファイルのプレビュー表示）では、ブラウザの仕様でデータを保存できません。GitHub PagesなどのWebページとして開くと、写真や記録を保存できます。"); else alert("保存できませんでした（容量オーバーかもしれません）"); } } }
+function saveDB(quiet){ try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); return true; }catch(e){ if(!quiet && !storageWarned){ storageWarned = true; if(!storageAvailable()) alert("この開き方（ファイルのプレビュー表示）では、ブラウザの仕様でデータを保存できません。GitHub PagesなどのWebページとして開くと、写真や記録を保存できます。"); else alert("保存できませんでした（容量オーバーかもしれません）"); } return false; } }
+function dataUrlToResized(dataUrl, maxDim, quality){
+  return new Promise(res=>{
+    const img = new Image();
+    img.onload = ()=>{ try{
+      const scale = Math.min(1, (maxDim||800) / Math.max(img.naturalWidth, img.naturalHeight));
+      if(scale>=1 && (quality||0.75)>=0.8){ res(dataUrl); return; }
+      const w = Math.max(1, Math.round(img.naturalWidth*scale)), h = Math.max(1, Math.round(img.naturalHeight*scale));
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      res(c.toDataURL("image/jpeg", quality||0.75));
+    }catch(e){ res(dataUrl); } };
+    img.onerror = ()=>res(dataUrl);
+    img.src = dataUrl;
+  });
+}
 function pet(){ return DB.pets.find(p=>p.id===DB.currentPetId) || DB.pets[0] || null; }
 function petById(id){ return DB.pets.find(p=>p.id===id) || null; }
 function visitsOf(pid){ return DB.visits.filter(v=>v.petId===pid).slice().sort((a,b)=> b.date<a.date? -1 : b.date>a.date? 1 : 0); }
@@ -2254,7 +2269,7 @@ function openDiarySheet(date, diaryId){
       let skipped = 0;
       for(const f of files){
         if(draft.photos.length>=10){ skipped++; continue; }
-        const u = await fileToResizedDataUrl(f, 1000, 0.82);
+        const u = await fileToResizedDataUrl(f, 850, 0.74);
         if(u) draft.photos.push(u);
       }
       if(skipped) alert("写真は10枚までなので、"+skipped+"枚は追加できませんでした");
@@ -2267,18 +2282,35 @@ function openDiarySheet(date, diaryId){
       DB.diaries = DB.diaries.filter(d=>String(d.id)!==String(existing.id));
       saveDB(); closeAllSheets(); refreshCalendar();
     });
-    body.querySelector("#diaryForm").addEventListener("submit", e=>{
+    let entryRef = existing;
+    body.querySelector("#diaryForm").addEventListener("submit", async e=>{
       e.preventDefault();
       const text = body.querySelector("#diaryText").value.trim();
       if(!text && !draft.photos.length){ alert("メモか写真を入れてください"); return; }
       const petIds = DB.pets.filter(pt=>selPets.has(pt.id)).map(pt=>pt.id);
-      if(existing){
-        existing.date = curDate; existing.petIds = petIds; existing.text = text; existing.photos = draft.photos;
-        delete existing.petId;
+      if(entryRef){
+        entryRef.date = curDate; entryRef.petIds = petIds; entryRef.text = text; entryRef.photos = draft.photos;
+        delete entryRef.petId;
       } else {
-        DB.diaries.push({id:uid(), date:curDate, petIds, text, photos:draft.photos});
+        entryRef = {id:uid(), date:curDate, petIds, text, photos:draft.photos};
+        DB.diaries.push(entryRef);
       }
-      saveDB(); closeAllSheets(); refreshCalendar();
+      let ok = saveDB(true);
+      if(!ok){
+        const levels = [[760,0.68],[620,0.58],[500,0.5]];
+        for(const lv of levels){
+          for(let i=0;i<draft.photos.length;i++){ draft.photos[i] = await dataUrlToResized(draft.photos[i], lv[0], lv[1]); }
+          entryRef.photos = draft.photos;
+          renderPhotos();
+          ok = saveDB(true);
+          if(ok) break;
+        }
+      }
+      if(!ok){
+        alert("保存できていません（容量オーバーです）。写真の枚数を減らしてから、もう一度「保存する」を押してください。この画面を閉じたりアプリを開き直したりすると、この思い出は消えてしまいます。");
+        return;
+      }
+      closeAllSheets(); refreshCalendar();
     });
   });
 }
