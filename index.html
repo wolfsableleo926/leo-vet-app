@@ -244,7 +244,10 @@ textarea{min-height:64px;resize:vertical;}
 .diary-dots{display:flex;justify-content:center;gap:5px;margin-top:8px;}
 .diary-dots span{width:7px;height:7px;border-radius:50%;background:#D8C7B2;}
 .diary-dots span.on{background:var(--accent);}
-.diary-viewer-img{width:100%;border-radius:14px;display:block;}
+.diary-viewer-carousel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:14px;background:#241A12;}
+.diary-viewer-carousel::-webkit-scrollbar{display:none;}
+.diary-viewer-slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;aspect-ratio:4/3;}
+.diary-viewer-slide img{width:100%;height:100%;object-fit:contain;display:block;}
 .diary-viewer-nav{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px;}
 .diary-main-badge{position:absolute;left:6px;bottom:6px;background:rgba(74,50,32,.82);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;}
 .diary-main-btn{position:absolute;left:6px;bottom:6px;background:rgba(255,255,255,.92);color:#4A3220;font-size:10.5px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:2px 8px;cursor:pointer;}
@@ -465,6 +468,7 @@ function attachSwipe(sheet, doClose){
   let startX=null, startY=null, dx=0, dragging=false, startT=0;
   sheet.addEventListener("touchstart", e=>{
     if(e.touches.length!==1) return;
+    if(e.target && e.target.closest && e.target.closest(".no-sheet-swipe")){ startX=null; return; }
     startX=e.touches[0].clientX; startY=e.touches[0].clientY; dx=0; dragging=false; startT=Date.now();
   }, {passive:true});
   sheet.addEventListener("touchmove", e=>{
@@ -2089,7 +2093,7 @@ function openDiaryView(id){
   openSheet(dispDateFull(d.date), body=>{
     body.innerHTML =
       '<div style="font-weight:700;font-size:16px;margin-bottom:10px">'+esc(names)+' の思い出</div>' +
-      (d.photos && d.photos.length? '<div class="diary-carousel-wrap"><div class="diary-carousel">'+d.photos.map((u,i)=>'<div class="diary-slide"><img data-dview="'+i+'" src="'+u+'"></div>').join("")+'</div>' + (d.photos.length>1? '<div class="diary-counter">1 / '+d.photos.length+'</div></div><div class="diary-dots">'+d.photos.map((u,i)=>'<span'+(i===0? ' class="on"':"")+'></span>').join("")+'</div>' : "</div>") : "") +
+      (d.photos && d.photos.length? '<div class="diary-carousel-wrap no-sheet-swipe"><div class="diary-carousel">'+d.photos.map((u,i)=>'<div class="diary-slide"><img data-dview="'+i+'" src="'+u+'"></div>').join("")+'</div>' + (d.photos.length>1? '<div class="diary-counter">1 / '+d.photos.length+'</div></div><div class="diary-dots">'+d.photos.map((u,i)=>'<span'+(i===0? ' class="on"':"")+'></span>').join("")+'</div>' : "</div>") : "") +
       (d.text? '<div class="diary-paper">'+esc(d.text)+'</div>' : "") +
       '<button type="button" class="btn btn-block" id="diaryShareBtn" style="margin-top:14px">📤 画像でシェア</button>' +
       '<div class="small muted" style="margin-top:6px">共有シートで「画像を保存」を押すと、写真アプリに保存されます。</div>' +
@@ -2113,24 +2117,35 @@ function openDiaryPhotoViewer(photos, startIx){
   let ix = Math.min(Math.max(startIx||0, 0), photos.length-1);
   openSheet("写真 " + (ix+1) + " / " + photos.length, body=>{
     body.innerHTML =
-      '<img class="diary-viewer-img" id="dViewerImg" src="'+photos[ix]+'">' +
+      '<div class="diary-viewer-carousel no-sheet-swipe">' + photos.map(u=>'<div class="diary-viewer-slide"><img src="'+u+'"></div>').join("") + '</div>' +
+      (photos.length>1? '<div class="diary-dots">' + photos.map((u,i)=>'<span'+(i===ix? ' class="on"':"")+'></span>').join("") + '</div>' : "") +
       '<div class="diary-viewer-nav">' +
-      '<button type="button" class="btn sub" id="dViewerPrev" '+(ix<=0? "disabled":"")+'>‹ 前へ</button>' +
-      '<span class="small muted">'+(ix+1)+' / '+photos.length+'</span>' +
-      '<button type="button" class="btn sub" id="dViewerNext" '+(ix>=photos.length-1? "disabled":"")+'>次へ ›</button>' +
+      '<button type="button" class="btn sub" id="dViewerPrev">‹ 前へ</button>' +
+      '<span class="small muted" id="dViewerCount">'+(ix+1)+' / '+photos.length+'</span>' +
+      '<button type="button" class="btn sub" id="dViewerNext">次へ ›</button>' +
       '</div>';
-    const go = delta=>{ const n = ix + delta; if(n<0 || n>=photos.length) return; closeSheet(); setTimeout(()=>openDiaryPhotoViewer(photos, n), 270); };
+    const car = body.querySelector(".diary-viewer-carousel");
+    const counter = body.querySelector("#dViewerCount");
+    const dots = body.querySelectorAll(".diary-dots span");
     const prev = body.querySelector("#dViewerPrev"), next = body.querySelector("#dViewerNext");
+    const sync = ()=>{
+      if(counter) counter.textContent = (ix+1) + " / " + photos.length;
+      dots.forEach((dt,i)=> dt.classList.toggle("on", i===ix));
+      if(prev) prev.disabled = ix<=0;
+      if(next) next.disabled = ix>=photos.length-1;
+      const wrap = body.closest(".sheet-wrap");
+      const titleEl = wrap? wrap.querySelector(".sheet-title") : null;
+      if(titleEl) titleEl.textContent = "写真 " + (ix+1) + " / " + photos.length;
+    };
+    requestAnimationFrame(()=>{ car.scrollLeft = ix * car.clientWidth; sync(); });
+    car.addEventListener("scroll", ()=>{
+      const n = Math.min(photos.length-1, Math.max(0, Math.round(car.scrollLeft / car.clientWidth)));
+      if(n!==ix){ ix = n; sync(); }
+    }, {passive:true});
+    const go = delta=>{ const n = Math.min(photos.length-1, Math.max(0, ix+delta)); car.scrollTo({left: n * car.clientWidth, behavior: "smooth"}); };
     if(prev) prev.addEventListener("click", ()=>go(-1));
     if(next) next.addEventListener("click", ()=>go(1));
-    const img = body.querySelector("#dViewerImg");
-    let sx = null;
-    img.addEventListener("touchstart", e=>{ sx = e.touches[0].clientX; }, {passive:true});
-    img.addEventListener("touchend", e=>{
-      if(sx===null) return;
-      const dx = e.changedTouches[0].clientX - sx; sx = null;
-      if(dx <= -48) go(1); else if(dx >= 48) go(-1);
-    }, {passive:true});
+    sync();
   });
 }
 function loadImgEl(src){
