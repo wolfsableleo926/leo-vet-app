@@ -2284,7 +2284,7 @@ function openDiarySheet(date, diaryId){
       '</form>';
     const renderPhotos = ()=>{
       const box = body.querySelector("#diaryPhotos");
-      box.className = "diary-grid";
+      box.className = "diary-grid no-sheet-swipe";
       box.innerHTML = draft.photos.map((u,ix)=>'<div class="diary-cell" data-cell="'+ix+'"><img src="'+u+'" draggable="false">' + (ix===0? '<span class="diary-main-badge">最初に表示</span>' : "") + '<button type="button" class="diary-del" data-dph="'+ix+'">×</button></div>').join("") + (draft.photos.length? '<div class="small muted" style="grid-column:1/-1">'+draft.photos.length+' / 10枚（写真を長押しすると並び替えできます）</div>' : "");
       box.querySelectorAll("[data-dph]").forEach(b=>b.addEventListener("click", ()=>{ draft.photos.splice(Number(b.dataset.dph),1); renderPhotos(); }));
       box.querySelectorAll(".diary-cell").forEach(cell=>{
