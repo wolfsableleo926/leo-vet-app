@@ -2268,6 +2268,7 @@ function openDiarySheet(date, diaryId){
       '<textarea id="diaryText" placeholder="今日の様子や思い出を書いてね" style="min-height:110px">'+esc(draft.text)+'</textarea>' +
       '<label class="fl">写真（10枚まで）</label>' +
       '<div id="diaryPhotos"></div>' +
+      '<div id="diaryPhotoLeft" class="small" style="margin-top:6px;font-weight:700;color:var(--accent)"></div>' +
       '<button type="button" class="btn sub btn-block" id="diaryAddPhoto" style="margin-top:8px">🖼 写真を選ぶ</button>' +
       '<input type="file" id="diaryFile" accept="image/*" multiple style="display:none">' +
       '<div class="small muted" style="margin-top:6px">写真は思い出1件につき10枚までです。見る画面では横にスワイプしてめくれます。小さく圧縮して保存しますが、ブラウザの容量には限りがあります。アップロードした写真や記録は、自分のスマホのブラウザの中にだけ保存され、他人に見られることはありません。</div>' +
@@ -2282,6 +2283,8 @@ function openDiarySheet(date, diaryId){
       box.querySelectorAll("[data-dmain]").forEach(b=>b.addEventListener("click", ()=>{ const ix = Number(b.dataset.dmain); const u = draft.photos.splice(ix,1)[0]; draft.photos.unshift(u); renderPhotos(); }));
       const addBtn = body.querySelector("#diaryAddPhoto");
       if(addBtn){ addBtn.disabled = draft.photos.length>=10; addBtn.textContent = draft.photos.length>=10? "🖼 写真は10枚までです" : "🖼 写真を選ぶ（あと"+(10-draft.photos.length)+"枚）"; }
+      const leftEl = body.querySelector("#diaryPhotoLeft");
+      if(leftEl){ leftEl.textContent = draft.photos.length>=10? "写真は10枚までです。これ以上は選べません" : "あと"+(10-draft.photos.length)+"枚まで選べます"; }
     };
     renderPhotos();
     body.querySelectorAll("[data-dpet]").forEach(b=>b.addEventListener("click", ()=>{
@@ -2291,17 +2294,18 @@ function openDiarySheet(date, diaryId){
       b.classList.toggle("on", selPets.has(id));
     }));
     const fileEl = body.querySelector("#diaryFile");
-    body.querySelector("#diaryAddPhoto").addEventListener("click", ()=>fileEl.click());
+    body.querySelector("#diaryAddPhoto").addEventListener("click", ()=>{ if(draft.photos.length<10) fileEl.click(); });
     fileEl.addEventListener("change", async ()=>{
-      const files = [...(fileEl.files||[])];
+      const allFiles = [...(fileEl.files||[])];
       fileEl.value = "";
-      let skipped = 0;
+      const left = 10 - draft.photos.length;
+      if(left<=0){ alert("写真は10枚までです。これ以上は追加できません"); return; }
+      const files = allFiles.slice(0, left);
+      if(allFiles.length>left) alert("あと"+left+"枚までなので、最初に選んだ"+left+"枚だけを取り込みます（残りの"+(allFiles.length-left)+"枚は取り込みません）");
       for(const f of files){
-        if(draft.photos.length>=10){ skipped++; continue; }
         const u = await fileToResizedDataUrl(f, 850, 0.74);
         if(u) draft.photos.push(u);
       }
-      if(skipped) alert("写真は10枚までなので、"+skipped+"枚は追加できませんでした");
       renderPhotos();
     });
     body.querySelector("#diaryDate").addEventListener("change", e=>{ curDate = e.target.value; });
@@ -2339,7 +2343,9 @@ function openDiarySheet(date, diaryId){
         alert("保存できていません（容量オーバーです）。写真の枚数を減らしてから、もう一度「保存する」を押してください。この画面を閉じたりアプリを開き直したりすると、この思い出は消えてしまいます。");
         return;
       }
+      const savedId = entryRef.id;
       closeAllSheets(); refreshCalendar();
+      openDiaryView(savedId);
     });
   });
 }
