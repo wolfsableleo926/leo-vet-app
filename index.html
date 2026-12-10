@@ -391,15 +391,76 @@ function kaikiName(yearsAfter){
 
 /* ================= state ================= */
 const LS_KEY = "petVetRecord.v1";
+const IDB_NAME = "petVetRecordDB", IDB_STORE = "kv", IDB_KEY = "db";
 let DB = null;
+let idbFailed = false;
 function emptyDB(){ return {pets:[], currentPetId:null, visits:[], meds:[], doses:[], vaccines:[], labs:[], events:[], weights:[], diaries:[], insurance:{}, settings:{geminiKey:""}}; }
 function loadDB(){
   try{ const raw=localStorage.getItem(LS_KEY); if(raw){ const d=JSON.parse(raw); if(d && Array.isArray(d.pets)) return Object.assign(emptyDB(), d); } }catch(e){}
   return emptyDB();
 }
+let idbPromise = null;
+function idbOpen(){
+  return new Promise((res, rej)=>{
+    if(!window.indexedDB){ rej(new Error("no indexedDB")); return; }
+    let req;
+    try{ req = indexedDB.open(IDB_NAME, 1); }catch(e){ rej(e); return; }
+    req.onupgradeneeded = ()=>{ const db = req.result; if(!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE); };
+    req.onsuccess = ()=>res(req.result);
+    req.onerror = ()=>rej(req.error);
+    req.onblocked = ()=>rej(new Error("indexedDB blocked"));
+  });
+}
+function idbDb(){
+  if(!idbPromise) idbPromise = idbOpen().catch(e=>{ idbFailed = true; idbPromise = null; throw e; });
+  return idbPromise;
+}
+async function idbGet(key){
+  const db = await idbDb();
+  return new Promise((res, rej)=>{
+    const rq = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(key);
+    rq.onsuccess = ()=>res(rq.result);
+    rq.onerror = ()=>rej(rq.error);
+  });
+}
+async function idbSet(key, val){
+  const db = await idbDb();
+  return new Promise((res, rej)=>{
+    const tx = db.transaction(IDB_STORE, "readwrite");
+    tx.objectStore(IDB_STORE).put(val, key);
+    tx.oncomplete = ()=>res(true);
+    tx.onerror = ()=>rej(tx.error);
+    tx.onabort = ()=>rej(tx.error || new Error("indexedDB abort"));
+  });
+}
+async function loadDBAsync(){
+  try{
+    const raw = await idbGet(IDB_KEY);
+    if(raw){ const d = JSON.parse(raw); if(d && Array.isArray(d.pets)) return Object.assign(emptyDB(), d); }
+  }catch(e){ idbFailed = true; }
+  let lsRaw = null;
+  try{ lsRaw = localStorage.getItem(LS_KEY); }catch(e){}
+  if(lsRaw){
+    const fromLS = loadDB();
+    if(!idbFailed){
+      try{ await idbSet(IDB_KEY, lsRaw); }catch(e){}
+    }
+    return fromLS;
+  }
+  return emptyDB();
+}
 let storageWarned = false;
 function storageAvailable(){ try{ localStorage.setItem("__vet_test","1"); localStorage.removeItem("__vet_test"); return true; }catch(e){ return false; } }
-function saveDB(quiet){ try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); return true; }catch(e){ if(!quiet && !storageWarned){ storageWarned = true; if(!storageAvailable()) alert("この開き方（ファイルのプレビュー表示）では、ブラウザの仕様でデータを保存できません。GitHub PagesなどのWebページとして開くと、写真や記録を保存できます。"); else alert("保存できませんでした（容量オーバーかもしれません）"); } return false; } }
+function saveDB(quiet){
+  const raw = JSON.stringify(DB);
+  if(idbFailed){
+    try{ localStorage.setItem(LS_KEY, raw); return true; }catch(e){ if(!quiet && !storageWarned){ storageWarned = true; if(!storageAvailable()) alert("この開き方（ファイルのプレビュー表示）では、ブラウザの仕様でデータを保存できません。GitHub PagesなどのWebページとして開くと、写真や記録を保存できます。"); else alert("保存できませんでした（容量オーバーかもしれません）"); } return false; }
+  }
+  return idbSet(IDB_KEY, raw).then(()=>true).catch(()=>{
+    if(!quiet && !storageWarned){ storageWarned = true; alert("保存できませんでした（容量オーバーかもしれません）"); }
+    return false;
+  });
+}
 function dataUrlToResized(dataUrl, maxDim, quality){
   return new Promise(res=>{
     const img = new Image();
@@ -555,7 +616,7 @@ function render(){
   h += renderVaccines(p);
   h += renderLabs(p);
   h += renderVisitList(p);
-  h += '<div class="footer-note">データはこのブラウザの中（localStorage）にだけ保存されます。<br>他の端末やブラウザとは共有されません。</div>';
+  h += '<div class="footer-note">データはこのブラウザの中にだけ保存されます。<br>他の端末やブラウザとは共有されません。</div>';
   h += authorLinkHtml();
   app.innerHTML = h;
   const cmpHeadEl = app.querySelector('.sec-head[data-sec="cmp"]'), cmpTabsEl = app.querySelector('.cmp-tabs');
@@ -659,7 +720,7 @@ function renderWelcome(app){
     '<div class="card"><h2>まずは1匹目を登録してください</h2>' +
     '<p class="small muted">記録はこのブラウザの中にだけ保存されます。空の状態から始まります。</p>' +
     '<button class="btn btn-block" id="firstPetBtn">ペットを登録する</button></div>' +
-    '<div class="footer-note" style="margin-top:14px">データはこのブラウザの中（localStorage）にだけ保存されます。</div>' +
+    '<div class="footer-note" style="margin-top:14px">データはこのブラウザの中にだけ保存されます。</div>' +
     authorLinkHtml() +
     '<div style="text-align:right;margin-top:10px"><button type="button" class="welcome-gear" id="welcomeSetBtn">' + GEAR_SVG + '設定・引き継ぎ</button></div>';
   $("#firstPetBtn").addEventListener("click", ()=> openPetForm(null));
@@ -2403,14 +2464,14 @@ function openDiarySheet(date, diaryId){
         entryRef = {id:uid(), date:curDate, petIds, text, photos:draft.photos};
         DB.diaries.push(entryRef);
       }
-      let ok = saveDB(true);
+      let ok = await saveDB(true);
       if(!ok){
         const levels = [[760,0.68],[620,0.58],[500,0.5]];
         for(const lv of levels){
           for(let i=0;i<draft.photos.length;i++){ draft.photos[i] = await dataUrlToResized(draft.photos[i], lv[0], lv[1]); }
           entryRef.photos = draft.photos;
           renderPhotos();
-          ok = saveDB(true);
+          ok = await saveDB(true);
           if(ok) break;
         }
       }
@@ -2865,7 +2926,7 @@ function openSettingsSheet(){
     body.innerHTML =
       '<div class="card" style="margin-top:0"><h2>Gemini APIキー（カメラ読み取り用）</h2>' +
       '<p class="small">領収書・診療明細や検査結果の写真をAIで読み取るための、あなた自身のAPIキーです。' +
-      'キーは <b>このブラウザの中（localStorage）にだけ</b> 保存され、外部に送信されるのは読み取り時にGoogleのGemini APIへ送られる写真とキーだけです。</p>' +
+      'キーは <b>このブラウザの中にだけ</b> 保存され、外部に送信されるのは読み取り時にGoogleのGemini APIへ送られる写真とキーだけです。</p>' +
       '<p class="small">取得方法：<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> にGoogleアカウントでログインし、「APIキーを作成」を押すと無料で発行できます。</p>' +
       '<form id="keyForm"><label class="fl">APIキー</label>' +
       '<input type="password" name="geminiKey" value="'+esc(geminiKey())+'" placeholder="AIza..." autocomplete="off">' +
@@ -2874,7 +2935,7 @@ function openSettingsSheet(){
       '<div class="small" id="keyTestResult" style="margin-top:8px"></div>' +
       (geminiKey()? '<button class="btn danger btn-block" type="button" id="keyDelBtn">キーを削除する</button>' : '') +
       '</form></div>' +
-      '<div class="card"><h2>データについて</h2><p class="small">記録データはすべてこのブラウザのlocalStorageに保存されます。写真（プロフィール写真を除く）は保存されません。カメラ読み取りで送った写真も、読み取り後に残りません。</p></div>' +
+      '<div class="card"><h2>データについて</h2><p class="small">記録データはすべてこのブラウザの中に保存されます。写真（プロフィール写真を除く）は保存されません。カメラ読み取りで送った写真も、読み取り後に残りません。</p></div>' +
       '<div class="card"><h2>データの移行・バックアップ</h2>' +
       '<p class="small">記録をファイルに書き出したり、書き出したファイルを読み込んだりできます。読み込むと、今このブラウザにある記録は<b>ファイルの内容に置き換わります</b>（APIキーは今のまま残ります）。</p>' +
       '<p class="small" style="background:#FDF3E3;border:1.5px solid #EBD9B4;border-radius:10px;padding:8px 10px">⚠️ <b>記録はこのブラウザの中に保存されています。</b>ブラウザの「サイトデータを消去」や履歴・データの消去をすると、記録も一緒に消えてしまいます。消えた記録は元に戻せないので、<b>月に1回など定期的に「データを書き出す」でバックアップ</b>を取っておくのがおすすめです。</p>' +
@@ -3327,10 +3388,14 @@ document.addEventListener("click", (e)=>{
   if(e.target && e.target.id === "inappNoteX"){ inappDismissed = true; const n = document.getElementById("inappNote"); if(n) n.remove(); }
 });
 if(window.navigator.standalone){ document.body.classList.add("standalone"); }
-DB = loadDB();
-if(!DB.currentPetId && DB.pets.length) DB.currentPetId = DB.pets[0].id;
-initPhotoEditor();
-render();
+DB = emptyDB();
+(async function boot(){
+  DB = await loadDBAsync();
+  if(!DB.currentPetId && DB.pets.length) DB.currentPetId = DB.pets[0].id;
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  initPhotoEditor();
+  render();
+})();
 
 </script>
 <script data-goatcounter="https://wolfsableleo926.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
