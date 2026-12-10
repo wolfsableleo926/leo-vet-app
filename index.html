@@ -306,6 +306,7 @@ select.period-sel{width:auto;padding:6px 9px;font-size:13.5px;}
 .wt-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;}
 .welcome-gear{background:#fff;border:1.5px solid var(--line);color:var(--brown);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;border-radius:999px;padding:9px 14px;box-shadow:var(--shadow);}
 body.has-banner #app{padding-bottom:200px;}
+#foodForm input[type="date"]{-webkit-appearance:none;appearance:none;height:44px;padding:9px 11px;}
 body.card-pressing .card{-webkit-user-select:none !important;user-select:none !important;-webkit-touch-callout:none !important;}
 .card.card-dragging{position:relative;z-index:60;box-shadow:0 16px 36px rgba(90,60,30,.30);opacity:.98;touch-action:none;user-select:none;-webkit-user-select:none;}
 .card.card-shift{transition:transform .18s ease;}
@@ -1468,10 +1469,11 @@ function renderFoods(p){
         const ix = asc.indexOf(f);
         const next = asc[ix+1];
         const endStr = next? (()=>{ const d = new Date(next.startDate + "T00:00:00"); d.setDate(d.getDate()-1); return d.toISOString().slice(0,10); })() : null;
-        const dur = endStr? (diffDays(f.startDate, endStr) + 1) : null;
+        const dur = (endStr && endStr >= f.startDate)? (diffDays(f.startDate, endStr) + 1) : null;
+        const showPeriod = !!(endStr && endStr >= f.startDate);
         const k = foodDayKcal(f);
         h += '<div class="row" style="padding:7px 0;border-bottom:1px dashed var(--line)"><div class="grow"><b>' + esc(foodTitle(f)) + '</b>' +
-          '<div class="small muted">' + dispDate(f.startDate) + (endStr? ' 〜 ' + dispDate(endStr) : '') + (dur? ' ・ ' + dur + '日間' : '') + (k!=null? ' ・ 合計 約' + k + 'kcal/日' : '') + '</div>' +
+          '<div class="small muted">' + dispDate(f.startDate) + (showPeriod? ' 〜 ' + dispDate(endStr) : '') + (dur? ' ・ ' + dur + '日間' : '') + (k!=null? ' ・ 合計 約' + k + 'kcal/日' : '') + '</div>' +
           (f.rating? '<div class="small">食べっぷり：<span style="color:var(--accent)">' + foodStars(f.rating) + '</span></div>' : '') +
           (f.memo? '<div class="small">' + esc(f.memo) + '</div>' : '') +
           '</div><button class="btn sm sub" type="button" data-foodedit="' + f.id + '">編集</button></div>';
@@ -1493,7 +1495,7 @@ function openFoodForm(p, food){
       '<label class="fl">フード（混ぜている場合は複数追加できます）</label>' +
       '<div id="foodItems"></div>' +
       '<button type="button" class="btn sub btn-block" id="addFoodItemBtn" style="margin-top:0">＋ フードを追加</button>' +
-      '<p class="small muted" style="margin-top:6px">プリセットのカロリーは各メーカー公式ページの値です。袋の表示と違うときは数字を直してください。</p>' +
+      '<p class="small muted" style="margin-top:6px">カロリーは各メーカー公式ページの値で固定です。リストにないフードは、InstagramのDMで教えてください。公式カロリーを確認して追加します。</p>' +
       '<div class="small" id="foodTotal" style="font-weight:800"></div>' +
       '<label class="fl">食べっぷり</label><select name="rating"><option value="">未評価</option>' +
       [5,4,3,2,1].map(n=> '<option value="' + n + '"' + (String(f.rating)===String(n)? " selected" : "") + '>' + foodStars(n) + '</option>').join("") + '</select>' +
@@ -1501,22 +1503,35 @@ function openFoodForm(p, food){
       '<button class="btn btn-block" type="submit">' + (isNew? "保存する" : "更新する") + '</button>' +
       (isNew? "" : '<button class="btn danger btn-block" type="button" id="delFoodBtn">削除する</button>') + '</form>';
     const sortedPresets = FOOD_PRESETS.map((pr,i)=>({pr, i})).sort((a,b)=> a.pr.name.localeCompare(b.pr.name, "ja"));
-    const presetOpts = sortedPresets.map(o=> '<option value="' + o.i + '">' + esc(o.pr.name) + '</option>').join("");
     const itemsBox = $("#foodItems", body);
-    const rowHtml = it =>
-      '<div class="food-item" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">' +
-      '<select class="fi-preset"><option value="">フードを選ぶ（公式カロリー入り）</option>' + presetOpts + '</select>' +
-      '<input type="text" class="fi-name" value="' + esc(it.name || "") + '" placeholder="フード名" style="margin-top:6px">' +
-      '<div style="display:flex;gap:8px;margin-top:6px"><input type="number" class="fi-kcal" value="' + (it.kcalPer100 ?? "") + '" min="0" step="any" inputmode="decimal" placeholder="kcal/100g">' +
-      '<input type="number" class="fi-grams" value="' + (it.grams ?? "") + '" min="0" step="any" inputmode="decimal" placeholder="1日の量（g）"></div>' +
+    const rowHtml = it=>{
+      const matchIx = FOOD_PRESETS.findIndex(pr=> pr.name === it.name);
+      let opts = '<option value="">フードを選んでください</option>';
+      if(it.name && matchIx < 0) opts += '<option value="-2" data-name="' + esc(it.name) + '" data-kcal="' + (it.kcalPer100 ?? "") + '" selected>' + esc(it.name) + '</option>';
+      opts += sortedPresets.map(o=> '<option value="' + o.i + '"' + (o.i === matchIx? " selected" : "") + '>' + esc(o.pr.name) + '</option>').join("");
+      return '<div class="food-item" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">' +
+      '<select class="fi-preset">' + opts + '</select>' +
+      '<div style="display:flex;gap:8px;margin-top:6px;align-items:center"><span class="small fi-kcal-label" style="flex:1;font-weight:700"></span>' +
+      '<input type="number" class="fi-grams" value="' + (it.grams ?? "") + '" min="0" step="any" inputmode="decimal" placeholder="1日の量（g）" style="flex:1"></div>' +
       '<div style="display:flex;align-items:center;margin-top:4px"><span class="small fi-calc" style="font-weight:700;flex:1"></span><button type="button" class="btn sm danger fi-del">削除</button></div></div>';
+    };
+    const rowFood = row=>{
+      const sel = row.querySelector(".fi-preset");
+      const v = sel.value;
+      if(v === "") return null;
+      if(v === "-2"){ const o = sel.selectedOptions[0]; return {name: o.dataset.name || "", kcalPer100: parseFloat(o.dataset.kcal) || null}; }
+      const pr = FOOD_PRESETS[Number(v)];
+      return pr? {name: pr.name, kcalPer100: pr.kcal} : null;
+    };
     const updateCalc = ()=>{
       let total = 0, any = false;
       $$(".food-item", itemsBox).forEach(row=>{
-        const kcal = parseFloat(row.querySelector(".fi-kcal").value);
+        const fd = rowFood(row);
         const g = parseFloat(row.querySelector(".fi-grams").value);
+        const kcalEl = row.querySelector(".fi-kcal-label");
+        kcalEl.textContent = (fd && fd.kcalPer100)? fd.kcalPer100 + "kcal/100g" : "";
         const el = row.querySelector(".fi-calc");
-        if(kcal > 0 && g > 0){ const k = Math.round(kcal * g / 100); el.textContent = "約" + k + "kcal/日"; total += k; any = true; }
+        if(fd && fd.kcalPer100 > 0 && g > 0){ const k = Math.round(fd.kcalPer100 * g / 100); el.textContent = "約" + k + "kcal/日"; total += k; any = true; }
         else el.textContent = "";
       });
       const tEl = $("#foodTotal", body);
@@ -1525,14 +1540,7 @@ function openFoodForm(p, food){
       if(addBtn) addBtn.style.display = $$(".food-item", itemsBox).length >= 5? "none" : "";
     };
     const bindRow = row=>{
-      row.querySelector(".fi-preset").addEventListener("change", e=>{
-        const pr = FOOD_PRESETS[Number(e.target.value)];
-        if(!pr) return;
-        row.querySelector(".fi-name").value = pr.name;
-        row.querySelector(".fi-kcal").value = pr.kcal;
-        updateCalc();
-      });
-      row.querySelector(".fi-kcal").addEventListener("input", updateCalc);
+      row.querySelector(".fi-preset").addEventListener("change", updateCalc);
       row.querySelector(".fi-grams").addEventListener("input", updateCalc);
       row.querySelector(".fi-del").addEventListener("click", ()=>{ row.remove(); updateCalc(); });
     };
@@ -1544,12 +1552,14 @@ function openFoodForm(p, food){
       e.preventDefault();
       const fm = e.target;
       const num = v=>{ const n = parseFloat(v); return isNaN(n)? null : n; };
-      const items = $$(".food-item", itemsBox).map(row=>({
-        name: row.querySelector(".fi-name").value.trim(),
-        kcalPer100: num(row.querySelector(".fi-kcal").value),
-        grams: num(row.querySelector(".fi-grams").value)
-      })).filter(it=> it.name);
-      if(!items.length){ alert("フード名を入力してください"); return; }
+      const items = [];
+      let missing = false;
+      $$(".food-item", itemsBox).forEach(row=>{
+        const fd = rowFood(row);
+        if(!fd){ missing = true; return; }
+        items.push({ name: fd.name, kcalPer100: fd.kcalPer100, grams: num(row.querySelector(".fi-grams").value) });
+      });
+      if(missing || !items.length){ alert("フードを選んでください"); return; }
       const nf = { id: f.id || uid(), petId: p.id,
         startDate: fm.querySelector('[name="startDate"]').value,
         items: items,
