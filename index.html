@@ -1590,7 +1590,11 @@ const FOOD_PRESETS = [
   {name:"オリジン レジオナルレッド", kcal:386, priceKg:3960, om:1, mu:0, gf:1, ch:0, main:"牛肉", al:"牛豚羊魚卵", url:"https://acana.net/", img:"https://www.orijenpetfoods.com/on/demandware.static/-/Sites-orijen_na-Library/default/dw9f0d1553/images/orijen/lp/NS%20ORIJEN%20Regional%20Red%20Dog%20Front%20Right%206kg.png"},
   {name:"オリジン ツンドラ", kcal:386, priceKg:4565, om:1, mu:0, gf:1, ch:0, main:"ラム", al:"豚羊魚卵", url:"https://acana.net/"},
   {name:"カナガン ドッグフード サーモン", kcal:380, gf:1, main:"サーモン", al:"魚", url:"https://store.shopping.yahoo.co.jp/laetitien/y-cdfs-01.html", img:"https://pet.laetitien.co.jp/assets/img/products/dogfood/canagan/detail/dry/CDFS.jpg"},
-  {name:"ヒトワン フリーズドライ ラム＆キングサーモン", kcal:553, priceKg:25800, om:1, mu:1, gf:1, ch:0, main:"子羊肉", kib:"約1cm", al:"羊魚", url:"https://hitowan.jp/products/hitowan-freeze-dry-type-rum-salmon-t", img:"https://hitowan.jp/cdn/shop/files/500g_dafa79f5-7b67-444e-a640-1de148872602.png?width=600"}
+  {name:"ヒトワン フリーズドライ ラム＆キングサーモン", kcal:553, priceKg:25800, om:1, mu:1, gf:1, ch:0, main:"子羊肉", kib:"約1cm", al:"羊魚", url:"https://hitowan.jp/products/hitowan-freeze-dry-type-rum-salmon-t", img:"https://hitowan.jp/cdn/shop/files/500g_dafa79f5-7b67-444e-a640-1de148872602.png?width=600"},
+  {name:"ミシュワン 成犬用（国産鶏肉＆馬肉入り）", kcal:352, priceKg:4200, om:1, mu:1, gf:0, ch:1, main:"鶏肉・馬肉", kib:"小粒（約9×6mm）", al:"魚卵米", url:"https://mishone.co.jp/about/small_detail/", img:"https://mishone.co.jp/about/small_detail/assets/small.jpg"},
+  {name:"ミシュワン 成犬用（国産マグロ＆タラ）", kcal:349, priceKg:5100, om:1, mu:1, gf:0, ch:0, main:"マグロ・タラ", kib:"小粒", al:"魚卵米", url:"https://mishone.co.jp/"},
+  {name:"ミシュワン シニア犬用（国産鶏肉＆馬肉入り）", kcal:332, priceKg:5100, om:1, mu:1, gf:0, ch:1, main:"鶏肉・馬肉", kib:"小粒", al:"魚卵米", url:"https://mishone.co.jp/"},
+  {name:"ミシュワン 全年齢用セミモイスト（国産鶏肉＆馬肉入り）", kcal:281, om:1, mu:1, gf:0, ch:1, main:"鶏肉・馬肉", kib:"小粒（約9×6mm）", al:"魚卵米", url:"https://mishone.co.jp/"}
 ];
 function foodsOf(pid){ return (DB.foods||[]).filter(f=>f.petId===pid).slice().sort((a,b)=> a.startDate<b.startDate? -1 : a.startDate>b.startDate? 1 : 0); }
 function currentFoodOf(pid){ const l = foodsOf(pid); return l.length? l[l.length-1] : null; }
@@ -2219,7 +2223,7 @@ function showPhotoEditor(){
 function foodShape(pr){
   const n = pr.name;
   if(/フリーズドライ|フィースト|エアドライ/.test(n)) return "フリーズドライ";
-  if(/半生|もっちりふっくら/.test(n)) return "半生";
+  if(/半生|セミモイスト|もっちりふっくら/.test(n)) return "半生";
   if(/ウェット|缶|手作りごはん|ココグルメ|ペトコト|ブッチ|プレイアーデン|ヘルマン/.test(n) && !/ドライ/.test(n)) return "ウェット";
   return "ドライ";
 }
