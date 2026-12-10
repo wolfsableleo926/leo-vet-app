@@ -1295,7 +1295,25 @@ const FOOD_PRESETS = [
   {name:"モグワン チキン＆サーモン", kcal:354.5},
   {name:"このこのごはん", kcal:343},
   {name:"カナガン ドッグフード チキン", kcal:376},
-  {name:"うまか ドッグフード", kcal:350}
+  {name:"うまか ドッグフード", kcal:350},
+  {name:"ニュートロ ナチュラル チョイス 小型犬用 成犬用 チキン＆玄米", kcal:370},
+  {name:"ピュリナ プロプラン 小型犬用 成犬用 チキン", kcal:380},
+  {name:"ピュリナ ワン ほぐし粒入り 成犬用 チキン", kcal:399},
+  {name:"ペットライン プロフェッショナルバランス 1歳から", kcal:365},
+  {name:"ジウィピーク エアドライ ビーフ", kcal:490},
+  {name:"ナウ フレッシュ スモールブリード アダルト", kcal:371.1},
+  {name:"セレクトバランス スリム チキン 小粒", kcal:310},
+  {name:"ドッグフード工房 鶏肉 小粒", kcal:360},
+  {name:"犬猫生活 犬用手作りごはん チキン", kcal:96.8},
+  {name:"犬猫生活 犬用手作りごはん ポーク", kcal:109.3},
+  {name:"犬猫生活 犬用手作りごはん フィッシュ", kcal:80.2},
+  {name:"ココグルメ チキン＆ベジタブル", kcal:116},
+  {name:"ペトコトフーズ フレッシュドッグフード チキン", kcal:130},
+  {name:"ブッチ ブラック・レーベル", kcal:116},
+  {name:"ドットわんごはん Red mind", kcal:365},
+  {name:"ドットわんごはん 鶏ごはん", kcal:354},
+  {name:"ドットわんごはん 豚ごはん", kcal:357},
+  {name:"ドットわんごはん 魚ごはん", kcal:356}
 ];
 function foodsOf(pid){ return (DB.foods||[]).filter(f=>f.petId===pid).slice().sort((a,b)=> a.startDate<b.startDate? -1 : a.startDate>b.startDate? 1 : 0); }
 function currentFoodOf(pid){ const l = foodsOf(pid); return l.length? l[l.length-1] : null; }
