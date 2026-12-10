@@ -2251,7 +2251,6 @@ function openFoodDetail(p, pr, kg){
     const kgNum = parseFloat(kg);
     const der = kgNum > 0? derEstimateKcal(kgNum) : null;
     const g = der? Math.round(der / pr.kcal * 100) : null;
-    const cost = (g != null && pr.priceKg)? Math.round(g / 1000 * pr.priceKg) : null;
     const rows = [
       ["カロリー", pr.kcal + "kcal/100g"],
       ["形状", foodShape(pr)],
@@ -2265,7 +2264,7 @@ function openFoodDetail(p, pr, kg){
       ["含まれるアレルゲン", alText],
       ["参考価格", pr.priceKg? "1kg 約" + pr.priceKg.toLocaleString() + "円（公式ストア価格から換算）" : "価格未調査"],
     ];
-    if(g != null) rows.push(["1日の量（" + kgNum + "kgの目安）", "約" + g + "g" + (cost != null? "・約" + cost.toLocaleString() + "円/日" : "")]);
+    if(g != null) rows.push(["1日の量（" + kgNum + "kgの目安）", "約" + g + "g"]);
     body.innerHTML = (pr.img? '<div style="text-align:center;margin-bottom:10px"><img src="' + esc(pr.img) + '" alt="" onerror="this.parentNode.style.display=\'none\'" style="max-width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:#fff"></div>' : '') +
       '<div style="font-weight:800;font-size:1.05em;margin-bottom:8px">' + esc(pr.name) + '</div>' +
       '<table style="width:100%;border-collapse:collapse">' +
@@ -2286,9 +2285,9 @@ function openFoodResearch(p){
     body.innerHTML =
       '<input type="search" id="frSearch" placeholder="フード名で検索（例：シュプレモ）">' +
       '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><label class="small" style="white-space:nowrap">体重</label>' +
-      '<input type="number" id="frKg" inputmode="decimal" step="any" min="0" value="' + esc(state.kg) + '" placeholder="kg" style="width:90px"><span class="small muted">kg の子の1日の量と金額を計算します</span></div>' +
+      '<input type="number" id="frKg" inputmode="decimal" step="any" min="0" value="' + esc(state.kg) + '" placeholder="kg" style="width:90px"><span class="small muted">kg の子の1日の量を計算します</span></div>' +
       '<label class="fl" style="margin-top:10px">並び順</label><select id="frSort">' +
-      [["name","五十音順"],["kcalDesc","カロリーが高い順"],["kcalAsc","カロリーが低い順"],["costAsc","1日金額が安い順"],["priceAsc","1kg価格が安い順"]].map(([v,l])=> '<option value="' + v + '"' + (state.sort===v? " selected":"") + '>' + l + '</option>').join("") + '</select>' +
+      [["name","五十音順"],["kcalDesc","カロリーが高い順"],["kcalAsc","カロリーが低い順"],["priceAsc","1kg価格が安い順"],["priceDesc","1kg価格が高い順"]].map(([v,l])=> '<option value="' + v + '"' + (state.sort===v? " selected":"") + '>' + l + '</option>').join("") + '</select>' +
       chipRow("形状", "shape", ["", "ドライ", "ウェット", "フリーズドライ", "半生"]) +
       chipRow("対象", "target", ["", "子犬", "成犬", "シニア", "体重管理"]) +
       chipRow("主原料", "protein", ["", "チキン", "ラム", "魚", "ビーフ", "豚", "その他"]) +
@@ -2300,7 +2299,6 @@ function openFoodResearch(p){
     const listEl = $("#frList", body), countEl = $("#frCount", body);
     const der = ()=>{ const kg = parseFloat(state.kg); return kg > 0? derEstimateKcal(kg) : null; };
     const gramsDay = pr=>{ const d = der(); return d? Math.round(d / pr.kcal * 100) : null; };
-    const costDay = pr=>{ const g = gramsDay(pr); return (g != null && pr.priceKg)? Math.round(g / 1000 * pr.priceKg) : null; };
     const tagBadges = pr=>{
       const b = [];
       if(pr.om) b.push("オメガ3");
@@ -2332,18 +2330,17 @@ function openFoodResearch(p){
       const byName = (a,b)=> a.pr.name.localeCompare(b.pr.name, "ja");
       if(state.sort === "kcalDesc") hits.sort((a,b)=> b.pr.kcal - a.pr.kcal || byName(a,b));
       else if(state.sort === "kcalAsc") hits.sort((a,b)=> a.pr.kcal - b.pr.kcal || byName(a,b));
-      else if(state.sort === "costAsc") hits.sort((a,b)=> (costDay(a.pr) ?? 1e9) - (costDay(b.pr) ?? 1e9) || byName(a,b));
       else if(state.sort === "priceAsc") hits.sort((a,b)=> (a.pr.priceKg ?? 1e9) - (b.pr.priceKg ?? 1e9) || byName(a,b));
+      else if(state.sort === "priceDesc") hits.sort((a,b)=> (b.pr.priceKg ?? -1) - (a.pr.priceKg ?? -1) || byName(a,b));
       else hits.sort(byName);
       countEl.textContent = hits.length + "件" + (der()? "（目安 約" + der() + "kcal/日）" : "");
       listEl.innerHTML = hits.map(({pr,i})=>{
-        const g = gramsDay(pr), c = costDay(pr), badges = tagBadges(pr);
+        const g = gramsDay(pr), badges = tagBadges(pr);
         const meta = [pr.kcal + "kcal/100g", foodShape(pr), foodTargets(pr).join("・"), "主原料：" + (pr.main || foodProteinCat(pr))];
         if(pr.kib) meta.push("粒：" + pr.kib);
         const right = [];
         if(g != null) right.push("1日 約" + g + "g");
-        if(c != null) right.push("約" + c.toLocaleString() + "円/日");
-        else if(pr.priceKg) right.push("1kg 約" + pr.priceKg.toLocaleString() + "円");
+        if(pr.priceKg) right.push("1kg 約" + pr.priceKg.toLocaleString() + "円");
         const on = state.compare.has(i);
         return '<div style="border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px;background:#fff">' +
           '<div style="display:flex;gap:8px;align-items:flex-start">' +
@@ -2386,7 +2383,6 @@ function openFoodResearch(p){
         const rows = [
           ["カロリー", pr=> pr.kcal + "kcal/100g"],
           ["1日の量", pr=>{ const g = gramsDay(pr); return g != null? "約" + g + "g" : "体重を入力"; }],
-          ["1日金額", pr=>{ const c = costDay(pr); return c != null? "約" + c.toLocaleString() + "円" : "価格未調査"; }],
           ["1kg価格（参考）", pr=> pr.priceKg? "約" + pr.priceKg.toLocaleString() + "円" : "未調査"],
           ["形状", pr=> foodShape(pr)],
           ["対象", pr=> foodTargets(pr).join("・")],
