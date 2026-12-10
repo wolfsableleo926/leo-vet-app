@@ -306,6 +306,7 @@ select.period-sel{width:auto;padding:6px 9px;font-size:13.5px;}
 .wt-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;}
 .welcome-gear{background:#fff;border:1.5px solid var(--line);color:var(--brown);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;border-radius:999px;padding:9px 14px;box-shadow:var(--shadow);}
 body.has-banner #app{padding-bottom:200px;}
+body.card-pressing .card{-webkit-user-select:none !important;user-select:none !important;-webkit-touch-callout:none !important;}
 .card.card-dragging{position:relative;z-index:60;box-shadow:0 16px 36px rgba(90,60,30,.30);opacity:.98;touch-action:none;user-select:none;-webkit-user-select:none;}
 .card.card-shift{transition:transform .18s ease;}
 #storageWarnBanner{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:95;background:#FFF7E8;border:1.5px solid #E3B341;border-radius:16px;box-shadow:0 8px 24px rgba(90,60,30,.18);padding:11px 12px;display:flex;align-items:flex-start;gap:10px;}
@@ -864,6 +865,7 @@ function bindCardReorder(){
     const gap = cards.length > 1? Math.max(0, tops[1] - tops[0] - heights[0]) : 0;
     CARD_DRAG = { card: pressCard, index: cards.indexOf(pressCard), newIndex: cards.indexOf(pressCard),
              tops, heights, gap, startY };
+    if(window.getSelection) window.getSelection().removeAllRanges();
     pressCard.classList.add("card-dragging");
     cards.forEach(c=>{ if(c !== pressCard) c.classList.add("card-shift"); });
     if(navigator.vibrate) try{ navigator.vibrate(10); }catch(e){}
@@ -887,6 +889,7 @@ function bindCardReorder(){
   }
   function endDrag(commit){
     const d = CARD_DRAG; CARD_DRAG = null;
+    document.body.classList.remove("card-pressing");
     cards.forEach(c=>{ c.classList.remove("card-dragging","card-shift"); c.style.transform = ""; });
     if(commit && d && d.newIndex !== d.index){
       const keys = cards.map(c=> c.dataset.cardkey);
@@ -904,6 +907,7 @@ function bindCardReorder(){
     card.addEventListener("pointerdown", e=>{
       if(e.target.closest("input,select,textarea,a")) return;
       pressCard = card; startX = e.clientX; startY = e.clientY;
+      document.body.classList.add("card-pressing");
       if(timer) clearTimeout(timer);
       timer = setTimeout(startDrag, 520);
     });
@@ -911,8 +915,8 @@ function bindCardReorder(){
       if(timer && (Math.abs(e.clientY - startY) > 10 || Math.abs(e.clientX - startX) > 10)){ clearTimeout(timer); timer = null; }
       if(CARD_DRAG && CARD_DRAG.card === card) moveDrag(e.clientY);
     });
-    card.addEventListener("pointerup", ()=>{ if(timer){ clearTimeout(timer); timer = null; } if(CARD_DRAG && CARD_DRAG.card === card) endDrag(true); });
-    card.addEventListener("pointercancel", ()=>{ if(timer){ clearTimeout(timer); timer = null; } if(CARD_DRAG && CARD_DRAG.card === card) endDrag(false); });
+    card.addEventListener("pointerup", ()=>{ if(timer){ clearTimeout(timer); timer = null; } if(CARD_DRAG && CARD_DRAG.card === card) endDrag(true); else document.body.classList.remove("card-pressing"); });
+    card.addEventListener("pointercancel", ()=>{ if(timer){ clearTimeout(timer); timer = null; } if(CARD_DRAG && CARD_DRAG.card === card) endDrag(false); else document.body.classList.remove("card-pressing"); });
     card.addEventListener("contextmenu", e=>{ if(timer || CARD_DRAG) e.preventDefault(); });
   });
 }
