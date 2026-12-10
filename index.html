@@ -1406,7 +1406,22 @@ const FOOD_PRESETS = [
 ];
 function foodsOf(pid){ return (DB.foods||[]).filter(f=>f.petId===pid).slice().sort((a,b)=> a.startDate<b.startDate? -1 : a.startDate>b.startDate? 1 : 0); }
 function currentFoodOf(pid){ const l = foodsOf(pid); return l.length? l[l.length-1] : null; }
-function foodDayKcal(f){ return (f && f.kcalPer100 && f.gramsPerDay)? Math.round(f.kcalPer100 * f.gramsPerDay / 100) : null; }
+function foodItems(f){
+  if(f && f.items && f.items.length) return f.items;
+  if(f && f.name) return [{name:f.name, kcalPer100:f.kcalPer100, grams:f.gramsPerDay}];
+  return [];
+}
+function itemKcal(it){ return (it && it.kcalPer100 && it.grams)? Math.round(it.kcalPer100 * it.grams / 100) : null; }
+function foodDayKcal(f){
+  let sum = 0, any = false;
+  for(const it of foodItems(f)){ const k = itemKcal(it); if(k != null){ sum += k; any = true; } }
+  return any? sum : null;
+}
+function foodTitle(f){
+  const names = foodItems(f).map(i=> i.name).filter(Boolean);
+  if(names.length <= 2) return names.join("＋");
+  return names.slice(0,2).join("＋") + " ほか";
+}
 function latestWeightKg(pid){
   let best = null;
   const consider = (date, w)=>{ const kg = Number(w); if(date && kg > 0 && (!best || date > best.date)) best = {date, kg}; };
@@ -1421,20 +1436,26 @@ function renderFoods(p){
   const list = foodsOf(p.id);
   const cur = list.length? list[list.length-1] : null;
   const curKcal = cur? foodDayKcal(cur) : null;
-  const summary = cur? cur.name + (curKcal!=null? " ・ 1日" + cur.gramsPerDay + "g＝約" + curKcal + "kcal" : "") : "";
+  const summary = cur? foodTitle(cur) + (curKcal!=null? " ・ 合計 約" + curKcal + "kcal/日" : "") : "";
   let h = '<div class="card">' + secHead("food", "🍽️ フード記録", summary);
   h += '<div class="sec-body" data-secbody="food"' + (open? '' : ' style="display:none"') + '>';
   if(!cur){
-    h += '<div class="empty-note">まだフードの記録がありません<br><span class="small">下の「＋ フードを記録」から、今食べているフードを登録できます。1日のグラム数を入れるとカロリーも計算します</span></div>';
+    h += '<div class="empty-note">まだフードの記録がありません<br><span class="small">下の「＋ フードを記録」から、今食べているフードを登録できます。複数のフードを混ぜている場合は、それぞれのグラム数を入れると合計カロリーも計算します</span></div>';
   } else {
     const kg = latestWeightKg(p.id);
     const days = diffDays(cur.startDate, todayStr());
     h += '<div style="border:1.5px solid var(--accent);border-radius:12px;padding:10px 12px;background:#FFFBF2">' +
       '<div class="small" style="color:var(--accent);font-weight:800">現在のフード</div>' +
-      '<div style="font-weight:800;font-size:16.5px;margin:2px 0">' + esc(cur.name) + '</div>' +
+      '<div style="font-weight:800;font-size:16.5px;margin:2px 0">' + esc(foodTitle(cur)) + '</div>' +
       '<div class="small">' + dispDate(cur.startDate) + 'から' + (days!=null && days>=0? '（' + (days+1) + '日目）' : '') + '</div>' +
-      (cur.kcalPer100? '<div class="small">100gあたり ' + cur.kcalPer100 + 'kcal' + (cur.gramsPerDay? ' ・ 1日 ' + cur.gramsPerDay + 'g' : '') + '</div>' : (cur.gramsPerDay? '<div class="small">1日 ' + cur.gramsPerDay + 'g</div>' : '')) +
-      (curKcal!=null? '<div style="font-weight:800;margin-top:4px">1日のカロリー：約' + curKcal + 'kcal</div>' : '') +
+      foodItems(cur).map(it=>{
+        const k = itemKcal(it);
+        return '<div class="small" style="margin-top:2px"><b>' + esc(it.name) + '</b>' +
+          (it.kcalPer100? ' ・ 100gあたり ' + it.kcalPer100 + 'kcal' : '') +
+          (it.grams? ' ・ ' + it.grams + 'g' : '') +
+          (k!=null? ' → 約' + k + 'kcal' : '') + '</div>';
+      }).join("") +
+      (curKcal!=null? '<div style="font-weight:800;margin-top:4px">1日の合計カロリー：約' + curKcal + 'kcal</div>' : '') +
       (curKcal!=null && kg? '<div class="small muted">体重' + kg + 'kgの成犬が必要とする目安は約' + derEstimateKcal(kg) + 'kcal/日です（目安です。おやつや療法食の場合は病院の指示を優先してください）</div>' : '') +
       (cur.rating? '<div class="small">食べっぷり：<span style="color:var(--accent)">' + foodStars(cur.rating) + '</span></div>' : '') +
       (cur.memo? '<div class="small" style="margin-top:2px">' + esc(cur.memo) + '</div>' : '') +
@@ -1449,8 +1470,8 @@ function renderFoods(p){
         const endStr = next? (()=>{ const d = new Date(next.startDate + "T00:00:00"); d.setDate(d.getDate()-1); return d.toISOString().slice(0,10); })() : null;
         const dur = endStr? (diffDays(f.startDate, endStr) + 1) : null;
         const k = foodDayKcal(f);
-        h += '<div class="row" style="padding:7px 0;border-bottom:1px dashed var(--line)"><div class="grow"><b>' + esc(f.name) + '</b>' +
-          '<div class="small muted">' + dispDate(f.startDate) + (endStr? ' 〜 ' + dispDate(endStr) : '') + (dur? ' ・ ' + dur + '日間' : '') + (k!=null? ' ・ 1日約' + k + 'kcal' : '') + '</div>' +
+        h += '<div class="row" style="padding:7px 0;border-bottom:1px dashed var(--line)"><div class="grow"><b>' + esc(foodTitle(f)) + '</b>' +
+          '<div class="small muted">' + dispDate(f.startDate) + (endStr? ' 〜 ' + dispDate(endStr) : '') + (dur? ' ・ ' + dur + '日間' : '') + (k!=null? ' ・ 合計 約' + k + 'kcal/日' : '') + '</div>' +
           (f.rating? '<div class="small">食べっぷり：<span style="color:var(--accent)">' + foodStars(f.rating) + '</span></div>' : '') +
           (f.memo? '<div class="small">' + esc(f.memo) + '</div>' : '') +
           '</div><button class="btn sm sub" type="button" data-foodedit="' + f.id + '">編集</button></div>';
@@ -1464,47 +1485,74 @@ function renderFoods(p){
 }
 function openFoodForm(p, food){
   const isNew = !food;
-  const f = food || {name:"", startDate:todayStr(), kcalPer100:"", gramsPerDay:"", rating:"", memo:""};
+  const f = food || {startDate: todayStr(), rating:"", memo:""};
+  const startItems = food? foodItems(food) : [{name:"", kcalPer100:"", grams:""}];
   openSheet(isNew? "フードを記録" : "フードを編集", body=>{
-    const presetOpts = FOOD_PRESETS.map((pr,i)=> '<option value="' + i + '">' + esc(pr.name) + '</option>').join("");
     body.innerHTML = '<form id="foodForm">' +
-      (FOOD_PRESETS.length? '<label class="fl">よくあるフードから選ぶ（公式カロリー入り）</label><select id="foodPreset"><option value="">選択すると名前とカロリーが入ります</option>' + presetOpts + '</select><p class="small muted">カロリーは各メーカー公式ページの値です。袋の表示と違うときは下の数字を直してください。</p>' : '') +
-      '<label class="fl">フード名</label><input type="text" name="fname" value="' + esc(f.name) + '" required placeholder="例：ロイヤルカナン ミニ インドア アダルト">' +
-      '<label class="fl">あげ始めた日</label><input type="date" name="startDate" value="' + esc(f.startDate) + '" required>' +
-      '<label class="fl">カロリー（100gあたり・kcal）</label><input type="number" name="kcal" value="' + (f.kcalPer100 ?? "") + '" min="0" step="any" inputmode="decimal" placeholder="例：350（袋や公式ページに書いてあります）">' +
-      '<label class="fl">1日にあげる量（g）</label><input type="number" name="grams" value="' + (f.gramsPerDay ?? "") + '" min="0" step="any" inputmode="decimal" placeholder="例：60">' +
-      '<div class="small" id="foodCalc" style="font-weight:700;margin-top:2px"></div>' +
+      '<label class="fl">あげ始めた日</label><input type="date" name="startDate" value="' + esc(f.startDate || todayStr()) + '" required>' +
+      '<label class="fl">フード（混ぜている場合は複数追加できます）</label>' +
+      '<div id="foodItems"></div>' +
+      '<button type="button" class="btn sub btn-block" id="addFoodItemBtn" style="margin-top:0">＋ フードを追加</button>' +
+      '<p class="small muted" style="margin-top:6px">プリセットのカロリーは各メーカー公式ページの値です。袋の表示と違うときは数字を直してください。</p>' +
+      '<div class="small" id="foodTotal" style="font-weight:800"></div>' +
       '<label class="fl">食べっぷり</label><select name="rating"><option value="">未評価</option>' +
       [5,4,3,2,1].map(n=> '<option value="' + n + '"' + (String(f.rating)===String(n)? " selected" : "") + '>' + foodStars(n) + '</option>').join("") + '</select>' +
       '<label class="fl">メモ</label><input type="text" name="memo" value="' + esc(f.memo || "") + '" placeholder="例：よく食べる、少し軟便になった、など">' +
       '<button class="btn btn-block" type="submit">' + (isNew? "保存する" : "更新する") + '</button>' +
       (isNew? "" : '<button class="btn danger btn-block" type="button" id="delFoodBtn">削除する</button>') + '</form>';
-    const calc = ()=>{
-      const kcal = parseFloat(body.querySelector('[name="kcal"]').value);
-      const g = parseFloat(body.querySelector('[name="grams"]').value);
-      const el = $("#foodCalc", body);
-      if(el) el.textContent = (kcal > 0 && g > 0)? "1日 " + g + "g × " + kcal + "kcal/100g ＝ 約" + Math.round(kcal * g / 100) + "kcal/日" : "";
+    const sortedPresets = FOOD_PRESETS.map((pr,i)=>({pr, i})).sort((a,b)=> a.pr.name.localeCompare(b.pr.name, "ja"));
+    const presetOpts = sortedPresets.map(o=> '<option value="' + o.i + '">' + esc(o.pr.name) + '</option>').join("");
+    const itemsBox = $("#foodItems", body);
+    const rowHtml = it =>
+      '<div class="food-item" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">' +
+      '<select class="fi-preset"><option value="">フードを選ぶ（公式カロリー入り）</option>' + presetOpts + '</select>' +
+      '<input type="text" class="fi-name" value="' + esc(it.name || "") + '" placeholder="フード名" style="margin-top:6px">' +
+      '<div style="display:flex;gap:8px;margin-top:6px"><input type="number" class="fi-kcal" value="' + (it.kcalPer100 ?? "") + '" min="0" step="any" inputmode="decimal" placeholder="kcal/100g">' +
+      '<input type="number" class="fi-grams" value="' + (it.grams ?? "") + '" min="0" step="any" inputmode="decimal" placeholder="1日の量（g）"></div>' +
+      '<div style="display:flex;align-items:center;margin-top:4px"><span class="small fi-calc" style="font-weight:700;flex:1"></span><button type="button" class="btn sm danger fi-del">削除</button></div></div>';
+    const updateCalc = ()=>{
+      let total = 0, any = false;
+      $$(".food-item", itemsBox).forEach(row=>{
+        const kcal = parseFloat(row.querySelector(".fi-kcal").value);
+        const g = parseFloat(row.querySelector(".fi-grams").value);
+        const el = row.querySelector(".fi-calc");
+        if(kcal > 0 && g > 0){ const k = Math.round(kcal * g / 100); el.textContent = "約" + k + "kcal/日"; total += k; any = true; }
+        else el.textContent = "";
+      });
+      const tEl = $("#foodTotal", body);
+      if(tEl) tEl.textContent = any? "合計：約" + total + "kcal/日" : "";
+      const addBtn = $("#addFoodItemBtn", body);
+      if(addBtn) addBtn.style.display = $$(".food-item", itemsBox).length >= 5? "none" : "";
     };
-    body.querySelector('[name="kcal"]').addEventListener("input", calc);
-    body.querySelector('[name="grams"]').addEventListener("input", calc);
-    calc();
-    const preset = $("#foodPreset", body);
-    if(preset) preset.addEventListener("change", ()=>{
-      const pr = FOOD_PRESETS[Number(preset.value)];
-      if(!pr) return;
-      body.querySelector('[name="fname"]').value = pr.name;
-      body.querySelector('[name="kcal"]').value = pr.kcal;
-      calc();
-    });
+    const bindRow = row=>{
+      row.querySelector(".fi-preset").addEventListener("change", e=>{
+        const pr = FOOD_PRESETS[Number(e.target.value)];
+        if(!pr) return;
+        row.querySelector(".fi-name").value = pr.name;
+        row.querySelector(".fi-kcal").value = pr.kcal;
+        updateCalc();
+      });
+      row.querySelector(".fi-kcal").addEventListener("input", updateCalc);
+      row.querySelector(".fi-grams").addEventListener("input", updateCalc);
+      row.querySelector(".fi-del").addEventListener("click", ()=>{ row.remove(); updateCalc(); });
+    };
+    const addRow = it=>{ itemsBox.insertAdjacentHTML("beforeend", rowHtml(it)); bindRow(itemsBox.lastElementChild); };
+    startItems.forEach(addRow);
+    updateCalc();
+    $("#addFoodItemBtn", body).addEventListener("click", ()=>{ addRow({name:"", kcalPer100:"", grams:""}); updateCalc(); });
     $("#foodForm", body).addEventListener("submit", e=>{
       e.preventDefault();
       const fm = e.target;
       const num = v=>{ const n = parseFloat(v); return isNaN(n)? null : n; };
+      const items = $$(".food-item", itemsBox).map(row=>({
+        name: row.querySelector(".fi-name").value.trim(),
+        kcalPer100: num(row.querySelector(".fi-kcal").value),
+        grams: num(row.querySelector(".fi-grams").value)
+      })).filter(it=> it.name);
+      if(!items.length){ alert("フード名を入力してください"); return; }
       const nf = { id: f.id || uid(), petId: p.id,
-        name: fm.querySelector('[name="fname"]').value.trim(),
         startDate: fm.querySelector('[name="startDate"]').value,
-        kcalPer100: num(fm.querySelector('[name="kcal"]').value),
-        gramsPerDay: num(fm.querySelector('[name="grams"]').value),
+        items: items,
         rating: fm.querySelector('[name="rating"]').value? Number(fm.querySelector('[name="rating"]').value) : null,
         memo: fm.querySelector('[name="memo"]').value.trim() };
       if(!DB.foods) DB.foods = [];
