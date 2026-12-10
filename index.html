@@ -2301,10 +2301,10 @@ function openFoodResearch(p){
     const gramsDay = pr=>{ const d = der(); return d? Math.round(d / pr.kcal * 100) : null; };
     const tagBadges = pr=>{
       const b = [];
-      if(pr.om) b.push("オメガ3");
-      if(pr.mu) b.push("緑イ貝");
-      if(pr.gf) b.push("グレインフリー");
-      if(pr.ch === 0) b.push("チキン不使用");
+      if(pr.om) b.push(["オメガ3", "tags", "オメガ3入り"]);
+      if(pr.mu) b.push(["緑イ貝", "tags", "緑イ貝入り"]);
+      if(pr.gf) b.push(["グレインフリー", "tags", "グレインフリー"]);
+      if(pr.ch === 0) b.push(["チキン不使用", "al", "チキン"]);
       return b;
     };
     const draw = ()=>{
@@ -2342,17 +2342,27 @@ function openFoodResearch(p){
         if(g != null) right.push("1日 約" + g + "g");
         if(pr.priceKg) right.push("1kg 約" + pr.priceKg.toLocaleString() + "円");
         const on = state.compare.has(i);
-        return '<div style="border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px;background:#fff">' +
+        return '<div data-detail="' + i + '" style="border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px;background:#fff;cursor:pointer">' +
           '<div style="display:flex;gap:8px;align-items:flex-start">' +
           (pr.img? '<img src="' + esc(pr.img) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" style="width:52px;height:52px;object-fit:contain;border-radius:8px;background:#fff;flex-shrink:0">' : '') +
-          '<div style="flex:1;cursor:pointer" data-detail="' + i + '"><b>' + esc(pr.name) + '</b> <span class="muted">›</span>' +
+          '<div style="flex:1"><b>' + esc(pr.name) + '</b> <span class="muted">›</span>' +
           '<div class="small muted" style="margin-top:2px">' + meta.map(esc).join(" ・ ") + '</div>' +
-          (badges.length? '<div style="margin-top:4px">' + badges.map(b=> '<span class="chip" style="cursor:default;margin-bottom:0">' + b + '</span>').join("") + '</div>' : '') +
+          (badges.length? '<div style="margin-top:4px">' + badges.map(([label,key,val])=> '<button type="button" class="chip" data-badge="' + key + ':' + esc(val) + '" style="margin-bottom:0">' + label + '</button>').join("") + '</div>' : '') +
           '</div><div style="text-align:right;white-space:nowrap"><div class="small" style="font-weight:800">' + (right[0] || "") + '</div>' +
           '<div class="small muted">' + (right[1] || (pr.priceKg? "" : "価格未調査")) + '</div>' +
           '<button type="button" class="btn sm ' + (on? "" : "sub") + '" data-cmp="' + i + '" style="margin-top:5px">' + (on? "✓ 比較中" : "比較") + '</button></div></div></div>';
       }).join("") || '<div class="empty-note">条件に合うフードがありません</div>';
-      $$("[data-detail]", listEl).forEach(el=> el.addEventListener("click", ()=> openFoodDetail(p, FOOD_PRESETS[Number(el.dataset.detail)], state.kg)));
+      $$("[data-detail]", listEl).forEach(el=> el.addEventListener("click", e=>{
+        if(e.target.closest("[data-cmp],[data-badge]")) return;
+        openFoodDetail(p, FOOD_PRESETS[Number(el.dataset.detail)], state.kg);
+      }));
+      $$("[data-badge]", listEl).forEach(b=> b.addEventListener("click", ()=>{
+        const [key, val] = b.dataset.badge.split(":");
+        state[key].add(val);
+        $$('[data-chiprow="' + key + '"] [data-chip]', body).forEach(ch=> ch.classList.toggle("on", state[key].has(ch.dataset.chip)));
+        draw();
+        const sc = body.closest(".sheet-body"); if(sc) sc.scrollTop = 0;
+      }));
       $$("[data-cmp]", listEl).forEach(b=> b.addEventListener("click", ()=>{
         const i = Number(b.dataset.cmp);
         if(state.compare.has(i)) state.compare.delete(i);
