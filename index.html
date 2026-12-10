@@ -2960,7 +2960,7 @@ function openSettingsSheet(){
       '<div class="small" id="keyTestResult" style="margin-top:8px"></div>' +
       (geminiKey()? '<button class="btn danger btn-block" type="button" id="keyDelBtn">キーを削除する</button>' : '') +
       '</form></div>' +
-      '<div class="card"><h2>データについて</h2><p class="small">記録データはすべてこのブラウザの中に保存されます。写真（プロフィール写真を除く）は保存されません。カメラ読み取りで送った写真も、読み取り後に残りません。</p></div>' +
+      '<div class="card"><h2>データについて</h2><p class="small">記録データはすべてこのブラウザの中に保存されます。写真（プロフィール写真を除く）は保存されません。カメラ読み取りで送った写真も、読み取り後に残りません。</p><p class="small" id="storageUsage" style="margin-top:8px;font-weight:700">保存容量を確認しています…</p></div>' +
       '<div class="card"><h2>データの移行・バックアップ</h2>' +
       '<p class="small">記録をファイルに書き出したり、書き出したファイルを読み込んだりできます。読み込むと、今このブラウザにある記録は<b>ファイルの内容に置き換わります</b>（APIキーは今のまま残ります）。</p>' +
       '<p class="small" style="background:#FDF3E3;border:1.5px solid #EBD9B4;border-radius:10px;padding:8px 10px">⚠️ <b>記録はこのブラウザの中に保存されています。</b>ブラウザの「サイトデータを消去」や履歴・データの消去をすると、記録も一緒に消えてしまいます。消えた記録は元に戻せないので、<b>月に1回など定期的に「データを書き出す」でバックアップ</b>を取っておくのがおすすめです。</p>' +
@@ -2970,6 +2970,29 @@ function openSettingsSheet(){
       '<div class="card"><h2>アプリの更新</h2>' +
       '<p class="small">不具合の修正などは自動で届きます。すぐに最新版にしたいときは、このボタンで読み直してください（記録データは消えません）。</p>' +
       '<button class="btn sub btn-block" type="button" id="appUpdateBtn">🔄 最新版に更新する</button></div>';
+    (async ()=>{
+      const el = $("#storageUsage", body);
+      if(!el) return;
+      const fmt = b=>{
+        if(b == null) return "不明";
+        if(b >= 1073741824) return "約" + (Math.round(b/107374182.4)/10) + "GB";
+        if(b >= 1048576) return "約" + Math.round(b/1048576) + "MB";
+        if(b >= 1024) return "約" + Math.round(b/1024) + "KB";
+        return "約" + b + "B";
+      };
+      if(!navigator.storage || !navigator.storage.estimate){ el.textContent = "保存容量はこのブラウザでは確認できません。"; return; }
+      try{
+        const est = await navigator.storage.estimate();
+        if(!est || est.usage == null){ el.textContent = "保存容量はこのブラウザでは確認できません。"; return; }
+        if(est.quota){
+          const pct = Math.round(est.usage/est.quota*1000)/10;
+          const photosLeft = Math.max(0, Math.floor((est.quota-est.usage)/200000));
+          el.textContent = "保存容量：" + fmt(est.usage) + " 使用中 / 上限 " + fmt(est.quota) + "（" + pct + "%）" + (photosLeft>0? "　あと写真 約" + photosLeft.toLocaleString() + "枚くらい入る計算です" : "");
+        } else {
+          el.textContent = "保存容量：" + fmt(est.usage) + " 使用中";
+        }
+      }catch(e){ el.textContent = "保存容量はこのブラウザでは確認できません。"; }
+    })();
     $("#keyForm", body).addEventListener("submit", e=>{
       e.preventDefault();
       if(!DB.settings) DB.settings = {geminiKey:""};
