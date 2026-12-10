@@ -306,6 +306,9 @@ select.period-sel{width:auto;padding:6px 9px;font-size:13.5px;}
 .wt-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;}
 .welcome-gear{background:#fff;border:1.5px solid var(--line);color:var(--brown);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;border-radius:999px;padding:9px 14px;box-shadow:var(--shadow);}
 body.has-banner #app{padding-bottom:200px;}
+#storageWarnBanner{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:95;background:#FFF7E8;border:1.5px solid #E3B341;border-radius:16px;box-shadow:0 8px 24px rgba(90,60,30,.18);padding:11px 12px;display:flex;align-items:flex-start;gap:10px;}
+#storageWarnBanner .swb-txt{flex:1;font-size:12.5px;line-height:1.55;color:var(--ink);}
+#storageWarnBanner .swb-x{background:none;border:none;color:var(--muted);font-size:15px;cursor:pointer;padding:4px;}
 #installBanner{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:80;background:#fff;border:1.5px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(90,60,30,.18);padding:11px 12px;display:flex;align-items:center;gap:10px;}
 #installBanner .ib-txt{flex:1;font-size:12.5px;line-height:1.5;color:var(--ink);}
 #installBanner .ib-btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:9px 14px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;}
@@ -456,10 +459,32 @@ function saveDB(quiet){
   if(idbFailed){
     try{ localStorage.setItem(LS_KEY, raw); return true; }catch(e){ if(!quiet && !storageWarned){ storageWarned = true; if(!storageAvailable()) alert("この開き方（ファイルのプレビュー表示）では、ブラウザの仕様でデータを保存できません。GitHub PagesなどのWebページとして開くと、写真や記録を保存できます。"); else alert("保存できませんでした（容量オーバーかもしれません）"); } return false; }
   }
-  return idbSet(IDB_KEY, raw).then(()=>true).catch(()=>{
-    if(!quiet && !storageWarned){ storageWarned = true; alert("保存できませんでした（容量オーバーかもしれません）"); }
+  return idbSet(IDB_KEY, raw).then(()=>{ checkStoragePressure(); return true; }).catch(()=>{
+    if(!quiet && !storageWarned){ storageWarned = true; alert("保存できませんでした（容量オーバーかもしれません）。設定の「データの移行・バックアップ」→「データを書き出す」でバックアップを取り、古い思い出の写真を削除すると空きができます。"); }
     return false;
   });
+}
+let storageWarnShown = false, lastStorageCheck = 0;
+function showStorageWarnBanner(pct){
+  if(document.getElementById("storageWarnBanner")) return;
+  const bar = document.createElement("div");
+  bar.id = "storageWarnBanner";
+  bar.innerHTML = '<div class="swb-txt">⚠️ <b>保存容量が残り少なくなっています（約'+pct+'%使用中）</b><br>設定の「データの移行・バックアップ」→「データを書き出す」で、本体やiCloudにバックアップを取っておくのがおすすめです。古い思い出の写真を削除すると空きが増えます。</div><button type="button" class="swb-x" aria-label="閉じる">✕</button>';
+  document.body.appendChild(bar);
+  bar.querySelector(".swb-x").addEventListener("click", ()=>bar.remove());
+}
+async function checkStoragePressure(){
+  if(storageWarnShown) return;
+  const now = Date.now();
+  if(now - lastStorageCheck < 30000) return;
+  lastStorageCheck = now;
+  if(!navigator.storage || !navigator.storage.estimate) return;
+  try{
+    const est = await navigator.storage.estimate();
+    if(!est || !est.quota || est.usage == null) return;
+    const ratio = est.usage / est.quota;
+    if(ratio >= 0.8){ storageWarnShown = true; showStorageWarnBanner(Math.round(ratio*100)); }
+  }catch(e){}
 }
 function dataUrlToResized(dataUrl, maxDim, quality){
   return new Promise(res=>{
@@ -2476,7 +2501,7 @@ function openDiarySheet(date, diaryId){
         }
       }
       if(!ok){
-        alert("保存できていません（容量オーバーです）。写真の枚数を減らしてから、もう一度「保存する」を押してください。この画面を閉じたりアプリを開き直したりすると、この思い出は消えてしまいます。");
+        alert("保存できていません（容量オーバーです）。写真の枚数を減らしてから、もう一度「保存する」を押してください。この画面を閉じたりアプリを開き直したりすると、この思い出は消えてしまいます。設定の「データの移行・バックアップ」→「データを書き出す」でバックアップを取り、古い思い出の写真を削除すると空きができます。");
         return;
       }
       const savedId = entryRef.id;
@@ -3395,6 +3420,7 @@ DB = emptyDB();
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   initPhotoEditor();
   render();
+  checkStoragePressure();
 })();
 
 </script>
