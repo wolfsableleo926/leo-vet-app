@@ -306,6 +306,8 @@ select.period-sel{width:auto;padding:6px 9px;font-size:13.5px;}
 .wt-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;}
 .welcome-gear{background:#fff;border:1.5px solid var(--line);color:var(--brown);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;border-radius:999px;padding:9px 14px;box-shadow:var(--shadow);}
 body.has-banner #app{padding-bottom:200px;}
+.card.card-dragging{position:relative;z-index:60;box-shadow:0 16px 36px rgba(90,60,30,.30);opacity:.98;touch-action:none;user-select:none;-webkit-user-select:none;}
+.card.card-shift{transition:transform .18s ease;}
 #storageWarnBanner{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:95;background:#FFF7E8;border:1.5px solid #E3B341;border-radius:16px;box-shadow:0 8px 24px rgba(90,60,30,.18);padding:11px 12px;display:flex;align-items:flex-start;gap:10px;}
 #storageWarnBanner .swb-txt{flex:1;font-size:12.5px;line-height:1.55;color:var(--ink);}
 #storageWarnBanner .swb-x{background:none;border:none;color:var(--muted);font-size:15px;cursor:pointer;padding:4px;}
@@ -634,14 +636,14 @@ function render(){
     '<span class="sb-name">'+esc(p.name)+'</span>' +
     '<span class="menu-wrap"><button class="caret-btn" id="petMenuBtn2">▼</button><span class="menu" id="petMenu2"></span></span>' +
     '<span class="head-actions"><button class="icon-btn" id="calBtn2" aria-label="カレンダー">📅</button><button class="icon-btn" id="setBtn2" aria-label="設定">' + GEAR_SVG + '</button></span></div>';
-  h += renderYearCard(p);
-  h += renderInsuranceRemaining(p);
-  h += renderInsuranceCompare(p);
-  h += renderMeds(p);
-  h += renderFoods(p);
-  h += renderVaccines(p);
-  h += renderLabs(p);
-  h += renderVisitList(p);
+  const DEF_SEC_ORDER = ["year","ins","cmp","med","food","vac","lab","vis"];
+  const secHtml = { year: renderYearCard(p), ins: renderInsuranceRemaining(p), cmp: renderInsuranceCompare(p),
+    med: renderMeds(p), food: renderFoods(p), vac: renderVaccines(p), lab: renderLabs(p), vis: renderVisitList(p) };
+  const savedOrder = (DB.settings && Array.isArray(DB.settings.sectionOrder))? DB.settings.sectionOrder : [];
+  const secRank = k=>{ const i = savedOrder.indexOf(k); return i>=0? i : 100 + DEF_SEC_ORDER.indexOf(k); };
+  for(const k of DEF_SEC_ORDER.slice().sort((a,b)=> secRank(a)-secRank(b))){
+    h += secHtml[k].replace('<div class="card"', '<div class="card" data-cardkey="' + k + '"');
+  }
   h += '<div class="footer-note">データはこのブラウザの中にだけ保存されます。<br>他の端末やブラウザとは共有されません。</div>';
   h += authorLinkHtml();
   app.innerHTML = h;
@@ -650,6 +652,7 @@ function render(){
   const phEl = app.querySelector('.pet-head');
   if(window.__applySlimBar) window.__applySlimBar();
   bindHome(p);
+  bindCardReorder();
 }
 const AUTHOR_PHOTO = "data:image/jpeg;base64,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";
 const GEAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>';
@@ -840,6 +843,79 @@ function wirePetMenu(menuBtn, menu, p){
     if(DB.pets.length>1) $$('button[data-act="switch"]', menu).forEach(b=> attachPetDrag(b, menu, ()=>{ suppressClick = true; setTimeout(()=>{ suppressClick = false; }, 400); }));
   });
 }
+/* ================= home card reorder (long-press drag) =================
+   Long-pressing any home card for ~0.5s picks it up; dragging moves it
+   with the finger while the other cards shift out of the way. The order
+   is saved per browser in DB.settings.sectionOrder. */
+let CARD_DRAG = null;
+if(!window.__cardDragScrollBlock){
+  window.__cardDragScrollBlock = true;
+  document.addEventListener("touchmove", e=>{ if(CARD_DRAG) e.preventDefault(); }, {passive:false});
+}
+function bindCardReorder(){
+  const app = $("#app");
+  if(!app) return;
+  const cards = Array.from(app.querySelectorAll(":scope > .card[data-cardkey]"));
+  if(cards.length < 2) return;
+  let timer = null, pressCard = null, startX = 0, startY = 0;
+  function startDrag(){
+    timer = null;
+    const tops = cards.map(c=> c.offsetTop), heights = cards.map(c=> c.offsetHeight);
+    const gap = cards.length > 1? Math.max(0, tops[1] - tops[0] - heights[0]) : 0;
+    CARD_DRAG = { card: pressCard, index: cards.indexOf(pressCard), newIndex: cards.indexOf(pressCard),
+             tops, heights, gap, startY };
+    pressCard.classList.add("card-dragging");
+    cards.forEach(c=>{ if(c !== pressCard) c.classList.add("card-shift"); });
+    if(navigator.vibrate) try{ navigator.vibrate(10); }catch(e){}
+  }
+  function moveDrag(y){
+    const drag = CARD_DRAG;
+    const dy = y - drag.startY;
+    drag.card.style.transform = "translateY(" + dy + "px)";
+    const h = drag.heights[drag.index];
+    const center = drag.tops[drag.index] + dy + h/2;
+    let ni = 0;
+    cards.forEach((c, i)=>{ if(c !== drag.card && drag.tops[i] + drag.heights[i]/2 < center) ni++; });
+    drag.newIndex = ni;
+    cards.forEach((c, i)=>{
+      if(c === drag.card) return;
+      let shift = 0;
+      if(drag.index < ni && i > drag.index && i <= ni) shift = -(h + drag.gap);
+      else if(ni < drag.index && i >= ni && i < drag.index) shift = (h + drag.gap);
+      c.style.transform = shift? "translateY(" + shift + "px)" : "";
+    });
+  }
+  function endDrag(commit){
+    const d = CARD_DRAG; CARD_DRAG = null;
+    cards.forEach(c=>{ c.classList.remove("card-dragging","card-shift"); c.style.transform = ""; });
+    if(commit && d && d.newIndex !== d.index){
+      const keys = cards.map(c=> c.dataset.cardkey);
+      keys.splice(d.index, 1);
+      keys.splice(d.newIndex, 0, d.card.dataset.cardkey);
+      if(!DB.settings) DB.settings = {geminiKey:""};
+      DB.settings.sectionOrder = keys;
+      saveDB();
+      window.__cardDragJustEnded = true;
+      setTimeout(()=>{ window.__cardDragJustEnded = false; }, 350);
+      render();
+    }
+  }
+  cards.forEach(card=>{
+    card.addEventListener("pointerdown", e=>{
+      if(e.target.closest("input,select,textarea,a")) return;
+      pressCard = card; startX = e.clientX; startY = e.clientY;
+      if(timer) clearTimeout(timer);
+      timer = setTimeout(startDrag, 520);
+    });
+    card.addEventListener("pointermove", e=>{
+      if(timer && (Math.abs(e.clientY - startY) > 10 || Math.abs(e.clientX - startX) > 10)){ clearTimeout(timer); timer = null; }
+      if(CARD_DRAG && CARD_DRAG.card === card) moveDrag(e.clientY);
+    });
+    card.addEventListener("pointerup", ()=>{ if(timer){ clearTimeout(timer); timer = null; } if(CARD_DRAG && CARD_DRAG.card === card) endDrag(true); });
+    card.addEventListener("pointercancel", ()=>{ if(timer){ clearTimeout(timer); timer = null; } if(CARD_DRAG && CARD_DRAG.card === card) endDrag(false); });
+    card.addEventListener("contextmenu", e=>{ if(timer || CARD_DRAG) e.preventDefault(); });
+  });
+}
 function bindHome(p){
   wirePetMenu($("#petMenuBtn"), $("#petMenu"), p);
   const sbBtn = $("#petMenuBtn2"), sbMenu = $("#petMenu2");
@@ -851,6 +927,7 @@ function bindHome(p){
   const cb2 = $("#calBtn2"); if(cb2) cb2.addEventListener("click", openCalendar);
   const st2 = $("#setBtn2"); if(st2) st2.addEventListener("click", ()=> openSettingsSheet());
   $$(".sec-head[data-sec]").forEach(el=> el.addEventListener("click", ()=>{
+    if(window.__cardDragJustEnded){ window.__cardDragJustEnded = false; return; }
     /* Toggle in place: section bodies are always in the DOM and are
        only shown/hidden. A full re-render on every toggle made iOS
        reset the scroll position and desync the sticky headers. */
@@ -1319,7 +1396,7 @@ const FOOD_PRESETS = [
   {name:"ニュートロ シュプレモ 子犬用", kcal:380},
   {name:"ニュートロ シュプレモ 成犬用 超小型犬用", kcal:380},
   {name:"ニュートロ シュプレモ 成犬用 全犬種用", kcal:365},
-  {name:"ニュートロ シュプレモ 地中海のレシピ ラム", kcal:370},
+  {name:"ニュートロ シュプレモ 地中海のレシピ ラム", kcal:365},
   {name:"ニュートロ シュプレモ エイジングケア", kcal:350},
   {name:"ニュートロ シュプレモ 体重管理用 小型犬用", kcal:345}
 ];
@@ -1341,7 +1418,7 @@ function renderFoods(p){
   const cur = list.length? list[list.length-1] : null;
   const curKcal = cur? foodDayKcal(cur) : null;
   const summary = cur? cur.name + (curKcal!=null? " ・ 1日" + cur.gramsPerDay + "g＝約" + curKcal + "kcal" : "") : "";
-  let h = '<div class="card">' + secHead("food", "🍽️ フード", summary);
+  let h = '<div class="card">' + secHead("food", "🍽️ フード記録", summary);
   h += '<div class="sec-body" data-secbody="food"' + (open? '' : ' style="display:none"') + '>';
   if(!cur){
     h += '<div class="empty-note">まだフードの記録がありません<br><span class="small">下の「＋ フードを記録」から、今食べているフードを登録できます。1日のグラム数を入れるとカロリーも計算します</span></div>';
