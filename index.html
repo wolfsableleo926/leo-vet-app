@@ -1638,13 +1638,15 @@ function renderFoods(p){
       '<div class="small">' + dispDate(cur.startDate) + 'から' + (days!=null && days>=0? '（' + (days+1) + '日目）' : '') + '</div>' +
       foodItems(cur).map(it=>{
         const k = itemKcal(it);
-        return '<div class="small" style="margin-top:2px"><b>' + esc(it.name) + '</b>' +
-          (it.kcalPer100? ' ・ 100gあたり ' + it.kcalPer100 + 'kcal' : '') +
-          (it.grams? ' ・ ' + it.grams + 'g' : '') +
-          (k!=null? ' → 約' + k + 'kcal' : '') + '</div>';
+        const chunks = [];
+        if(it.kcalPer100) chunks.push('<span style="white-space:nowrap">100gあたり ' + it.kcalPer100 + 'kcal</span>');
+        if(it.grams) chunks.push('<span style="white-space:nowrap">' + it.grams + 'g</span>');
+        if(k!=null) chunks.push('<span style="white-space:nowrap">→ 約' + k + 'kcal</span>');
+        return '<div style="margin-top:5px"><div class="small"><b>' + esc(it.name) + '</b></div>' +
+          (chunks.length? '<div class="small muted" style="display:flex;flex-wrap:wrap;gap:0 5px;margin-left:1px">' + chunks.join('<span class="muted">・</span>') + '</div>' : '') + '</div>';
       }).join("") +
-      (curKcal!=null? '<div style="font-weight:800;margin-top:4px">1日の合計カロリー：約' + curKcal + 'kcal</div>' : '') +
-      (curKcal!=null && kg? '<div class="small muted">体重' + kg + 'kgの成犬が必要とする目安は約' + derEstimateKcal(kg) + 'kcal/日です（目安です。おやつや療法食の場合は病院の指示を優先してください）</div>' : '') +
+      (curKcal!=null? '<div style="font-weight:800;margin-top:6px">1日の合計カロリー：<span style="white-space:nowrap">約' + curKcal + 'kcal</span></div>' : '') +
+      (curKcal!=null && kg? '<div class="small muted">体重' + kg + 'kgの成犬が必要とする目安は<span style="white-space:nowrap">約' + derEstimateKcal(kg) + 'kcal/日</span>です（目安です。おやつや療法食の場合は病院の指示を優先してください）</div>' : '') +
       (cur.rating? '<div class="small">食べっぷり：<span style="color:var(--accent)">' + foodStars(cur.rating) + '</span></div>' : '') +
       (cur.memo? '<div class="small" style="margin-top:2px">' + esc(cur.memo) + '</div>' : '') +
       '<button class="btn sm sub" type="button" data-foodedit="' + cur.id + '" style="margin-top:8px">編集する</button></div>';
