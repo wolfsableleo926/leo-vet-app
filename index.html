@@ -1369,22 +1369,22 @@ function vaccineGroups(p){
    current food. Calorie figures for presets come from each maker's
    official page; anything else is typed in from the bag. */
 const FOOD_PRESETS = [
-  {name:"ロイヤルカナン ミニ インドア アダルト", kcal:377},
-  {name:"ヒルズ サイエンス・ダイエット 小型犬用 成犬用 チキン", kcal:372},
-  {name:"ニュートロ シュプレモ 小型犬用 成犬用", kcal:375},
-  {name:"アカナ プレイリーポートリー レシピ", kcal:344.3},
-  {name:"オリジン オリジナル", kcal:386},
+  {name:"ロイヤルカナン ミニ インドア アダルト", kcal:377, priceKg:2176, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ヒルズ サイエンス・ダイエット 小型犬用 成犬用 チキン", kcal:372, priceKg:1349, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"超小粒・小粒"},
+  {name:"ニュートロ シュプレモ 小型犬用 成犬用", kcal:375, priceKg:2298, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
+  {name:"アカナ プレイリーポートリー レシピ", kcal:344.3, priceKg:2629, om:1, mu:0, gf:0, ch:1, main:"鶏肉"},
+  {name:"オリジン オリジナル", kcal:386, priceKg:3740, om:1, mu:0, gf:1, ch:1, main:"鶏肉"},
   {name:"モグワン チキン＆サーモン", kcal:354.5},
   {name:"このこのごはん", kcal:343},
-  {name:"カナガン ドッグフード チキン", kcal:376},
+  {name:"カナガン ドッグフード チキン", kcal:376, priceKg:3168, om:1, mu:0, gf:1, ch:1, main:"チキン", kib:"約10mm"},
   {name:"うまか ドッグフード", kcal:350},
-  {name:"ニュートロ ナチュラル チョイス 小型犬用 成犬用 チキン＆玄米", kcal:370},
-  {name:"ピュリナ プロプラン 小型犬用 成犬用 チキン", kcal:380},
-  {name:"ピュリナ ワン ほぐし粒入り 成犬用 チキン", kcal:399},
-  {name:"ペットライン プロフェッショナルバランス 1歳から", kcal:365},
-  {name:"ジウィピーク エアドライ ビーフ", kcal:490},
-  {name:"ナウ フレッシュ スモールブリード アダルト", kcal:371.1},
-  {name:"セレクトバランス スリム チキン 小粒", kcal:310},
+  {name:"ニュートロ ナチュラル チョイス 小型犬用 成犬用 チキン＆玄米", kcal:370, priceKg:2318, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
+  {name:"ピュリナ プロプラン 小型犬用 成犬用 チキン", kcal:380, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ピュリナ ワン ほぐし粒入り 成犬用 チキン", kcal:399, om:0, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ペットライン プロフェッショナルバランス 1歳から", kcal:365, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ジウィピーク エアドライ ビーフ", kcal:490, om:1, mu:1, gf:1, ch:0, main:"ビーフ"},
+  {name:"ナウ フレッシュ スモールブリード アダルト", kcal:371.1, priceKg:3410, om:1, mu:0, gf:1, ch:1, main:"ターキー", kib:"超小粒"},
+  {name:"セレクトバランス スリム チキン 小粒", kcal:310, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
   {name:"ドッグフード工房 鶏肉 小粒", kcal:360},
   {name:"犬猫生活 犬用手作りごはん チキン", kcal:96.8},
   {name:"犬猫生活 犬用手作りごはん ポーク", kcal:109.3},
@@ -1398,70 +1398,70 @@ const FOOD_PRESETS = [
   {name:"ドットわんごはん 魚ごはん", kcal:356},
   {name:"おさかな（金虎）", kcal:346},
   {name:"イヌグルマン", kcal:340},
-  {name:"ニュートロ シュプレモ 子犬用", kcal:380},
-  {name:"ニュートロ シュプレモ 成犬用 超小型犬用", kcal:380},
-  {name:"ニュートロ シュプレモ 成犬用 全犬種用", kcal:365},
-  {name:"ニュートロ シュプレモ 地中海のレシピ ラム", kcal:365},
-  {name:"ニュートロ シュプレモ エイジングケア", kcal:350},
-  {name:"ニュートロ シュプレモ 体重管理用 小型犬用", kcal:345},
-  {name:"ロイヤルカナン ミニ パピー", kcal:408},
-  {name:"ロイヤルカナン ミニ アダルト", kcal:393},
-  {name:"ロイヤルカナン ミニ インドア パピー", kcal:396},
-  {name:"ロイヤルカナン ミニ エイジング 12+", kcal:385},
-  {name:"ロイヤルカナン チワワ 成犬用", kcal:393},
-  {name:"ロイヤルカナン プードル 成犬用", kcal:407},
-  {name:"ロイヤルカナン ダックスフンド 成犬用", kcal:373},
-  {name:"ロイヤルカナン 柴犬 成犬用", kcal:376},
-  {name:"ロイヤルカナン フレンチブルドッグ 成犬～高齢犬用", kcal:404},
-  {name:"ロイヤルカナン ヨークシャーテリア 成犬～高齢犬用", kcal:396},
-  {name:"ロイヤルカナン マルチーズ 成犬～高齢犬用", kcal:403},
-  {name:"ロイヤルカナン ポメラニアン 成犬～高齢犬用", kcal:394},
-  {name:"ヒルズ サイエンス・ダイエット 小型犬用 パピー 子犬用 チキン", kcal:383},
-  {name:"ヒルズ サイエンス・ダイエット 小型犬用 アダルトライト 肥満傾向の成犬用 チキン", kcal:312},
-  {name:"ヒルズ サイエンス・ダイエット アダルト 小粒 成犬用 チキン", kcal:370},
-  {name:"ヒルズ サイエンス・ダイエット シニア 小粒 高齢犬用 チキン", kcal:364},
-  {name:"ヒルズ サイエンス・ダイエット パピー 小粒 子犬用 チキン", kcal:377},
-  {name:"ニュートロ ナチュラル チョイス 子犬用 超小型犬～中型犬用 チキン＆玄米", kcal:380},
-  {name:"ニュートロ ナチュラル チョイス 子犬用 全犬種用 ラム＆玄米", kcal:375},
-  {name:"ニュートロ ナチュラル チョイス 子犬用 大型犬用 チキン＆玄米", kcal:355},
-  {name:"ニュートロ ナチュラル チョイス 超小型犬～小型犬用 エイジングケア ラム＆玄米", kcal:355},
-  {name:"ニュートロ ナチュラル チョイス 減量用 全犬種用 成犬用 ラム＆玄米", kcal:295},
-  {name:"ニュートロ ナチュラル チョイス 減量用 超小型犬～小型犬用 成犬用 チキン＆玄米", kcal:300},
+  {name:"ニュートロ シュプレモ 子犬用", kcal:380, priceKg:2393, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
+  {name:"ニュートロ シュプレモ 成犬用 超小型犬用", kcal:380, priceKg:2424, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
+  {name:"ニュートロ シュプレモ 成犬用 全犬種用", kcal:365, priceKg:2562, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ニュートロ シュプレモ 地中海のレシピ ラム", kcal:365, priceKg:2846, om:1, mu:0, gf:1, ch:1, main:"ラム"},
+  {name:"ニュートロ シュプレモ エイジングケア", kcal:350, priceKg:2686, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"ドーナッツ粒"},
+  {name:"ニュートロ シュプレモ 体重管理用 小型犬用", kcal:345, priceKg:2411, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
+  {name:"ロイヤルカナン ミニ パピー", kcal:408, priceKg:2298, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ロイヤルカナン ミニ アダルト", kcal:393, priceKg:2176, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ロイヤルカナン ミニ インドア パピー", kcal:396, priceKg:2298, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ロイヤルカナン ミニ エイジング 12+", kcal:385, priceKg:2535, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ロイヤルカナン チワワ 成犬用", kcal:393, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ロイヤルカナン プードル 成犬用", kcal:407, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ロイヤルカナン ダックスフンド 成犬用", kcal:373, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ロイヤルカナン 柴犬 成犬用", kcal:376, priceKg:2260, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ロイヤルカナン フレンチブルドッグ 成犬～高齢犬用", kcal:404, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"ポーク"},
+  {name:"ロイヤルカナン ヨークシャーテリア 成犬～高齢犬用", kcal:396, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ロイヤルカナン マルチーズ 成犬～高齢犬用", kcal:403, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ロイヤルカナン ポメラニアン 成犬～高齢犬用", kcal:394, priceKg:2676},
+  {name:"ヒルズ サイエンス・ダイエット 小型犬用 パピー 子犬用 チキン", kcal:383, priceKg:1760, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"超小粒・小粒"},
+  {name:"ヒルズ サイエンス・ダイエット 小型犬用 アダルトライト 肥満傾向の成犬用 チキン", kcal:312, priceKg:1349, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"超小粒・小粒"},
+  {name:"ヒルズ サイエンス・ダイエット アダルト 小粒 成犬用 チキン", kcal:370, priceKg:1650, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"小粒"},
+  {name:"ヒルズ サイエンス・ダイエット シニア 小粒 高齢犬用 チキン", kcal:364, priceKg:1260, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"小粒"},
+  {name:"ヒルズ サイエンス・ダイエット パピー 小粒 子犬用 チキン", kcal:377, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"小粒"},
+  {name:"ニュートロ ナチュラル チョイス 子犬用 超小型犬～中型犬用 チキン＆玄米", kcal:380, priceKg:2438, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
+  {name:"ニュートロ ナチュラル チョイス 子犬用 全犬種用 ラム＆玄米", kcal:375, priceKg:2438, om:1, mu:0, gf:0, ch:1, main:"ラム"},
+  {name:"ニュートロ ナチュラル チョイス 子犬用 大型犬用 チキン＆玄米", kcal:355, priceKg:2035, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ニュートロ ナチュラル チョイス 超小型犬～小型犬用 エイジングケア ラム＆玄米", kcal:355, priceKg:2428, om:1, mu:0, gf:0, ch:1, main:"ラム", kib:"小粒"},
+  {name:"ニュートロ ナチュラル チョイス 減量用 全犬種用 成犬用 ラム＆玄米", kcal:295, priceKg:2566, om:0, mu:0, gf:0, ch:1, main:"ラム"},
+  {name:"ニュートロ ナチュラル チョイス 減量用 超小型犬～小型犬用 成犬用 チキン＆玄米", kcal:300, priceKg:2566, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
   {name:"ニュートロ ナチュラル チョイス 中型犬～大型犬用 成犬用 ラム＆玄米", kcal:360},
-  {name:"ニュートロ ナチュラル チョイス 中型犬～大型犬用 エイジングケア ラム＆玄米", kcal:350},
-  {name:"ピュリナ プロプラン 子犬用 全犬種 皮膚と胃腸の健康ケア サーモン", kcal:380},
-  {name:"ピュリナ プロプラン 子犬用 中型犬・大型犬 チキン", kcal:385},
-  {name:"ピュリナ プロプラン 子犬用 全犬種 パフォーマンス", kcal:390},
-  {name:"ピュリナ プロプラン 成犬用 7歳頃～ 全犬種 脳と記憶力のサポート", kcal:379},
-  {name:"ピュリナ プロプラン 成犬用 7歳頃～ 中型犬・大型犬 チキン", kcal:364},
-  {name:"ピュリナ ワン ドッグ ほぐし粒入り 子犬用 チキン", kcal:414},
-  {name:"ピュリナ ワン ドッグ ほぐし粒入り 7歳以上 チキン", kcal:379},
-  {name:"ピュリナ ワン ドッグ ほぐし粒入り 体重ケア ターキー", kcal:334},
-  {name:"ピュリナ ワン ドッグ デリケートなお腹と皮膚の健康ケア サーモン 小粒", kcal:380},
-  {name:"ユーカヌバ スモール パピー", kcal:422},
-  {name:"ユーカヌバ パピー ラム＆ライス", kcal:393},
-  {name:"ユーカヌバ スモール アダルト", kcal:405},
-  {name:"ユーカヌバ スモール フィット ボディ", kcal:366},
-  {name:"ユーカヌバ ミディアム シニア", kcal:375},
-  {name:"ユーカヌバ シニア ラム＆ライス", kcal:377},
-  {name:"ジウィピーク エアドライ ラム", kcal:495},
-  {name:"ジウィピーク エアドライ チキン", kcal:500},
-  {name:"ジウィピーク エアドライ マッカロー＆ラム", kcal:450},
-  {name:"ジウィピーク エアドライ ベニソン", kcal:465},
-  {name:"ナウ フレッシュ アダルト", kcal:367},
-  {name:"ナウ フレッシュ シニア", kcal:332.1},
-  {name:"ナウ フレッシュ パピー", kcal:376.4},
-  {name:"アカナ ワイルドコースト レシピ", kcal:344.3},
-  {name:"アカナ パピー レシピ", kcal:366},
-  {name:"アカナ シニア ドッグ レシピ", kcal:332.5},
-  {name:"オリジン パピー", kcal:400},
-  {name:"オリジン フィット＆トリム", kcal:353},
-  {name:"オリジン シックス フィッシュ", kcal:388},
-  {name:"オリジン シニア", kcal:371},
-  {name:"ゴー！ ソリューションズ カーニボア チキン・ターキー＋ダック", kcal:395.1},
-  {name:"フィッシュ4ドッグ ファイネスト オーシャンホワイトフィッシュ", kcal:367},
-  {name:"フィッシュ4ドッグ ファイネスト サーモン", kcal:367},
-  {name:"K9ナチュラル フリーズドライ ラム・フィースト", kcal:503},
+  {name:"ニュートロ ナチュラル チョイス 中型犬～大型犬用 エイジングケア ラム＆玄米", kcal:350, om:1, mu:0, gf:0, ch:1, main:"ラム"},
+  {name:"ピュリナ プロプラン 子犬用 全犬種 皮膚と胃腸の健康ケア サーモン", kcal:380, om:1, mu:0, gf:0, ch:1, main:"サーモン"},
+  {name:"ピュリナ プロプラン 子犬用 中型犬・大型犬 チキン", kcal:385, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ピュリナ プロプラン 子犬用 全犬種 パフォーマンス", kcal:390, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ピュリナ プロプラン 成犬用 7歳頃～ 全犬種 脳と記憶力のサポート", kcal:379, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ピュリナ プロプラン 成犬用 7歳頃～ 中型犬・大型犬 チキン", kcal:364, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ピュリナ ワン ドッグ ほぐし粒入り 子犬用 チキン", kcal:414, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ピュリナ ワン ドッグ ほぐし粒入り 7歳以上 チキン", kcal:379, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ピュリナ ワン ドッグ ほぐし粒入り 体重ケア ターキー", kcal:334, om:0, mu:0, gf:0, ch:1, main:"ターキー"},
+  {name:"ピュリナ ワン ドッグ デリケートなお腹と皮膚の健康ケア サーモン 小粒", kcal:380, om:1, mu:0, gf:0, ch:1, main:"サーモン", kib:"小粒"},
+  {name:"ユーカヌバ スモール パピー", kcal:422, om:1, mu:0, gf:0, ch:1, main:"鶏"},
+  {name:"ユーカヌバ パピー ラム＆ライス", kcal:393, om:1, mu:0, gf:0, ch:1, main:"ラム"},
+  {name:"ユーカヌバ スモール アダルト", kcal:405, om:1, mu:0, gf:0, ch:1, main:"鶏"},
+  {name:"ユーカヌバ スモール フィット ボディ", kcal:366, om:1, mu:0, gf:0, ch:1, main:"鶏"},
+  {name:"ユーカヌバ ミディアム シニア", kcal:375, om:1, mu:0, gf:0, ch:1, main:"鶏"},
+  {name:"ユーカヌバ シニア ラム＆ライス", kcal:377, om:1, mu:0, gf:0, ch:1, main:"ラム"},
+  {name:"ジウィピーク エアドライ ラム", kcal:495, om:1, mu:1, gf:1, ch:0, main:"ラム"},
+  {name:"ジウィピーク エアドライ チキン", kcal:500, om:1, mu:1, gf:1, ch:1, main:"チキン"},
+  {name:"ジウィピーク エアドライ マッカロー＆ラム", kcal:450, om:1, mu:1, gf:1, ch:0, main:"マッカロー"},
+  {name:"ジウィピーク エアドライ ベニソン", kcal:465, om:1, mu:1, gf:1, ch:0, main:"ベニソン"},
+  {name:"ナウ フレッシュ アダルト", kcal:367, om:1, mu:0, gf:1, ch:1, main:"ターキー", kib:"約10-13mm"},
+  {name:"ナウ フレッシュ シニア", kcal:332.1, om:1, mu:1, gf:1, ch:1, main:"ターキー", kib:"約10-13mm"},
+  {name:"ナウ フレッシュ パピー", kcal:376.4, om:1, mu:0, gf:1, ch:1, main:"ターキー", kib:"約10-13mm"},
+  {name:"アカナ ワイルドコースト レシピ", kcal:344.3, priceKg:2860, om:1, mu:0, gf:0, ch:0, main:"サーモン"},
+  {name:"アカナ パピー レシピ", kcal:366, priceKg:3179, om:1, mu:0, gf:1, ch:1, main:"鶏肉", kib:"小粒"},
+  {name:"アカナ シニア ドッグ レシピ", kcal:332.5, priceKg:3179, om:1, mu:0, gf:1, ch:1, main:"鶏肉"},
+  {name:"オリジン パピー", kcal:400, priceKg:3740, om:1, mu:0, gf:1, ch:1, main:"鶏肉"},
+  {name:"オリジン フィット＆トリム", kcal:353, priceKg:3740, om:1, mu:0, gf:1, ch:1, main:"鶏肉"},
+  {name:"オリジン シックス フィッシュ", kcal:388, priceKg:3850, om:1, mu:0, gf:1, ch:0, main:"イワシ"},
+  {name:"オリジン シニア", kcal:371, priceKg:3740, om:1, mu:0, gf:1, ch:1, main:"鶏肉"},
+  {name:"ゴー！ ソリューションズ カーニボア チキン・ターキー＋ダック", kcal:395.1, om:1, mu:0, gf:1, ch:1, main:"チキン"},
+  {name:"フィッシュ4ドッグ ファイネスト オーシャンホワイトフィッシュ", kcal:367, priceKg:3153, om:1, mu:0, gf:1, ch:0, main:"オーシャンホワイトフィッシュ", kib:"小粒"},
+  {name:"フィッシュ4ドッグ ファイネスト サーモン", kcal:367, priceKg:3153, om:1, mu:0, gf:1, ch:0, main:"サーモン", kib:"小粒"},
+  {name:"K9ナチュラル フリーズドライ ラム・フィースト", kcal:503, priceKg:15114, om:1, mu:1, gf:1, ch:0, main:"子羊肉"},
   {name:"ココグルメ ポーク＆ブロッコリー", kcal:128},
   {name:"ココグルメ フィッシュ＆パンプキン", kcal:104},
   {name:"ココグルメ ジビエ＆ビーツ", kcal:104},
@@ -1480,116 +1480,116 @@ const FOOD_PRESETS = [
   {name:"ビューティープロ ドッグ 低脂肪 1歳から", kcal:350},
   {name:"ビューティープロ ドッグ 食物アレルゲンに配慮 1歳から", kcal:360},
   {name:"ビューティープロ ドッグ パウダフル 成犬用", kcal:380},
-  {name:"カナガンデンタル", kcal:394},
+  {name:"カナガンデンタル", kcal:394, priceKg:3619, om:1, mu:0, gf:1, ch:1, main:"ターキー", kib:"約11mm"},
   {name:"ネルソンズドッグフード", kcal:365.7},
   {name:"ネルソンズドッグフード 大型犬用", kcal:341.7},
   {name:"ヒトワン 手作りごはん 鶏肉と水菜", kcal:177},
   {name:"ヒトワン 国産ドッグフード フィッシュ", kcal:345},
-  {name:"テイスト オブ ザ ワイルド パシフィックストリーム", kcal:360},
-  {name:"テイスト オブ ザ ワイルド シエラマウンテン", kcal:361.1},
-  {name:"テイスト オブ ザ ワイルド ハイプレーリー パピー", kcal:365.6},
-  {name:"テイスト オブ ザ ワイルド パシフィックストリーム ウェット", kcal:92.4},
-  {name:"ソリッドゴールド フントフラッケン", kcal:341},
+  {name:"テイスト オブ ザ ワイルド パシフィックストリーム", kcal:360, om:1, gf:1, ch:0, main:"サーモン"},
+  {name:"テイスト オブ ザ ワイルド シエラマウンテン", kcal:361.1, om:1, gf:1, ch:0, main:"ラム"},
+  {name:"テイスト オブ ザ ワイルド ハイプレーリー パピー", kcal:365.6, om:1, gf:1, main:"バイソン", kib:"小粒"},
+  {name:"テイスト オブ ザ ワイルド パシフィックストリーム ウェット", kcal:92.4, om:1, gf:1, main:"サーモン"},
+  {name:"ソリッドゴールド フントフラッケン", kcal:341, om:1, mu:0, gf:0, ch:1, main:"ラム"},
   {name:"ソリッドゴールド マイティミニ ビーフ ドライ", kcal:325},
   {name:"ソリッドゴールド マイティミニ チキン ウェット", kcal:87.8},
-  {name:"アボ・ダーム オリジナル チキンミール＆玄米", kcal:345},
-  {name:"アボ・ダーム オリジナル ラムミール＆玄米", kcal:345},
-  {name:"アボ・ダーム シニア チキンミール＆玄米", kcal:321},
-  {name:"アボ・ダーム スモールブリード ラム", kcal:355},
-  {name:"アボ・ダーム トリプルプロテイン", kcal:338},
-  {name:"ハロー ホリスティック グレインフリー チキン＆スイートポテト 小型犬用", kcal:381.1},
-  {name:"ハロー ホリスティック グレインフリー チキン＆スイートポテト 成犬用", kcal:367.3},
-  {name:"ハロー 小型犬用 ヘルシーウェイト サーモン＆ホワイトフィッシュ", kcal:370.7},
-  {name:"ピュアラックス エリートニュートリション ラム＆チックピー", kcal:366},
-  {name:"ピュアラックス エリートニュートリション サーモン＆スイートポテト", kcal:370},
-  {name:"ピュアラックス ヘルシーウェイト", kcal:350},
-  {name:"ピュアラックス ヘルシーアクティビティ", kcal:384},
-  {name:"ピュアラックス パピー", kcal:382},
-  {name:"ワイソン アダルト", kcal:374},
-  {name:"ワイソン シナーゴン", kcal:364},
-  {name:"ワイソン シニア", kcal:369},
-  {name:"テラカニス カニレオ ビーフ", kcal:363},
-  {name:"テラカニス カニレオ チキン", kcal:368},
-  {name:"テラカニス カニレオ ゲーム", kcal:365},
-  {name:"ベルカンド アダルト ディナー", kcal:348},
-  {name:"ベルカンド マスタークラフト フレッシュビーフ", kcal:372},
-  {name:"ナチュラルバランス リザーブ ダック＆ポテト", kcal:343},
-  {name:"プレイアーデン 100％有機 ドイツ牛", kcal:104},
-  {name:"プレイアーデン 100％有機 チキン", kcal:102},
-  {name:"プレイアーデン 100％有機 七面鳥", kcal:100},
-  {name:"プレイアーデン 100％有機 ドイツ豚", kcal:109},
-  {name:"プレイアーデン 100％Natur ドイツ馬", kcal:125},
-  {name:"プレイアーデン 100％Natur ドイツ鱒", kcal:115},
-  {name:"プレイアーデン 100％Wild 贅沢ジビエ 野鹿", kcal:114},
-  {name:"プレイアーデン 100％Wild 贅沢ジビエ 野うさぎ", kcal:107},
-  {name:"ヘルマン クラシック Bioチキンと米", kcal:129},
-  {name:"ヘルマン クラシック Bioビーフとソバの実", kcal:93},
-  {name:"ヘルマン セレクション Bioビーフとニンジン", kcal:127.9},
-  {name:"メディコートアドバンス アレルゲンカット 魚＆お米 子いぬ", kcal:350},
-  {name:"メディコートアドバンス アレルゲンカット 魚＆お米 1歳から", kcal:350},
-  {name:"メディコートアドバンス アレルゲンカット 魚＆お米 11歳から", kcal:345},
-  {name:"メディコートアドバンス アレルゲンカット 魚＆えんどう豆たんぱく 1歳から", kcal:340},
-  {name:"メディコートアドバンス アレルゲンカット 魚＆えんどう豆たんぱく 11歳から", kcal:355},
-  {name:"メディコートアドバンス アレルゲンカット 魚＆お米 1歳から 低脂肪", kcal:315},
-  {name:"プロフェッショナル・バランス エクストラケア アレルゲンケア＆pHコントロール 1歳から", kcal:355},
-  {name:"プロフェッショナル・バランス エクストラケア アレルゲンケア＆pHコントロール 11歳から", kcal:355},
-  {name:"プロフェッショナル・バランス エクストラケア アレルゲンケア＆pHコントロール 体重管理用", kcal:315},
-  {name:"プロフェッショナル・バランス エクストラケア 腎臓・心臓の健康維持 スタンダードタイプ", kcal:365},
-  {name:"プロフェッショナル・バランス エクストラケア 腎臓・心臓の健康維持 超小粒タイプ", kcal:395},
-  {name:"プロフェッショナル・バランス 超小粒 1歳から", kcal:380},
-  {name:"コンボ ドッグ 超小粒", kcal:310},
-  {name:"コンボ ドッグ ゴロッとビーフ入り", kcal:300},
-  {name:"コンボ ドッグ まろやかチーズ入り", kcal:300},
-  {name:"コンボ ドッグ ダブルお肉入り", kcal:300},
-  {name:"コンボ ドッグ やわらかキャベツ入り", kcal:300},
-  {name:"コンボ ドッグ 11歳以上", kcal:290},
-  {name:"コンボ ドッグ 低脂肪", kcal:290},
-  {name:"コンボ ドッグ 低脂肪 7歳以上", kcal:290},
-  {name:"コンボ ドッグ 低脂肪 11歳以上", kcal:290},
-  {name:"コンボ ドッグ もっちりふっくら 15歳以上", kcal:250},
-  {name:"コンボ ドッグ もっちりふっくら 国産チキン・しっとりビーフ添え", kcal:260},
-  {name:"コンボ ドッグ もっちりふっくら 11歳以上", kcal:260},
-  {name:"コンボ ドッグ もっちりふっくら うまみビーフ・もっちりチーズ添え", kcal:260},
-  {name:"コンボ ドッグ もっちりふっくら 免疫力の維持", kcal:260},
+  {name:"アボ・ダーム オリジナル チキンミール＆玄米", kcal:345, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"アボ・ダーム オリジナル ラムミール＆玄米", kcal:345, om:1, mu:0, gf:0, ch:1, main:"ラム"},
+  {name:"アボ・ダーム シニア チキンミール＆玄米", kcal:321, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"アボ・ダーム スモールブリード ラム", kcal:355, om:1, mu:0, gf:1, ch:1, main:"ラム"},
+  {name:"アボ・ダーム トリプルプロテイン", kcal:338, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ハロー ホリスティック グレインフリー チキン＆スイートポテト 小型犬用", kcal:381.1, om:1, mu:0, gf:1, ch:1, main:"チキン"},
+  {name:"ハロー ホリスティック グレインフリー チキン＆スイートポテト 成犬用", kcal:367.3, om:1, mu:0, gf:1, ch:1, main:"チキン"},
+  {name:"ハロー 小型犬用 ヘルシーウェイト サーモン＆ホワイトフィッシュ", kcal:370.7, om:1, mu:0, gf:1, ch:0, main:"サーモン"},
+  {name:"ピュアラックス エリートニュートリション ラム＆チックピー", kcal:366, om:1, gf:1, ch:0, main:"ラム"},
+  {name:"ピュアラックス エリートニュートリション サーモン＆スイートポテト", kcal:370, om:1, main:"サーモン"},
+  {name:"ピュアラックス ヘルシーウェイト", kcal:350, om:1, gf:1, ch:1, main:"ターキー"},
+  {name:"ピュアラックス ヘルシーアクティビティ", kcal:384, om:1, mu:0, gf:1, ch:1, main:"ターキー"},
+  {name:"ピュアラックス パピー", kcal:382, om:1, mu:0, gf:1, ch:1, main:"ターキー"},
+  {name:"ワイソン アダルト", kcal:374, priceKg:2508, ch:1, main:"チキン"},
+  {name:"ワイソン シナーゴン", kcal:364, om:1, gf:0, ch:1, main:"チキン"},
+  {name:"ワイソン シニア", kcal:369, priceKg:1254, ch:1, main:"ターキー"},
+  {name:"テラカニス カニレオ ビーフ", kcal:363, om:1, mu:0, gf:1, ch:0, main:"牛肉", kib:"8mm"},
+  {name:"テラカニス カニレオ チキン", kcal:368, om:1, mu:0, gf:1, ch:1, main:"チキン", kib:"8mm"},
+  {name:"テラカニス カニレオ ゲーム", kcal:365, om:1, mu:0, gf:1, ch:0, main:"鹿肉", kib:"8mm"},
+  {name:"ベルカンド アダルト ディナー", kcal:348, om:1, mu:0, gf:0, main:"家禽"},
+  {name:"ベルカンド マスタークラフト フレッシュビーフ", kcal:372, om:1, mu:0, gf:1, ch:0, main:"牛肉"},
+  {name:"ナチュラルバランス リザーブ ダック＆ポテト", kcal:343, priceKg:3438, om:1, mu:0, gf:1, ch:0, main:"ダック"},
+  {name:"プレイアーデン 100％有機 ドイツ牛", kcal:104, priceKg:4290, om:0, mu:0, gf:1, ch:0, main:"牛肉"},
+  {name:"プレイアーデン 100％有機 チキン", kcal:102, priceKg:4290, om:0, mu:0, gf:0, ch:1, main:"鶏肉"},
+  {name:"プレイアーデン 100％有機 七面鳥", kcal:100, priceKg:4290, om:0, mu:0, gf:1, ch:0, main:"七面鳥"},
+  {name:"プレイアーデン 100％有機 ドイツ豚", kcal:109, priceKg:4290, om:0, mu:0, gf:0, ch:0, main:"豚肉"},
+  {name:"プレイアーデン 100％Natur ドイツ馬", kcal:125, priceKg:6490, om:0, mu:0, gf:1, ch:0, main:"馬肉"},
+  {name:"プレイアーデン 100％Natur ドイツ鱒", kcal:115, priceKg:4290, om:1, mu:0, gf:1, ch:0, main:"鱒"},
+  {name:"プレイアーデン 100％Wild 贅沢ジビエ 野鹿", kcal:114, priceKg:5390, om:0, mu:0, gf:1, ch:0, main:"鹿肉"},
+  {name:"プレイアーデン 100％Wild 贅沢ジビエ 野うさぎ", kcal:107, priceKg:4290, om:0, mu:0, gf:1, ch:0, main:"うさぎ肉"},
+  {name:"ヘルマン クラシック Bioチキンと米", kcal:129, om:1, mu:0, gf:0, ch:1, main:"鶏肉"},
+  {name:"ヘルマン クラシック Bioビーフとソバの実", kcal:93, om:1, mu:0, gf:1, ch:0, main:"牛肉"},
+  {name:"ヘルマン セレクション Bioビーフとニンジン", kcal:127.9, om:1, mu:0, gf:1, ch:0, main:"牛肉"},
+  {name:"メディコートアドバンス アレルゲンカット 魚＆お米 子いぬ", kcal:350, om:1, mu:0, gf:0, ch:0, main:"魚"},
+  {name:"メディコートアドバンス アレルゲンカット 魚＆お米 1歳から", kcal:350, om:1, mu:0, gf:0, ch:0, main:"魚"},
+  {name:"メディコートアドバンス アレルゲンカット 魚＆お米 11歳から", kcal:345, om:1, mu:0, gf:0, ch:0, main:"魚"},
+  {name:"メディコートアドバンス アレルゲンカット 魚＆えんどう豆たんぱく 1歳から", kcal:340, om:1, mu:0, gf:0, ch:0, main:"えんどう豆"},
+  {name:"メディコートアドバンス アレルゲンカット 魚＆えんどう豆たんぱく 11歳から", kcal:355, om:1, mu:0, gf:0, ch:0, main:"えんどう豆"},
+  {name:"メディコートアドバンス アレルゲンカット 魚＆お米 1歳から 低脂肪", kcal:315, om:1, mu:0, gf:0, ch:0, main:"魚"},
+  {name:"プロフェッショナル・バランス エクストラケア アレルゲンケア＆pHコントロール 1歳から", kcal:355, om:1, mu:0, gf:0, ch:0, main:"魚"},
+  {name:"プロフェッショナル・バランス エクストラケア アレルゲンケア＆pHコントロール 11歳から", kcal:355, om:1, mu:0, gf:0, ch:0, main:"魚"},
+  {name:"プロフェッショナル・バランス エクストラケア アレルゲンケア＆pHコントロール 体重管理用", kcal:315, om:1, mu:0, gf:0, ch:0, main:"魚"},
+  {name:"プロフェッショナル・バランス エクストラケア 腎臓・心臓の健康維持 スタンダードタイプ", kcal:365, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"スタンダード"},
+  {name:"プロフェッショナル・バランス エクストラケア 腎臓・心臓の健康維持 超小粒タイプ", kcal:395, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"超小粒"},
+  {name:"プロフェッショナル・バランス 超小粒 1歳から", kcal:380, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"超小粒"},
+  {name:"コンボ ドッグ 超小粒", kcal:310, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"超小粒"},
+  {name:"コンボ ドッグ ゴロッとビーフ入り", kcal:300, om:0, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"コンボ ドッグ まろやかチーズ入り", kcal:300, om:0, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"コンボ ドッグ ダブルお肉入り", kcal:300, om:0, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"コンボ ドッグ やわらかキャベツ入り", kcal:300, om:0, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"コンボ ドッグ 11歳以上", kcal:290, om:0, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"コンボ ドッグ 低脂肪", kcal:290, om:0, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"コンボ ドッグ 低脂肪 7歳以上", kcal:290, om:0, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"コンボ ドッグ 低脂肪 11歳以上", kcal:290, om:0, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"コンボ ドッグ もっちりふっくら 15歳以上", kcal:250, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
+  {name:"コンボ ドッグ もっちりふっくら 国産チキン・しっとりビーフ添え", kcal:260, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
+  {name:"コンボ ドッグ もっちりふっくら 11歳以上", kcal:260, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
+  {name:"コンボ ドッグ もっちりふっくら うまみビーフ・もっちりチーズ添え", kcal:260, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
+  {name:"コンボ ドッグ もっちりふっくら 免疫力の維持", kcal:260, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
   {name:"グラン・デリ カリカリ仕立て 成犬用 彩り野菜入りセレクト", kcal:355},
-  {name:"ロイヤルカナン シーズー 成犬～高齢犬用", kcal:400},
-  {name:"ロイヤルカナン ミニチュア シュナウザー 成犬～高齢犬用", kcal:362},
-  {name:"ロイヤルカナン キャバリア キング チャールズ 成犬～高齢犬用", kcal:375},
-  {name:"ロイヤルカナン ジャック ラッセル テリア 成犬～高齢犬用", kcal:395},
-  {name:"ロイヤルカナン ミニ ダーマコンフォート", kcal:401},
-  {name:"ロイヤルカナン ミニ ライト ウェイト ケア", kcal:323},
-  {name:"ロイヤルカナン ミニ ステアライズド", kcal:345},
-  {name:"ロイヤルカナン ミディアム アダルト", kcal:384},
-  {name:"ロイヤルカナン ミディアム パピー", kcal:413},
-  {name:"ロイヤルカナン ミニ パピー ウェット", kcal:100},
+  {name:"ロイヤルカナン シーズー 成犬～高齢犬用", kcal:400, priceKg:2676},
+  {name:"ロイヤルカナン ミニチュア シュナウザー 成犬～高齢犬用", kcal:362, priceKg:2676},
+  {name:"ロイヤルカナン キャバリア キング チャールズ 成犬～高齢犬用", kcal:375, priceKg:2676},
+  {name:"ロイヤルカナン ジャック ラッセル テリア 成犬～高齢犬用", kcal:395, priceKg:2260},
+  {name:"ロイヤルカナン ミニ ダーマコンフォート", kcal:401, priceKg:2612, om:1, mu:0, gf:0, ch:1, main:"植物性分離タンパク"},
+  {name:"ロイヤルカナン ミニ ライト ウェイト ケア", kcal:323, priceKg:2612, om:1, mu:0, gf:0, ch:1, main:"チキン"},
+  {name:"ロイヤルカナン ミニ ステアライズド", kcal:345, priceKg:2612},
+  {name:"ロイヤルカナン ミディアム アダルト", kcal:384, priceKg:1994},
+  {name:"ロイヤルカナン ミディアム パピー", kcal:413, priceKg:2115},
+  {name:"ロイヤルカナン ミニ パピー ウェット", kcal:100, om:1, mu:0, gf:0, ch:1, main:"チキン"},
   {name:"ロイヤルカナン ミニ アダルト ウェット", kcal:93},
-  {name:"ヒルズ サイエンス・ダイエット アダルト 中粒 成犬用 チキン", kcal:374},
-  {name:"ヒルズ サイエンス・ダイエット シニア 小型犬用 高齢犬用 チキン", kcal:363},
-  {name:"ヒルズ サイエンス・ダイエット アダルト ライト 中粒 チキン", kcal:312},
-  {name:"ヒルズ サイエンス・ダイエット 減量サポート 中粒", kcal:315},
-  {name:"ユーカヌバ ラージ パピー", kcal:378},
-  {name:"ユーカヌバ プレミアム パフォーマンス 26/16 エクササイズ", kcal:392},
-  {name:"ユーカヌバ プレミアム パフォーマンス 30/28 ワーク", kcal:456},
-  {name:"ニュートロ シュプレモ 草原のレシピ チキン", kcal:360},
-  {name:"ニュートロ シュプレモ 牧場のレシピ ビーフ", kcal:365},
-  {name:"ニュートロ シュプレモ プレミアムブレンド チキン", kcal:360},
-  {name:"ニュートロ シュプレモ プレミアムブレンド ビーフ", kcal:365},
-  {name:"ニュートロ シュプレモ プレミアムブレンド ラム", kcal:365},
-  {name:"ニュートロ シュプレモ エイジングケア 超小型犬～小型犬用", kcal:360},
+  {name:"ヒルズ サイエンス・ダイエット アダルト 中粒 成犬用 チキン", kcal:374, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"中粒"},
+  {name:"ヒルズ サイエンス・ダイエット シニア 小型犬用 高齢犬用 チキン", kcal:363, priceKg:1349, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"超小粒・小粒"},
+  {name:"ヒルズ サイエンス・ダイエット アダルト ライト 中粒 チキン", kcal:312, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"中粒"},
+  {name:"ヒルズ サイエンス・ダイエット 減量サポート 中粒", kcal:315, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"中粒"},
+  {name:"ユーカヌバ ラージ パピー", kcal:378, om:1, mu:0, gf:0, ch:1, main:"鶏"},
+  {name:"ユーカヌバ プレミアム パフォーマンス 26/16 エクササイズ", kcal:392, om:1, mu:0, gf:0, ch:1, main:"鶏"},
+  {name:"ユーカヌバ プレミアム パフォーマンス 30/28 ワーク", kcal:456, om:1, mu:0, gf:0, ch:1, main:"鶏"},
+  {name:"ニュートロ シュプレモ 草原のレシピ チキン", kcal:360, priceKg:2846, om:1, mu:0, gf:1, ch:1, main:"チキン"},
+  {name:"ニュートロ シュプレモ 牧場のレシピ ビーフ", kcal:365, priceKg:2846, om:1, mu:0, gf:1, ch:1, main:"ビーフ"},
+  {name:"ニュートロ シュプレモ プレミアムブレンド チキン", kcal:360, priceKg:3331, om:1, mu:0, gf:1, ch:1, main:"チキン"},
+  {name:"ニュートロ シュプレモ プレミアムブレンド ビーフ", kcal:365, priceKg:3331, om:1, mu:0, gf:1, ch:1, main:"ビーフ"},
+  {name:"ニュートロ シュプレモ プレミアムブレンド ラム", kcal:365, priceKg:3331, om:1, mu:0, gf:1, ch:1, main:"ラム"},
+  {name:"ニュートロ シュプレモ エイジングケア 超小型犬～小型犬用", kcal:360, priceKg:2411, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
   {name:"ニュートロ シュプレモ 体重管理用 全犬種用", kcal:335},
-  {name:"K9ナチュラル ビーフ・フィースト", kcal:490},
-  {name:"K9ナチュラル チキン・フィースト", kcal:465},
-  {name:"K9ナチュラル ラム＆キングサーモン・フィースト", kcal:515},
-  {name:"K9ナチュラル ビーフ＆ホキ・フィースト", kcal:484},
-  {name:"K9ナチュラル ラム＆ベニソン・フィースト", kcal:503},
-  {name:"K9ナチュラル プレミアム缶 ラム", kcal:119},
-  {name:"K9ナチュラル プレミアム缶 ビーフ", kcal:119},
-  {name:"K9ナチュラル プレミアム缶 チキン", kcal:104.5},
-  {name:"K9ナチュラル プレミアム缶 ビーフ＆ホキ", kcal:117},
-  {name:"K9ナチュラル プレミアム缶 ラム＆キングサーモン", kcal:122.5},
-  {name:"オリジン レジオナルレッド", kcal:386},
-  {name:"オリジン ツンドラ", kcal:386},
-  {name:"カナガン ドッグフード サーモン", kcal:380},
+  {name:"K9ナチュラル ビーフ・フィースト", kcal:490, priceKg:15114, om:1, mu:1, gf:1, ch:0, main:"牛肉"},
+  {name:"K9ナチュラル チキン・フィースト", kcal:465, priceKg:15114, om:1, mu:1, gf:1, ch:1, main:"鶏肉"},
+  {name:"K9ナチュラル ラム＆キングサーモン・フィースト", kcal:515, priceKg:15114, om:1, mu:1, gf:1, ch:0, main:"子羊肉"},
+  {name:"K9ナチュラル ビーフ＆ホキ・フィースト", kcal:484, priceKg:15114, om:1, mu:1, gf:1, ch:0, main:"牛肉"},
+  {name:"K9ナチュラル ラム＆ベニソン・フィースト", kcal:503, priceKg:15114, om:1, mu:1, gf:1, ch:0, main:"子羊肉"},
+  {name:"K9ナチュラル プレミアム缶 ラム", kcal:119, priceKg:3753, om:1, mu:1, gf:1, ch:0, main:"子羊肉"},
+  {name:"K9ナチュラル プレミアム缶 ビーフ", kcal:119, priceKg:3753, om:1, mu:1, gf:1, ch:0, main:"牛肉"},
+  {name:"K9ナチュラル プレミアム缶 チキン", kcal:104.5, priceKg:3753, om:1, mu:1, gf:1, ch:1, main:"鶏肉"},
+  {name:"K9ナチュラル プレミアム缶 ビーフ＆ホキ", kcal:117, priceKg:3753, om:1, mu:1, gf:1, ch:0, main:"牛肉"},
+  {name:"K9ナチュラル プレミアム缶 ラム＆キングサーモン", kcal:122.5, priceKg:3753, om:1, mu:1, gf:1, ch:0, main:"子羊肉"},
+  {name:"オリジン レジオナルレッド", kcal:386, priceKg:3960, om:1, mu:0, gf:1, ch:0, main:"牛肉"},
+  {name:"オリジン ツンドラ", kcal:386, priceKg:4565, om:1, mu:0, gf:1, ch:0, main:"ラム"},
+  {name:"カナガン ドッグフード サーモン", kcal:380, gf:1, main:"サーモン"},
   {name:"ヒトワン フリーズドライ ラム＆キングサーモン", kcal:553}
 ];
 function foodsOf(pid){ return (DB.foods||[]).filter(f=>f.petId===pid).slice().sort((a,b)=> a.startDate<b.startDate? -1 : a.startDate>b.startDate? 1 : 0); }
@@ -1670,6 +1670,7 @@ function renderFoods(p){
     }
   }
   h += '<button class="btn sub btn-block" id="addFoodBtn" style="margin-top:10px">＋ フードを記録・変更する</button>';
+  h += '<button class="btn sub btn-block" id="foodResearchBtn" style="margin-top:8px">🔍 フードを調べる（' + FOOD_PRESETS.length + '種類）</button>';
   h += '<p class="small muted" style="margin-top:6px">フードを変えたら、新しいフードを記録すると前のフードは履歴に残ります。</p>';
   h += '</div>';
   return h + '</div>';
@@ -2214,11 +2215,160 @@ function showPhotoEditor(){
   });
 }
 
+/* ================= food research ================= */
+function foodShape(pr){
+  const n = pr.name;
+  if(/フリーズドライ|フィースト|エアドライ/.test(n)) return "フリーズドライ";
+  if(/半生|もっちりふっくら/.test(n)) return "半生";
+  if(/ウェット|缶|手作りごはん|ココグルメ|ペトコト|ブッチ|プレイアーデン|ヘルマン/.test(n) && !/ドライ/.test(n)) return "ウェット";
+  return "ドライ";
+}
+function foodTargets(pr){
+  const n = pr.name, t = [];
+  if(/パピー|子犬|子いぬ/.test(n)) t.push("子犬");
+  if(/シニア|エイジング|高齢|7歳|11歳|15歳|12\+/.test(n)) t.push("シニア");
+  if(/ライト|体重管理|減量|スリム|ヘルシーウェイト|フィット|低脂肪/.test(n)) t.push("体重管理");
+  if(!t.length) t.push("成犬");
+  return t;
+}
+function foodProteinCat(pr){
+  const s = (pr.main || "") + " " + pr.name;
+  if(/チキン|鶏/.test(s)) return "チキン";
+  if(/ラム/.test(s)) return "ラム";
+  if(/サーモン|フィッシュ|魚|マッカロー|鱒|おさかな|ホキ|白身/.test(s)) return "魚";
+  if(/ビーフ|牛/.test(s)) return "ビーフ";
+  if(/ポーク|豚/.test(s)) return "豚";
+  return "その他";
+}
+function openFoodResearch(p){
+  const kanaNorm = s=> (s || "").replace(/[ぁ-ゖ]/g, ch=> String.fromCharCode(ch.charCodeAt(0) + 0x60)).toLowerCase();
+  const state = {q:"", sort:"name", shape:"", target:"", protein:"", tags:new Set(), kg: latestWeightKg(p.id) || "", compare:new Set()};
+  openSheet("フードを調べる", body=>{
+    const chipRow = (label, key, opts)=> '<div style="margin-top:8px"><div class="small muted" style="margin-bottom:4px">' + label + '</div><div data-chiprow="' + key + '">' +
+      opts.map(o=> '<button type="button" class="chip' + ((key==="tags"? state.tags.has(o) : state[key]===o)? " on" : "") + '" data-chip="' + esc(o) + '">' + (o || "すべて") + '</button>').join("") + '</div></div>';
+    body.innerHTML =
+      '<input type="search" id="frSearch" placeholder="フード名で検索（例：シュプレモ）">' +
+      '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><label class="small" style="white-space:nowrap">体重</label>' +
+      '<input type="number" id="frKg" inputmode="decimal" step="any" min="0" value="' + esc(state.kg) + '" placeholder="kg" style="width:90px"><span class="small muted">kg の子の1日の量と金額を計算します</span></div>' +
+      '<label class="fl" style="margin-top:10px">並び順</label><select id="frSort">' +
+      [["name","五十音順"],["kcalDesc","カロリーが高い順"],["kcalAsc","カロリーが低い順"],["costAsc","1日金額が安い順"],["priceAsc","1kg価格が安い順"]].map(([v,l])=> '<option value="' + v + '"' + (state.sort===v? " selected":"") + '>' + l + '</option>').join("") + '</select>' +
+      chipRow("形状", "shape", ["", "ドライ", "ウェット", "フリーズドライ", "半生"]) +
+      chipRow("対象", "target", ["", "子犬", "成犬", "シニア", "体重管理"]) +
+      chipRow("主原料", "protein", ["", "チキン", "ラム", "魚", "ビーフ", "豚", "その他"]) +
+      chipRow("こだわり（公式原材料で確認できたものだけ）", "tags", ["オメガ3入り", "緑イ貝入り", "グレインフリー", "チキン不使用"]) +
+      '<div class="small muted" id="frCount" style="margin:10px 0 6px"></div><div id="frList"></div>' +
+      '<p class="small muted" style="margin-top:10px">カロリーと原材料は各メーカー公式ページ、参考価格は公式ストアの価格（2026年12月調べ）を1kgあたりに換算したものです。価格はお店や袋の大きさで変わります。1日の量は体重からの目安カロリー（70×体重^0.75×1.6）で計算しています。</p>' +
+      '<div id="frCompareBar" style="display:none;position:sticky;bottom:0;background:var(--bg,#fff);padding:8px 0"><button type="button" class="btn btn-block" id="frCompareBtn"></button></div>';
+    const listEl = $("#frList", body), countEl = $("#frCount", body);
+    const der = ()=>{ const kg = parseFloat(state.kg); return kg > 0? derEstimateKcal(kg) : null; };
+    const gramsDay = pr=>{ const d = der(); return d? Math.round(d / pr.kcal * 100) : null; };
+    const costDay = pr=>{ const g = gramsDay(pr); return (g != null && pr.priceKg)? Math.round(g / 1000 * pr.priceKg) : null; };
+    const tagBadges = pr=>{
+      const b = [];
+      if(pr.om) b.push("オメガ3");
+      if(pr.mu) b.push("緑イ貝");
+      if(pr.gf) b.push("グレインフリー");
+      if(pr.ch === 0) b.push("チキン不使用");
+      return b;
+    };
+    const draw = ()=>{
+      const toks = kanaNorm(state.q).split(/[\s　]+/).filter(Boolean);
+      let hits = FOOD_PRESETS.map((pr,i)=>({pr,i})).filter(({pr})=>{
+        const n = kanaNorm(pr.name);
+        if(!toks.every(tok=> n.includes(tok))) return false;
+        if(state.shape && foodShape(pr) !== state.shape) return false;
+        if(state.target && !foodTargets(pr).includes(state.target)) return false;
+        if(state.protein && foodProteinCat(pr) !== state.protein) return false;
+        for(const t of state.tags){
+          if(t === "オメガ3入り" && !pr.om) return false;
+          if(t === "緑イ貝入り" && !pr.mu) return false;
+          if(t === "グレインフリー" && !pr.gf) return false;
+          if(t === "チキン不使用" && pr.ch !== 0) return false;
+        }
+        return true;
+      });
+      const byName = (a,b)=> a.pr.name.localeCompare(b.pr.name, "ja");
+      if(state.sort === "kcalDesc") hits.sort((a,b)=> b.pr.kcal - a.pr.kcal || byName(a,b));
+      else if(state.sort === "kcalAsc") hits.sort((a,b)=> a.pr.kcal - b.pr.kcal || byName(a,b));
+      else if(state.sort === "costAsc") hits.sort((a,b)=> (costDay(a.pr) ?? 1e9) - (costDay(b.pr) ?? 1e9) || byName(a,b));
+      else if(state.sort === "priceAsc") hits.sort((a,b)=> (a.pr.priceKg ?? 1e9) - (b.pr.priceKg ?? 1e9) || byName(a,b));
+      else hits.sort(byName);
+      countEl.textContent = hits.length + "件" + (der()? "（目安 約" + der() + "kcal/日）" : "");
+      listEl.innerHTML = hits.map(({pr,i})=>{
+        const g = gramsDay(pr), c = costDay(pr), badges = tagBadges(pr);
+        const meta = [pr.kcal + "kcal/100g", foodShape(pr), foodTargets(pr).join("・"), "主原料：" + (pr.main || foodProteinCat(pr))];
+        if(pr.kib) meta.push("粒：" + pr.kib);
+        const right = [];
+        if(g != null) right.push("1日 約" + g + "g");
+        if(c != null) right.push("約" + c.toLocaleString() + "円/日");
+        else if(pr.priceKg) right.push("1kg 約" + pr.priceKg.toLocaleString() + "円");
+        const on = state.compare.has(i);
+        return '<div style="border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px;background:#fff">' +
+          '<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><b>' + esc(pr.name) + '</b>' +
+          '<div class="small muted" style="margin-top:2px">' + meta.map(esc).join(" ・ ") + '</div>' +
+          (badges.length? '<div style="margin-top:4px">' + badges.map(b=> '<span class="chip" style="cursor:default;margin-bottom:0">' + b + '</span>').join("") + '</div>' : '') +
+          '</div><div style="text-align:right;white-space:nowrap"><div class="small" style="font-weight:800">' + (right[0] || "") + '</div>' +
+          '<div class="small muted">' + (right[1] || (pr.priceKg? "" : "価格未調査")) + '</div>' +
+          '<button type="button" class="btn sm ' + (on? "" : "sub") + '" data-cmp="' + i + '" style="margin-top:5px">' + (on? "✓ 比較中" : "比較") + '</button></div></div></div>';
+      }).join("") || '<div class="empty-note">条件に合うフードがありません</div>';
+      $$("[data-cmp]", listEl).forEach(b=> b.addEventListener("click", ()=>{
+        const i = Number(b.dataset.cmp);
+        if(state.compare.has(i)) state.compare.delete(i);
+        else if(state.compare.size >= 3){ alert("比較できるのは3つまでです"); return; }
+        else state.compare.add(i);
+        draw();
+      }));
+      const bar = $("#frCompareBar", body), btn = $("#frCompareBtn", body);
+      if(state.compare.size >= 2){ bar.style.display = "block"; btn.textContent = state.compare.size + "件を比較する"; }
+      else bar.style.display = "none";
+    };
+    $("#frSearch", body).addEventListener("input", e=>{ state.q = e.target.value; draw(); });
+    $("#frKg", body).addEventListener("input", e=>{ state.kg = e.target.value; draw(); });
+    $("#frSort", body).addEventListener("change", e=>{ state.sort = e.target.value; draw(); });
+    $$("[data-chiprow]", body).forEach(rowEl=>{
+      const key = rowEl.dataset.chiprow;
+      $$("[data-chip]", rowEl).forEach(ch=> ch.addEventListener("click", ()=>{
+        const v = ch.dataset.chip;
+        if(key === "tags"){ state.tags.has(v)? state.tags.delete(v) : state.tags.add(v); ch.classList.toggle("on"); }
+        else { state[key] = v; $$("[data-chip]", rowEl).forEach(x=> x.classList.toggle("on", x.dataset.chip === v)); }
+        draw();
+      }));
+    });
+    $("#frCompareBtn", body).addEventListener("click", ()=>{
+      const items = [...state.compare].map(i=> FOOD_PRESETS[i]);
+      openSheet("フード比較", cbody=>{
+        const yn = v=> v === 1? "○" : (v === 0? "－" : "未調査");
+        const rows = [
+          ["カロリー", pr=> pr.kcal + "kcal/100g"],
+          ["1日の量", pr=>{ const g = gramsDay(pr); return g != null? "約" + g + "g" : "体重を入力"; }],
+          ["1日金額", pr=>{ const c = costDay(pr); return c != null? "約" + c.toLocaleString() + "円" : "価格未調査"; }],
+          ["1kg価格（参考）", pr=> pr.priceKg? "約" + pr.priceKg.toLocaleString() + "円" : "未調査"],
+          ["形状", pr=> foodShape(pr)],
+          ["対象", pr=> foodTargets(pr).join("・")],
+          ["主原料", pr=> pr.main || foodProteinCat(pr)],
+          ["粒の大きさ", pr=> pr.kib || "未調査"],
+          ["オメガ3", pr=> yn(pr.om)],
+          ["緑イ貝", pr=> yn(pr.mu)],
+          ["グレインフリー", pr=> yn(pr.gf)],
+          ["チキン", pr=> pr.ch === 1? "使用" : (pr.ch === 0? "不使用" : "未調査")],
+        ];
+        cbody.innerHTML = '<div style="display:flex;gap:6px"><div style="width:92px;flex:none"></div>' +
+          items.map(pr=> '<div style="flex:1;font-weight:800" class="small">' + esc(pr.name) + '</div>').join("") + '</div>' +
+          rows.map(([label, fn])=> '<div style="display:flex;gap:6px;padding:7px 0;border-bottom:1px dashed var(--line)"><div class="small muted" style="width:92px;flex:none">' + label + '</div>' +
+            items.map(pr=> '<div style="flex:1" class="small">' + esc(fn(pr)) + '</div>').join("") + '</div>').join("") +
+          '<p class="small muted" style="margin-top:10px">参考価格は公式ストアの価格（2026年12月調べ）を1kgあたりに換算したものです。</p>';
+      });
+    });
+    draw();
+  });
+}
+
 /* ================= home section bindings ================= */
 function bindHomeSections(p){
 
   const av = $("#addVisitBtn"); if(av) av.addEventListener("click", ()=> openVisitForm(null));
   const af = $("#addFoodBtn"); if(af) af.addEventListener("click", ()=> openFoodForm(p, null));
+  const fr = $("#foodResearchBtn"); if(fr) fr.addEventListener("click", ()=> openFoodResearch(p));
   $$("[data-foodedit]").forEach(b=> b.addEventListener("click", ()=>{ const fd = (DB.foods||[]).find(x=>x.id===b.dataset.foodedit); if(fd) openFoodForm(p, fd); }));
   $$("[data-vistab]").forEach(b=> b.addEventListener("click", ()=>{
     UI.visTab = b.dataset.vistab;
