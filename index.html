@@ -1313,7 +1313,15 @@ const FOOD_PRESETS = [
   {name:"ドットわんごはん Red mind", kcal:365},
   {name:"ドットわんごはん 鶏ごはん", kcal:354},
   {name:"ドットわんごはん 豚ごはん", kcal:357},
-  {name:"ドットわんごはん 魚ごはん", kcal:356}
+  {name:"ドットわんごはん 魚ごはん", kcal:356},
+  {name:"おさかな（金虎）", kcal:346},
+  {name:"イヌグルマン", kcal:340},
+  {name:"ニュートロ シュプレモ 子犬用", kcal:380},
+  {name:"ニュートロ シュプレモ 成犬用 超小型犬用", kcal:380},
+  {name:"ニュートロ シュプレモ 成犬用 全犬種用", kcal:365},
+  {name:"ニュートロ シュプレモ 地中海のレシピ ラム", kcal:370},
+  {name:"ニュートロ シュプレモ エイジングケア", kcal:350},
+  {name:"ニュートロ シュプレモ 体重管理用 小型犬用", kcal:345}
 ];
 function foodsOf(pid){ return (DB.foods||[]).filter(f=>f.petId===pid).slice().sort((a,b)=> a.startDate<b.startDate? -1 : a.startDate>b.startDate? 1 : 0); }
 function currentFoodOf(pid){ const l = foodsOf(pid); return l.length? l[l.length-1] : null; }
@@ -1377,7 +1385,7 @@ function openFoodForm(p, food){
   const isNew = !food;
   const f = food || {name:"", startDate:todayStr(), kcalPer100:"", gramsPerDay:"", rating:"", memo:""};
   openSheet(isNew? "フードを記録" : "フードを編集", body=>{
-    const presetOpts = FOOD_PRESETS.map((pr,i)=> '<option value="' + i + '">' + esc(pr.name) + '（' + pr.kcal + 'kcal/100g）</option>').join("");
+    const presetOpts = FOOD_PRESETS.map((pr,i)=> '<option value="' + i + '">' + esc(pr.name) + '</option>').join("");
     body.innerHTML = '<form id="foodForm">' +
       (FOOD_PRESETS.length? '<label class="fl">よくあるフードから選ぶ（公式カロリー入り）</label><select id="foodPreset"><option value="">選択すると名前とカロリーが入ります</option>' + presetOpts + '</select><p class="small muted">カロリーは各メーカー公式ページの値です。袋の表示と違うときは下の数字を直してください。</p>' : '') +
       '<label class="fl">フード名</label><input type="text" name="fname" value="' + esc(f.name) + '" required placeholder="例：ロイヤルカナン ミニ インドア アダルト">' +
