@@ -1369,228 +1369,228 @@ function vaccineGroups(p){
    current food. Calorie figures for presets come from each maker's
    official page; anything else is typed in from the bag. */
 const FOOD_PRESETS = [
-  {name:"ロイヤルカナン ミニ インドア アダルト", kcal:377, priceKg:2176, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ヒルズ サイエンス・ダイエット 小型犬用 成犬用 チキン", kcal:372, priceKg:1349, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"超小粒・小粒"},
-  {name:"ニュートロ シュプレモ 小型犬用 成犬用", kcal:375, priceKg:2298, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
-  {name:"アカナ プレイリーポートリー レシピ", kcal:344.3, priceKg:2629, om:1, mu:0, gf:0, ch:1, main:"鶏肉"},
-  {name:"オリジン オリジナル", kcal:386, priceKg:3740, om:1, mu:0, gf:1, ch:1, main:"鶏肉"},
-  {name:"モグワン チキン＆サーモン", kcal:354.5, priceKg:3789, om:1, mu:0, gf:1, ch:1, main:"チキン", kib:"小粒"},
-  {name:"このこのごはん", kcal:343, priceKg:3278, ch:1, kib:"約7〜8mm"},
-  {name:"カナガン ドッグフード チキン", kcal:376, priceKg:3168, om:1, mu:0, gf:1, ch:1, main:"チキン", kib:"約10mm"},
-  {name:"うまか ドッグフード", kcal:350, ch:1},
-  {name:"ニュートロ ナチュラル チョイス 小型犬用 成犬用 チキン＆玄米", kcal:370, priceKg:2318, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
-  {name:"ピュリナ プロプラン 小型犬用 成犬用 チキン", kcal:380, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ピュリナ ワン ほぐし粒入り 成犬用 チキン", kcal:399, om:0, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ペットライン プロフェッショナルバランス 1歳から", kcal:365, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ジウィピーク エアドライ ビーフ", kcal:490, om:1, mu:1, gf:1, ch:0, main:"ビーフ"},
-  {name:"ナウ フレッシュ スモールブリード アダルト", kcal:371.1, priceKg:3410, om:1, mu:0, gf:1, ch:1, main:"ターキー", kib:"超小粒"},
+  {name:"ロイヤルカナン ミニ インドア アダルト", kcal:377, priceKg:2176, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"魚麦豆蜀米", url:"https://www.royalcanin.com/jp-shop/dogs/products/retail-products/mini-indoor-adult-2434", img:"https://marspetcareaprimocdn.petcare.global/14bfe5f7-6f66-403d-96a7-b2490007ffb0/14bfe5f7-6f66-403d-96a7-b2490007ffb0_DownloadAsJpg.jpg"},
+  {name:"ヒルズ サイエンス・ダイエット 小型犬用 成犬用 チキン", kcal:372, priceKg:1349, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"超小粒・小粒", al:"豚麦蜀米", url:"https://item.rakuten.co.jp/hills-pet/52742272207/", img:"https://www.hills.co.jp/content/dam/cp-sites-aem/hills/hills-pet/ja_jp/sdgp/products/dog/sd-adult-small-mini-chicken-dry.png"},
+  {name:"ニュートロ シュプレモ 小型犬用 成犬用", kcal:375, priceKg:2298, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒", al:"羊魚卵米", url:"https://nutro.jp/collections/nt_d_sp/products/supremo_d_adult_small", img:"https://nutro.jp/cdn/shop/files/NS107_a131d7ed-9954-45f6-b541-011e525feb15.png?width=533"},
+  {name:"アカナ プレイリーポートリー レシピ", kcal:344.3, priceKg:2629, om:1, mu:0, gf:0, ch:1, main:"鶏肉", al:"", url:"https://acana.net/collections/dog-foods", img:"https://acana.net/cdn/shop/files/acana_classics_prairie_poultry_recipe_front_right_2kg_emea_apac_1_1x_56515b08-9580-4313-bc47-64eafe368131.webp?width=533"},
+  {name:"オリジン オリジナル", kcal:386, priceKg:3740, om:1, mu:0, gf:1, ch:1, main:"鶏肉", al:"魚卵", url:"https://acana.net/", img:"https://acana.net/cdn/shop/files/nscanadaemeaapacorijenoriginaldogfrontright340g_1_1x_e47db659-0ae1-43ea-8aa0-95a63215da38_380x.webp"},
+  {name:"モグワン チキン＆サーモン", kcal:354.5, priceKg:3789, om:1, mu:0, gf:1, ch:1, main:"チキン", kib:"小粒", al:"魚", url:"https://store.shopping.yahoo.co.jp/laetitien/y-mgw-01.html"},
+  {name:"このこのごはん", kcal:343, priceKg:3278, ch:1, kib:"約7〜8mm", al:"魚卵米", url:"https://shop.konokototomoni.com/shop/products/knknghn00", img:"https://d2w53g1q050m78.cloudfront.net/konokototomonico/uploads/assets/images/product/pro_pk_01_pc.png"},
+  {name:"カナガン ドッグフード チキン", kcal:376, priceKg:3168, om:1, mu:0, gf:1, ch:1, main:"チキン", kib:"約10mm", al:"卵", url:"https://item.rakuten.co.jp/laetitien/rakuten-cdf-01/", img:"https://pet.laetitien.co.jp/assets/img/products/dogfood/canagan/detail/dry/CDFC.jpg"},
+  {name:"うまか ドッグフード", kcal:350, ch:1, al:"魚卵豆米", url:"https://item.rakuten.co.jp/inuneko-sukoyaka/001/"},
+  {name:"ニュートロ ナチュラル チョイス 小型犬用 成犬用 チキン＆玄米", kcal:370, priceKg:2318, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒", al:"卵米", url:"https://nutro.jp/products/nc_d_adult_small_chiken_br", img:"https://nutro.jp/cdn/shop/files/ND114_2026_4562358780172.png?width=533"},
+  {name:"ピュリナ プロプラン 小型犬用 成犬用 チキン", kcal:380, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"魚卵麦豆蜀米", url:"https://purina.nestle.jp/en-gb/node/2197"},
+  {name:"ピュリナ ワン ほぐし粒入り 成犬用 チキン", kcal:399, om:0, mu:0, gf:0, ch:1, main:"チキン", al:"麦豆蜀米", url:"https://purina.nestle.jp/food/dog/one-adult"},
+  {name:"ペットライン プロフェッショナルバランス 1歳から", kcal:365, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"魚麦豆蜀", url:"https://www.petline.co.jp/pb/dog/lineup/", img:"https://www.petline.co.jp/pb/assets/img/lineup/dog/b-pfb2-img01.png"},
+  {name:"ジウィピーク エアドライ ビーフ", kcal:490, om:1, mu:1, gf:1, ch:0, main:"ビーフ", al:"牛", img:"https://us.ziwipets.com/cdn/shop/files/ZIWI-Peak-Originals-DogBeef2.5kg-LeftAngle.png?width=533"},
+  {name:"ナウ フレッシュ スモールブリード アダルト", kcal:371.1, priceKg:3410, om:1, mu:0, gf:1, ch:1, main:"ターキー", kib:"超小粒", al:"魚卵", url:"https://o.petfoods-japan.com/", img:"https://images.ctfassets.net/sa0sroutfts9/2tLIxA2n0Jkq2s7ovkRDYf/7f57ed1eceb059fe4fa0ec94732dd51e/now-fresh-grain-free-recipe-with-turkey-salmon-duck-for-small-breed-adult-dogs.jpg?w=700"},
   {name:"セレクトバランス スリム チキン 小粒", kcal:310, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
-  {name:"ドッグフード工房 鶏肉 小粒", kcal:360, priceKg:3829, om:0, mu:0, gf:0, ch:1, main:"鶏肉", kib:"小粒"},
-  {name:"犬猫生活 犬用手作りごはん チキン", kcal:96.8, om:1, mu:0, gf:1, ch:1, main:"鶏むね肉"},
-  {name:"犬猫生活 犬用手作りごはん ポーク", kcal:109.3, priceKg:4605, om:1, mu:0, gf:1, ch:0, main:"豚肉"},
-  {name:"犬猫生活 犬用手作りごはん フィッシュ", kcal:80.2, priceKg:4605, om:1, mu:0, gf:1, ch:1, main:"鱈"},
-  {name:"ココグルメ チキン＆ベジタブル", kcal:116, priceKg:4158, om:0, mu:0, gf:1, ch:1, main:"鶏肉"},
-  {name:"ペトコトフーズ フレッシュドッグフード チキン", kcal:130, om:1, mu:0, gf:1, ch:1, main:"鶏肉"},
-  {name:"ブッチ ブラック・レーベル", kcal:116, priceKg:2062, om:1, mu:0, gf:0, ch:1, main:"ビーフ"},
-  {name:"ドットわんごはん Red mind", kcal:365, priceKg:5060, om:0, mu:0, gf:0, ch:0, main:"牛肉", kib:"小粒"},
-  {name:"ドットわんごはん 鶏ごはん", kcal:354, priceKg:4796, om:0, mu:0, gf:0, ch:1, main:"鶏胸肉", kib:"小粒"},
-  {name:"ドットわんごはん 豚ごはん", kcal:357, priceKg:4972, om:0, mu:0, gf:0, ch:1, main:"豚肉", kib:"小粒"},
-  {name:"ドットわんごはん 魚ごはん", kcal:356, priceKg:5324, om:0, mu:0, gf:0, ch:1, main:"白身魚", kib:"小粒"},
-  {name:"おさかな（金虎）", kcal:346},
-  {name:"イヌグルマン", kcal:340, priceKg:4653, om:1, mu:0, gf:0, ch:1, main:"エミュー肉", kib:"約9mm×約12mm"},
-  {name:"ニュートロ シュプレモ 子犬用", kcal:380, priceKg:2393, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
-  {name:"ニュートロ シュプレモ 成犬用 超小型犬用", kcal:380, priceKg:2424, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
-  {name:"ニュートロ シュプレモ 成犬用 全犬種用", kcal:365, priceKg:2562, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ニュートロ シュプレモ 地中海のレシピ ラム", kcal:365, priceKg:2846, om:1, mu:0, gf:1, ch:1, main:"ラム"},
-  {name:"ニュートロ シュプレモ エイジングケア", kcal:350, priceKg:2686, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"ドーナッツ粒"},
-  {name:"ニュートロ シュプレモ 体重管理用 小型犬用", kcal:345, priceKg:2411, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
-  {name:"ロイヤルカナン ミニ パピー", kcal:408, priceKg:2298, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ロイヤルカナン ミニ アダルト", kcal:393, priceKg:2176, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ロイヤルカナン ミニ インドア パピー", kcal:396, priceKg:2298, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ロイヤルカナン ミニ エイジング 12+", kcal:385, priceKg:2535, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ロイヤルカナン チワワ 成犬用", kcal:393, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ロイヤルカナン プードル 成犬用", kcal:407, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ロイヤルカナン ダックスフンド 成犬用", kcal:373, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ロイヤルカナン 柴犬 成犬用", kcal:376, priceKg:2260, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ロイヤルカナン フレンチブルドッグ 成犬～高齢犬用", kcal:404, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"ポーク"},
-  {name:"ロイヤルカナン ヨークシャーテリア 成犬～高齢犬用", kcal:396, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ロイヤルカナン マルチーズ 成犬～高齢犬用", kcal:403, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ロイヤルカナン ポメラニアン 成犬～高齢犬用", kcal:394, priceKg:2676},
-  {name:"ヒルズ サイエンス・ダイエット 小型犬用 パピー 子犬用 チキン", kcal:383, priceKg:1760, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"超小粒・小粒"},
-  {name:"ヒルズ サイエンス・ダイエット 小型犬用 アダルトライト 肥満傾向の成犬用 チキン", kcal:312, priceKg:1349, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"超小粒・小粒"},
-  {name:"ヒルズ サイエンス・ダイエット アダルト 小粒 成犬用 チキン", kcal:370, priceKg:1650, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"小粒"},
-  {name:"ヒルズ サイエンス・ダイエット シニア 小粒 高齢犬用 チキン", kcal:364, priceKg:1260, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"小粒"},
-  {name:"ヒルズ サイエンス・ダイエット パピー 小粒 子犬用 チキン", kcal:377, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"小粒"},
-  {name:"ニュートロ ナチュラル チョイス 子犬用 超小型犬～中型犬用 チキン＆玄米", kcal:380, priceKg:2438, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
-  {name:"ニュートロ ナチュラル チョイス 子犬用 全犬種用 ラム＆玄米", kcal:375, priceKg:2438, om:1, mu:0, gf:0, ch:1, main:"ラム"},
-  {name:"ニュートロ ナチュラル チョイス 子犬用 大型犬用 チキン＆玄米", kcal:355, priceKg:2035, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ニュートロ ナチュラル チョイス 超小型犬～小型犬用 エイジングケア ラム＆玄米", kcal:355, priceKg:2428, om:1, mu:0, gf:0, ch:1, main:"ラム", kib:"小粒"},
-  {name:"ニュートロ ナチュラル チョイス 減量用 全犬種用 成犬用 ラム＆玄米", kcal:295, priceKg:2566, om:0, mu:0, gf:0, ch:1, main:"ラム"},
-  {name:"ニュートロ ナチュラル チョイス 減量用 超小型犬～小型犬用 成犬用 チキン＆玄米", kcal:300, priceKg:2566, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
-  {name:"ニュートロ ナチュラル チョイス 中型犬～大型犬用 成犬用 ラム＆玄米", kcal:360},
-  {name:"ニュートロ ナチュラル チョイス 中型犬～大型犬用 エイジングケア ラム＆玄米", kcal:350, om:1, mu:0, gf:0, ch:1, main:"ラム"},
-  {name:"ピュリナ プロプラン 子犬用 全犬種 皮膚と胃腸の健康ケア サーモン", kcal:380, om:1, mu:0, gf:0, ch:1, main:"サーモン"},
-  {name:"ピュリナ プロプラン 子犬用 中型犬・大型犬 チキン", kcal:385, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ピュリナ プロプラン 子犬用 全犬種 パフォーマンス", kcal:390, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ピュリナ プロプラン 成犬用 7歳頃～ 全犬種 脳と記憶力のサポート", kcal:379, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ピュリナ プロプラン 成犬用 7歳頃～ 中型犬・大型犬 チキン", kcal:364, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ピュリナ ワン ドッグ ほぐし粒入り 子犬用 チキン", kcal:414, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ピュリナ ワン ドッグ ほぐし粒入り 7歳以上 チキン", kcal:379, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ピュリナ ワン ドッグ ほぐし粒入り 体重ケア ターキー", kcal:334, om:0, mu:0, gf:0, ch:1, main:"ターキー"},
-  {name:"ピュリナ ワン ドッグ デリケートなお腹と皮膚の健康ケア サーモン 小粒", kcal:380, om:1, mu:0, gf:0, ch:1, main:"サーモン", kib:"小粒"},
-  {name:"ユーカヌバ スモール パピー", kcal:422, om:1, mu:0, gf:0, ch:1, main:"鶏"},
-  {name:"ユーカヌバ パピー ラム＆ライス", kcal:393, om:1, mu:0, gf:0, ch:1, main:"ラム"},
-  {name:"ユーカヌバ スモール アダルト", kcal:405, om:1, mu:0, gf:0, ch:1, main:"鶏"},
-  {name:"ユーカヌバ スモール フィット ボディ", kcal:366, om:1, mu:0, gf:0, ch:1, main:"鶏"},
-  {name:"ユーカヌバ ミディアム シニア", kcal:375, om:1, mu:0, gf:0, ch:1, main:"鶏"},
-  {name:"ユーカヌバ シニア ラム＆ライス", kcal:377, om:1, mu:0, gf:0, ch:1, main:"ラム"},
-  {name:"ジウィピーク エアドライ ラム", kcal:495, om:1, mu:1, gf:1, ch:0, main:"ラム"},
-  {name:"ジウィピーク エアドライ チキン", kcal:500, om:1, mu:1, gf:1, ch:1, main:"チキン"},
-  {name:"ジウィピーク エアドライ マッカロー＆ラム", kcal:450, om:1, mu:1, gf:1, ch:0, main:"マッカロー"},
-  {name:"ジウィピーク エアドライ ベニソン", kcal:465, om:1, mu:1, gf:1, ch:0, main:"ベニソン"},
-  {name:"ナウ フレッシュ アダルト", kcal:367, om:1, mu:0, gf:1, ch:1, main:"ターキー", kib:"約10-13mm"},
-  {name:"ナウ フレッシュ シニア", kcal:332.1, om:1, mu:1, gf:1, ch:1, main:"ターキー", kib:"約10-13mm"},
-  {name:"ナウ フレッシュ パピー", kcal:376.4, om:1, mu:0, gf:1, ch:1, main:"ターキー", kib:"約10-13mm"},
-  {name:"アカナ ワイルドコースト レシピ", kcal:344.3, priceKg:2860, om:1, mu:0, gf:0, ch:0, main:"サーモン"},
-  {name:"アカナ パピー レシピ", kcal:366, priceKg:3179, om:1, mu:0, gf:1, ch:1, main:"鶏肉", kib:"小粒"},
-  {name:"アカナ シニア ドッグ レシピ", kcal:332.5, priceKg:3179, om:1, mu:0, gf:1, ch:1, main:"鶏肉"},
-  {name:"オリジン パピー", kcal:400, priceKg:3740, om:1, mu:0, gf:1, ch:1, main:"鶏肉"},
-  {name:"オリジン フィット＆トリム", kcal:353, priceKg:3740, om:1, mu:0, gf:1, ch:1, main:"鶏肉"},
-  {name:"オリジン シックス フィッシュ", kcal:388, priceKg:3850, om:1, mu:0, gf:1, ch:0, main:"イワシ"},
-  {name:"オリジン シニア", kcal:371, priceKg:3740, om:1, mu:0, gf:1, ch:1, main:"鶏肉"},
-  {name:"ゴー！ ソリューションズ カーニボア チキン・ターキー＋ダック", kcal:395.1, om:1, mu:0, gf:1, ch:1, main:"チキン"},
-  {name:"フィッシュ4ドッグ ファイネスト オーシャンホワイトフィッシュ", kcal:367, priceKg:3153, om:1, mu:0, gf:1, ch:0, main:"オーシャンホワイトフィッシュ", kib:"小粒"},
-  {name:"フィッシュ4ドッグ ファイネスト サーモン", kcal:367, priceKg:3153, om:1, mu:0, gf:1, ch:0, main:"サーモン", kib:"小粒"},
-  {name:"K9ナチュラル フリーズドライ ラム・フィースト", kcal:503, priceKg:15114, om:1, mu:1, gf:1, ch:0, main:"子羊肉"},
-  {name:"ココグルメ ポーク＆ブロッコリー", kcal:128, priceKg:4158, om:0, mu:0, gf:1, ch:0, main:"豚肉"},
-  {name:"ココグルメ フィッシュ＆パンプキン", kcal:104, priceKg:4158, om:1, mu:0, gf:1, ch:0, main:"すけそうだら"},
-  {name:"ココグルメ ジビエ＆ビーツ", kcal:104, priceKg:4158, om:1, mu:0, gf:1, ch:0, main:"鹿肉"},
-  {name:"ココグルメ ビーフ＆スイートポテト", kcal:102, priceKg:4158, om:1, mu:0, gf:1, ch:1, main:"牛肉"},
-  {name:"ココグルメ・ドライ", kcal:346, om:1, mu:0, gf:0, ch:1, main:"鶏肉"},
-  {name:"ペトコトフーズ フレッシュドッグフード ポーク", kcal:122, om:1, mu:0, gf:0, ch:0, main:"豚肉"},
-  {name:"ペトコトフーズ フレッシュドッグフード ビーフ", kcal:158, om:1, mu:0, gf:0, ch:0, main:"牛肉"},
-  {name:"ペトコトフーズ フレッシュドッグフード フィッシュ", kcal:135, om:1, mu:0, gf:1, ch:0, main:"タラ"},
-  {name:"ドッグフード工房 馬肉 小粒", kcal:365, priceKg:3829, om:0, mu:0, gf:0, ch:0, main:"馬肉", kib:"小粒"},
-  {name:"ドッグフード工房 鹿肉 小粒", kcal:365, priceKg:5583, om:0, mu:0, gf:0, ch:0, main:"鹿肉", kib:"小粒"},
-  {name:"ドッグフード工房 野菜畑", kcal:360, priceKg:3829, om:0, mu:0, gf:0, ch:1, main:"鶏肉"},
-  {name:"ブッチ ホワイト・レーベル", kcal:116, priceKg:2062, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ブッチ ブルー・レーベル", kcal:116, priceKg:2062, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"サクラペットフード 半生フード", kcal:250, priceKg:2035, om:1, mu:0, gf:0, ch:1, main:"生チキン", kib:"小粒"},
-  {name:"サクラペットフード ドライフード", kcal:330, priceKg:2035, om:1, mu:0, gf:0, ch:1, main:"ビーフ", kib:"小粒"},
-  {name:"ビューティープロ ドッグ 低脂肪 1歳から", kcal:350, priceKg:1500, om:1, mu:0, gf:0, ch:1, main:"チキンミール", kib:"小粒"},
-  {name:"ビューティープロ ドッグ 食物アレルゲンに配慮 1歳から", kcal:360, priceKg:1500, om:1, mu:0, gf:0, ch:0, main:"フィッシュミール", kib:"小粒"},
-  {name:"ビューティープロ ドッグ パウダフル 成犬用", kcal:380, priceKg:2941, om:1, mu:0, gf:0, ch:1, main:"チキンミール", kib:"小粒"},
-  {name:"カナガンデンタル", kcal:394, priceKg:3619, om:1, mu:0, gf:1, ch:1, main:"ターキー", kib:"約11mm"},
-  {name:"ネルソンズドッグフード", kcal:365.7, priceKg:2103, om:1, mu:0, gf:1, ch:1, main:"チキン", kib:"1辺約1cm"},
-  {name:"ネルソンズドッグフード 大型犬用", kcal:341.7, priceKg:2103, om:1, mu:1, gf:1, ch:1, main:"チキン", kib:"1辺約1.5cm"},
-  {name:"ヒトワン 手作りごはん 鶏肉と水菜", kcal:177, priceKg:6111, om:0, mu:0, gf:0, ch:1, main:"鶏肉"},
-  {name:"ヒトワン 国産ドッグフード フィッシュ", kcal:345, priceKg:4833, om:0, mu:0, gf:1, ch:0, main:"まぐろ", kib:"約7〜9mm"},
-  {name:"テイスト オブ ザ ワイルド パシフィックストリーム", kcal:360, om:1, gf:1, ch:0, main:"サーモン"},
-  {name:"テイスト オブ ザ ワイルド シエラマウンテン", kcal:361.1, om:1, gf:1, ch:0, main:"ラム"},
-  {name:"テイスト オブ ザ ワイルド ハイプレーリー パピー", kcal:365.6, om:1, gf:1, main:"バイソン", kib:"小粒"},
-  {name:"テイスト オブ ザ ワイルド パシフィックストリーム ウェット", kcal:92.4, om:1, gf:1, main:"サーモン"},
-  {name:"ソリッドゴールド フントフラッケン", kcal:341, om:1, mu:0, gf:0, ch:1, main:"ラム"},
-  {name:"ソリッドゴールド マイティミニ ビーフ ドライ", kcal:325},
-  {name:"ソリッドゴールド マイティミニ チキン ウェット", kcal:87.8},
-  {name:"アボ・ダーム オリジナル チキンミール＆玄米", kcal:345, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"アボ・ダーム オリジナル ラムミール＆玄米", kcal:345, om:1, mu:0, gf:0, ch:1, main:"ラム"},
-  {name:"アボ・ダーム シニア チキンミール＆玄米", kcal:321, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"アボ・ダーム スモールブリード ラム", kcal:355, om:1, mu:0, gf:1, ch:1, main:"ラム"},
-  {name:"アボ・ダーム トリプルプロテイン", kcal:338, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ハロー ホリスティック グレインフリー チキン＆スイートポテト 小型犬用", kcal:381.1, om:1, mu:0, gf:1, ch:1, main:"チキン"},
-  {name:"ハロー ホリスティック グレインフリー チキン＆スイートポテト 成犬用", kcal:367.3, om:1, mu:0, gf:1, ch:1, main:"チキン"},
-  {name:"ハロー 小型犬用 ヘルシーウェイト サーモン＆ホワイトフィッシュ", kcal:370.7, om:1, mu:0, gf:1, ch:0, main:"サーモン"},
-  {name:"ピュアラックス エリートニュートリション ラム＆チックピー", kcal:366, om:1, gf:1, ch:0, main:"ラム"},
-  {name:"ピュアラックス エリートニュートリション サーモン＆スイートポテト", kcal:370, om:1, main:"サーモン"},
-  {name:"ピュアラックス ヘルシーウェイト", kcal:350, om:1, gf:1, ch:1, main:"ターキー"},
-  {name:"ピュアラックス ヘルシーアクティビティ", kcal:384, om:1, mu:0, gf:1, ch:1, main:"ターキー"},
-  {name:"ピュアラックス パピー", kcal:382, om:1, mu:0, gf:1, ch:1, main:"ターキー"},
-  {name:"ワイソン アダルト", kcal:374, priceKg:2508, ch:1, main:"チキン"},
-  {name:"ワイソン シナーゴン", kcal:364, om:1, gf:0, ch:1, main:"チキン"},
-  {name:"ワイソン シニア", kcal:369, priceKg:1254, ch:1, main:"ターキー"},
-  {name:"テラカニス カニレオ ビーフ", kcal:363, om:1, mu:0, gf:1, ch:0, main:"牛肉", kib:"8mm"},
-  {name:"テラカニス カニレオ チキン", kcal:368, om:1, mu:0, gf:1, ch:1, main:"チキン", kib:"8mm"},
-  {name:"テラカニス カニレオ ゲーム", kcal:365, om:1, mu:0, gf:1, ch:0, main:"鹿肉", kib:"8mm"},
-  {name:"ベルカンド アダルト ディナー", kcal:348, om:1, mu:0, gf:0, main:"家禽"},
-  {name:"ベルカンド マスタークラフト フレッシュビーフ", kcal:372, om:1, mu:0, gf:1, ch:0, main:"牛肉"},
-  {name:"ナチュラルバランス リザーブ ダック＆ポテト", kcal:343, priceKg:3438, om:1, mu:0, gf:1, ch:0, main:"ダック"},
-  {name:"プレイアーデン 100％有機 ドイツ牛", kcal:104, priceKg:4290, om:0, mu:0, gf:1, ch:0, main:"牛肉"},
-  {name:"プレイアーデン 100％有機 チキン", kcal:102, priceKg:4290, om:0, mu:0, gf:0, ch:1, main:"鶏肉"},
-  {name:"プレイアーデン 100％有機 七面鳥", kcal:100, priceKg:4290, om:0, mu:0, gf:1, ch:0, main:"七面鳥"},
-  {name:"プレイアーデン 100％有機 ドイツ豚", kcal:109, priceKg:4290, om:0, mu:0, gf:0, ch:0, main:"豚肉"},
-  {name:"プレイアーデン 100％Natur ドイツ馬", kcal:125, priceKg:6490, om:0, mu:0, gf:1, ch:0, main:"馬肉"},
-  {name:"プレイアーデン 100％Natur ドイツ鱒", kcal:115, priceKg:4290, om:1, mu:0, gf:1, ch:0, main:"鱒"},
-  {name:"プレイアーデン 100％Wild 贅沢ジビエ 野鹿", kcal:114, priceKg:5390, om:0, mu:0, gf:1, ch:0, main:"鹿肉"},
-  {name:"プレイアーデン 100％Wild 贅沢ジビエ 野うさぎ", kcal:107, priceKg:4290, om:0, mu:0, gf:1, ch:0, main:"うさぎ肉"},
-  {name:"ヘルマン クラシック Bioチキンと米", kcal:129, om:1, mu:0, gf:0, ch:1, main:"鶏肉"},
-  {name:"ヘルマン クラシック Bioビーフとソバの実", kcal:93, om:1, mu:0, gf:1, ch:0, main:"牛肉"},
-  {name:"ヘルマン セレクション Bioビーフとニンジン", kcal:127.9, om:1, mu:0, gf:1, ch:0, main:"牛肉"},
-  {name:"メディコートアドバンス アレルゲンカット 魚＆お米 子いぬ", kcal:350, om:1, mu:0, gf:0, ch:0, main:"魚"},
-  {name:"メディコートアドバンス アレルゲンカット 魚＆お米 1歳から", kcal:350, om:1, mu:0, gf:0, ch:0, main:"魚"},
-  {name:"メディコートアドバンス アレルゲンカット 魚＆お米 11歳から", kcal:345, om:1, mu:0, gf:0, ch:0, main:"魚"},
-  {name:"メディコートアドバンス アレルゲンカット 魚＆えんどう豆たんぱく 1歳から", kcal:340, om:1, mu:0, gf:0, ch:0, main:"えんどう豆"},
-  {name:"メディコートアドバンス アレルゲンカット 魚＆えんどう豆たんぱく 11歳から", kcal:355, om:1, mu:0, gf:0, ch:0, main:"えんどう豆"},
-  {name:"メディコートアドバンス アレルゲンカット 魚＆お米 1歳から 低脂肪", kcal:315, om:1, mu:0, gf:0, ch:0, main:"魚"},
-  {name:"プロフェッショナル・バランス エクストラケア アレルゲンケア＆pHコントロール 1歳から", kcal:355, om:1, mu:0, gf:0, ch:0, main:"魚"},
-  {name:"プロフェッショナル・バランス エクストラケア アレルゲンケア＆pHコントロール 11歳から", kcal:355, om:1, mu:0, gf:0, ch:0, main:"魚"},
-  {name:"プロフェッショナル・バランス エクストラケア アレルゲンケア＆pHコントロール 体重管理用", kcal:315, om:1, mu:0, gf:0, ch:0, main:"魚"},
-  {name:"プロフェッショナル・バランス エクストラケア 腎臓・心臓の健康維持 スタンダードタイプ", kcal:365, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"スタンダード"},
-  {name:"プロフェッショナル・バランス エクストラケア 腎臓・心臓の健康維持 超小粒タイプ", kcal:395, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"超小粒"},
-  {name:"プロフェッショナル・バランス 超小粒 1歳から", kcal:380, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"超小粒"},
-  {name:"コンボ ドッグ 超小粒", kcal:310, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"超小粒"},
-  {name:"コンボ ドッグ ゴロッとビーフ入り", kcal:300, om:0, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"コンボ ドッグ まろやかチーズ入り", kcal:300, om:0, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"コンボ ドッグ ダブルお肉入り", kcal:300, om:0, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"コンボ ドッグ やわらかキャベツ入り", kcal:300, om:0, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"コンボ ドッグ 11歳以上", kcal:290, om:0, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"コンボ ドッグ 低脂肪", kcal:290, om:0, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"コンボ ドッグ 低脂肪 7歳以上", kcal:290, om:0, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"コンボ ドッグ 低脂肪 11歳以上", kcal:290, om:0, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"コンボ ドッグ もっちりふっくら 15歳以上", kcal:250, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
-  {name:"コンボ ドッグ もっちりふっくら 国産チキン・しっとりビーフ添え", kcal:260, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
-  {name:"コンボ ドッグ もっちりふっくら 11歳以上", kcal:260, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
-  {name:"コンボ ドッグ もっちりふっくら うまみビーフ・もっちりチーズ添え", kcal:260, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
-  {name:"コンボ ドッグ もっちりふっくら 免疫力の維持", kcal:260, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
-  {name:"グラン・デリ カリカリ仕立て 成犬用 彩り野菜入りセレクト", kcal:355, priceKg:997, om:0, mu:0, gf:0, ch:1, main:"チキンミール", kib:"小粒"},
-  {name:"ロイヤルカナン シーズー 成犬～高齢犬用", kcal:400, priceKg:2676},
-  {name:"ロイヤルカナン ミニチュア シュナウザー 成犬～高齢犬用", kcal:362, priceKg:2676},
+  {name:"ドッグフード工房 鶏肉 小粒", kcal:360, priceKg:3829, om:0, mu:0, gf:0, ch:1, main:"鶏肉", kib:"小粒", al:"魚卵麦豆米", url:"https://item.rakuten.co.jp/dogfood-koubou/10000018/"},
+  {name:"犬猫生活 犬用手作りごはん チキン", kcal:96.8, om:1, mu:0, gf:1, ch:1, main:"鶏むね肉", al:"卵", url:"https://inuneko-seikatsu.co.jp/shop/products/dog_hm_all_fir"},
+  {name:"犬猫生活 犬用手作りごはん ポーク", kcal:109.3, priceKg:4605, om:1, mu:0, gf:1, ch:0, main:"豚肉", al:"豚乳", url:"https://inuneko-seikatsu.co.jp/shop/products/dog_hm_all_fir"},
+  {name:"犬猫生活 犬用手作りごはん フィッシュ", kcal:80.2, priceKg:4605, om:1, mu:0, gf:1, ch:1, main:"鱈", al:"魚乳豆", url:"https://inuneko-seikatsu.co.jp/shop/products/dog_hm_all_fir"},
+  {name:"ココグルメ チキン＆ベジタブル", kcal:116, priceKg:4158, om:0, mu:0, gf:1, ch:1, main:"鶏肉", al:"", url:"https://coco-gourmet.com/menu", img:"https://coco.cdn-bp.com/images/202308_renewal/dish/chicken.png"},
+  {name:"ペトコトフーズ フレッシュドッグフード チキン", kcal:130, om:1, mu:0, gf:1, ch:1, main:"鶏肉", al:"卵", url:"https://shop.petokoto.com/shop/sets/2", img:"https://d2w53g1q050m78.cloudfront.net/shoppetokotocom/ec_assets/a28c47fc4ba92d6216255a74f8dcc8f7496c9a5b-original.jpg"},
+  {name:"ブッチ ブラック・レーベル", kcal:116, priceKg:2062, om:1, mu:0, gf:0, ch:1, main:"ビーフ", al:"牛羊魚豆蜀米", url:"https://butch-japan.co.jp/products/blacklabel2"},
+  {name:"ドットわんごはん Red mind", kcal:365, priceKg:5060, om:0, mu:0, gf:0, ch:0, main:"牛肉", kib:"小粒", al:"牛豚魚麦豆米", url:"https://www.dotwan.jp/c/dryfood/dwgohan", img:"https://dotwan.itembox.cloud/item/img/lp/gohan_pht01.png"},
+  {name:"ドットわんごはん 鶏ごはん", kcal:354, priceKg:4796, om:0, mu:0, gf:0, ch:1, main:"鶏胸肉", kib:"小粒", al:"豚魚豆米", url:"https://www.dotwan.jp/c/dryfood/torigohan", img:"https://dotwan.itembox.cloud/item/img/lp/gohan_pht02.png"},
+  {name:"ドットわんごはん 豚ごはん", kcal:357, priceKg:4972, om:0, mu:0, gf:0, ch:1, main:"豚肉", kib:"小粒", al:"豚魚卵豆米", url:"https://www.dotwan.jp/c/dryfood/butagohan", img:"https://dotwan.itembox.cloud/item/img/lp/gohan_pht03.png"},
+  {name:"ドットわんごはん 魚ごはん", kcal:356, priceKg:5324, om:0, mu:0, gf:0, ch:1, main:"白身魚", kib:"小粒", al:"牛魚豆米", url:"https://www.dotwan.jp/c/dryfood/DW-F004", img:"https://dotwan.itembox.cloud/item/img/lp/gohan_pht04.png"},
+  {name:"おさかな（金虎）", kcal:346, url:"https://www.kanetora-shop.jp/shop/products/203", img:"https://d2w53g1q050m78.cloudfront.net/wwwkanetorashopj/ec_assets/2790d94e12c18a98d0335c4fd53c6ad0876648af-original.jpg"},
+  {name:"イヌグルマン", kcal:340, priceKg:4653, om:1, mu:0, gf:0, ch:1, main:"エミュー肉", kib:"約9mm×約12mm", al:"魚卵米", url:"https://inuguruman.jp/", img:"https://inuguruman.jp/assets/img/package_tate.webp"},
+  {name:"ニュートロ シュプレモ 子犬用", kcal:380, priceKg:2393, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒", al:"羊魚卵米", url:"https://nutro.jp/collections/nt_d_sp/products/supremo_d_puppy", img:"https://nutro.jp/cdn/shop/files/NS102_696c47ff-ed0d-4efd-81d8-f20321bfddfd.png?width=533"},
+  {name:"ニュートロ シュプレモ 成犬用 超小型犬用", kcal:380, priceKg:2424, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒", al:"羊魚卵米", url:"https://nutro.jp/collections/nt_d_sp/products/supremo_d_adult_toy", img:"https://nutro.jp/cdn/shop/files/NS134_ffb14c96-fd68-4bf7-bb83-681736a94d31.png?width=533"},
+  {name:"ニュートロ シュプレモ 成犬用 全犬種用", kcal:365, priceKg:2562, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"羊魚卵米", url:"https://nutro.jp/collections/nt_d_sp/products/supremo_d_adult", img:"https://nutro.jp/cdn/shop/files/NS119_c94f300e-2c2a-4db6-b97f-e7bc0b3ae638.png?width=533"},
+  {name:"ニュートロ シュプレモ 地中海のレシピ ラム", kcal:365, priceKg:2846, om:1, mu:0, gf:1, ch:1, main:"ラム", al:"豚羊", url:"https://nutro.jp/collections/nt_d_sp/products/supremo_d_adult_toy_grainfree_lamb", img:"https://nutro.jp/cdn/shop/files/NS210_a0587a74-b353-4d93-bdab-e1ad0704cb49.png?width=533"},
+  {name:"ニュートロ シュプレモ エイジングケア", kcal:350, priceKg:2686, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"ドーナッツ粒", al:"羊魚卵米", url:"https://nutro.jp/collections/nt_d_sp/products/supremo_d_senior", img:"https://nutro.jp/cdn/shop/files/NS124_a8f2c8b3-9413-4d41-a312-e91c28e264d9.png?width=533"},
+  {name:"ニュートロ シュプレモ 体重管理用 小型犬用", kcal:345, priceKg:2411, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒", al:"羊魚卵米", url:"https://nutro.jp/collections/nt_d_sp/products/supremo_d_adult_toy_lite", img:"https://nutro.jp/cdn/shop/files/NS115_ef630ab6-e24b-4106-817f-1fa7ddf51a94.png?width=533"},
+  {name:"ロイヤルカナン ミニ パピー", kcal:408, priceKg:2298, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"麦豆蜀米", url:"https://www.royalcanin.com/jp-shop/dogs/products/retail-products/puppy---mini-3000", img:"https://marspetcareaprimocdn.petcare.global/c2698e01-24b8-4434-b780-b2490009a85b/c2698e01-24b8-4434-b780-b2490009a85b_DownloadAsJpg.jpg"},
+  {name:"ロイヤルカナン ミニ アダルト", kcal:393, priceKg:2176, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"魚麦豆蜀", url:"https://www.royalcanin.com/jp/dogs/products/retail-products/mini-adult-3001", img:"https://marspetcareaprimocdn.petcare.global/331b6ad0-c5c3-4313-960f-b2490007ff07/331b6ad0-c5c3-4313-960f-b2490007ff07_DownloadAsJpg.jpg"},
+  {name:"ロイヤルカナン ミニ インドア パピー", kcal:396, priceKg:2298, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"麦豆蜀米", url:"https://www.royalcanin.com/jp-shop/dogs/products/retail-products/mini-indoor-puppy-2433", img:"https://cdn.royalcanin-weshare-online.io/kiI5a2QBaxEApS7L7AKy/v138/packshot-puppy-mini-indoor-shn17"},
+  {name:"ロイヤルカナン ミニ エイジング 12+", kcal:385, priceKg:2535, om:1, mu:0, gf:0, ch:1, main:"チキン", url:"https://www.royalcanin.com/jp-shop/dogs/products/retail-products/mini-ageing-12+-1007", img:"https://cdn.royalcanin-weshare-online.io/V1cx3IoBBKJuub5qtApP/v23/rc-shn24-dry-miniage12-1007-mv-2"},
+  {name:"ロイヤルカナン チワワ 成犬用", kcal:393, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"魚麦豆蜀米", url:"https://www.royalcanin.com/jp/dogs/products/retail-products/chihuahua-adult-2210"},
+  {name:"ロイヤルカナン プードル 成犬用", kcal:407, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"麦豆蜀米", url:"https://www.royalcanin.com/nz/dogs/products/retail-products/poodle-adult-3057"},
+  {name:"ロイヤルカナン ダックスフンド 成犬用", kcal:373, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"豚魚麦豆米", url:"https://www.royalcanin.com/nz/dogs/products/retail-products/dachshund-adult-3059"},
+  {name:"ロイヤルカナン 柴犬 成犬用", kcal:376, priceKg:2260, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"魚麦豆蜀米", url:"https://www.royalcanin.com/hk/en-hk/dogs/products/retail-products/shiba-inu-adult-2104"},
+  {name:"ロイヤルカナン フレンチブルドッグ 成犬～高齢犬用", kcal:404, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"ポーク", al:"豚麦豆米", img:"https://cdn.royalcanin-weshare-online.io/BOfZoHgBaPOZra8qc6da/v15/jp-spt-3991-french-bulldog-adult-pkg-1"},
+  {name:"ロイヤルカナン ヨークシャーテリア 成犬～高齢犬用", kcal:396, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"麦豆蜀米", img:"https://cdn.royalcanin-weshare-online.io/HujESJQBaPOZra8qX0RH/v7/jp-spt-3051-yorkshire-terrier-adult-pkg-1-2024"},
+  {name:"ロイヤルカナン マルチーズ 成犬～高齢犬用", kcal:403, priceKg:2676, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"魚麦豆蜀米", img:"https://cdn.royalcanin-weshare-online.io/pj_YNoEBRYZmsWpc8ttx/v7/jp-spt-3995-maltese-adult-pkg-1-2022"},
+  {name:"ロイヤルカナン ポメラニアン 成犬～高齢犬用", kcal:394, priceKg:2676, al:"魚麦豆蜀米", url:"https://www.royalcanin.com/ae/dogs/products/retail-products/pomeranian-adult-1255", img:"https://cdn.royalcanin-weshare-online.io/seeBQoEBaPOZra8qZdwV/v7/jp-spt-1255-pomeranian-adult-pkg-1-2022"},
+  {name:"ヒルズ サイエンス・ダイエット 小型犬用 パピー 子犬用 チキン", kcal:383, priceKg:1760, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"超小粒・小粒", al:"豚麦蜀米", url:"https://item.rakuten.co.jp/hills-pet/52742271804/", img:"https://pxmshare.colgatepalmolive.com/PNG_500/S0NhkGdXtyMjw8nfu7zwF.png"},
+  {name:"ヒルズ サイエンス・ダイエット 小型犬用 アダルトライト 肥満傾向の成犬用 チキン", kcal:312, priceKg:1349, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"超小粒・小粒", al:"豚麦蜀米", img:"https://pxmshare.colgatepalmolive.com/PNG_500/j3V6xMOO549mKIL6yV-2f.png"},
+  {name:"ヒルズ サイエンス・ダイエット アダルト 小粒 成犬用 チキン", kcal:370, priceKg:1650, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"小粒", al:"豚麦蜀米", url:"https://item.rakuten.co.jp/hills-pet/52742015262/", img:"https://pxmshare.colgatepalmolive.com/PNG_500/H8amaw_RGf0ek8SuLUWNW.png"},
+  {name:"ヒルズ サイエンス・ダイエット シニア 小粒 高齢犬用 チキン", kcal:364, priceKg:1260, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"小粒", al:"豚麦蜀米", url:"https://item.rakuten.co.jp/hills-pet/501825/", img:"https://www.hills.co.jp/content/dam/cp-sites-aem/hills/hills-pet/ja_jp/sdgp/products/dog/sd-senior-small-bites-dry.png"},
+  {name:"ヒルズ サイエンス・ダイエット パピー 小粒 子犬用 チキン", kcal:377, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"小粒", al:"豚蜀米", url:"https://item.rakuten.co.jp/hills-pet/52742014784/", img:"https://pxmshare.colgatepalmolive.com/PNG_500/1C6c_C2yPobFnuphqAOqz.png"},
+  {name:"ニュートロ ナチュラル チョイス 子犬用 超小型犬～中型犬用 チキン＆玄米", kcal:380, priceKg:2438, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒", al:"羊米", url:"https://nutro.jp/products/nc_d_puppy_chicken_br", img:"https://nutro.jp/cdn/shop/files/ND102.png?width=533"},
+  {name:"ニュートロ ナチュラル チョイス 子犬用 全犬種用 ラム＆玄米", kcal:375, priceKg:2438, om:1, mu:0, gf:0, ch:1, main:"ラム", al:"羊豆米", url:"https://nutro.jp/products/nc_d_puppy_lamb_br", img:"https://nutro.jp/cdn/shop/files/ND363_6ca9bb34-07de-49a2-aaf2-4b98c6ab449b.png?width=533"},
+  {name:"ニュートロ ナチュラル チョイス 子犬用 大型犬用 チキン＆玄米", kcal:355, priceKg:2035, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"卵米", url:"https://nutro.jp/collections/nt_d_nc/products/nc_d_puppy_large_cheken_br", img:"https://nutro.jp/cdn/shop/files/ND325_471b39c0-e30f-4b60-b7b4-c47cb4ffca28.png?width=533"},
+  {name:"ニュートロ ナチュラル チョイス 超小型犬～小型犬用 エイジングケア ラム＆玄米", kcal:355, priceKg:2428, om:1, mu:0, gf:0, ch:1, main:"ラム", kib:"小粒", al:"羊豆米", url:"https://nutro.jp/products/nc_d_senior_toy_lamb_br", img:"https://nutro.jp/cdn/shop/files/ND371_b22dee02-5bb3-4cce-8b9d-2cff409f2080.png?width=533"},
+  {name:"ニュートロ ナチュラル チョイス 減量用 全犬種用 成犬用 ラム＆玄米", kcal:295, priceKg:2566, om:0, mu:0, gf:0, ch:1, main:"ラム", al:"羊豆米", url:"https://nutro.jp/collections/nt_d_nc", img:"https://nutro.jp/cdn/shop/files/ND385_b7d1400c-3981-4dff-88f4-141fa44ea020.png?width=533"},
+  {name:"ニュートロ ナチュラル チョイス 減量用 超小型犬～小型犬用 成犬用 チキン＆玄米", kcal:300, priceKg:2566, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒", al:"羊米", url:"https://nutro.jp/products/nc_d_adult_toy_lite_chicken_br", img:"https://nutro.jp/cdn/shop/files/ND403_0735e726-99b2-41fd-a12d-0e9098109c02.png?width=533"},
+  {name:"ニュートロ ナチュラル チョイス 中型犬～大型犬用 成犬用 ラム＆玄米", kcal:360, al:"羊豆米", url:"https://nutro.jp/collections/nt_d_nc", img:"https://nutro.jp/cdn/shop/files/ND375_9a2c7b1e-79a3-4b96-8bd2-9e6ac3efbb90.png?width=533"},
+  {name:"ニュートロ ナチュラル チョイス 中型犬～大型犬用 エイジングケア ラム＆玄米", kcal:350, om:1, mu:0, gf:0, ch:1, main:"ラム", al:"羊豆米", url:"https://nutro.jp/products/nc_d_senior_medium_lamb_br", img:"https://nutro.jp/cdn/shop/files/ND380_dd375c70-71d7-41d0-8366-520805cd318b.png?width=533"},
+  {name:"ピュリナ プロプラン 子犬用 全犬種 皮膚と胃腸の健康ケア サーモン", kcal:380, om:1, mu:0, gf:0, ch:1, main:"サーモン", al:"魚米", url:"https://purina.nestle.jp/en-gb/node/2191"},
+  {name:"ピュリナ プロプラン 子犬用 中型犬・大型犬 チキン", kcal:385, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"魚麦米", url:"https://purina.nestle.jp/en-gb/node/2192"},
+  {name:"ピュリナ プロプラン 子犬用 全犬種 パフォーマンス", kcal:390, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"魚麦米", url:"https://purina.nestle.jp/en-gb/node/2198"},
+  {name:"ピュリナ プロプラン 成犬用 7歳頃～ 全犬種 脳と記憶力のサポート", kcal:379, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"魚卵麦豆蜀米", url:"https://purina.nestle.jp/food/dog/proplan-memory-all"},
+  {name:"ピュリナ プロプラン 成犬用 7歳頃～ 中型犬・大型犬 チキン", kcal:364, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"麦豆蜀米", url:"https://purina.nestle.jp/en-gb/node/2194"},
+  {name:"ピュリナ ワン ドッグ ほぐし粒入り 子犬用 チキン", kcal:414, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"豆蜀米", url:"https://purina.nestle.jp/food/dog/one-puppy"},
+  {name:"ピュリナ ワン ドッグ ほぐし粒入り 7歳以上 チキン", kcal:379, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"魚卵麦豆蜀米", url:"https://purina.nestle.jp/food/dog/one-senior"},
+  {name:"ピュリナ ワン ドッグ ほぐし粒入り 体重ケア ターキー", kcal:334, om:0, mu:0, gf:0, ch:1, main:"ターキー", al:"麦豆蜀米", url:"https://purina.nestle.jp/food/dog/one-diet"},
+  {name:"ピュリナ ワン ドッグ デリケートなお腹と皮膚の健康ケア サーモン 小粒", kcal:380, om:1, mu:0, gf:0, ch:1, main:"サーモン", kib:"小粒", al:"魚蜀米", url:"https://purina.nestle.jp/food/dog/one-sensitive"},
+  {name:"ユーカヌバ スモール パピー", kcal:422, om:1, mu:0, gf:0, ch:1, main:"鶏", al:"麦豆蜀米", url:"https://www.eukanuba.jp/", img:"https://www.eukanuba.com/cdn-cgi/image/width=600,height=600,f=auto,quality=90/jp/sites/g/files/fnmzdf6536/files/2025-06/777f40db-cdd5-42b7-9f27-d3cc33d9fe7a.jpeg"},
+  {name:"ユーカヌバ パピー ラム＆ライス", kcal:393, om:1, mu:0, gf:0, ch:1, main:"ラム", al:"羊卵麦豆蜀米", url:"https://www.eukanuba.jp/", img:"https://www.eukanuba.com/cdn-cgi/image/width=600,height=600,f=auto,quality=90/jp/sites/g/files/fnmzdf6536/files/2025-06/f2429d11-3f22-44b8-ba47-b126f822ff15.jpeg"},
+  {name:"ユーカヌバ スモール アダルト", kcal:405, om:1, mu:0, gf:0, ch:1, main:"鶏", al:"麦蜀米", url:"https://www.eukanuba.jp/"},
+  {name:"ユーカヌバ スモール フィット ボディ", kcal:366, om:1, mu:0, gf:0, ch:1, main:"鶏", al:"麦蜀", url:"https://www.eukanuba.jp/"},
+  {name:"ユーカヌバ ミディアム シニア", kcal:375, om:1, mu:0, gf:0, ch:1, main:"鶏", al:"麦蜀", url:"https://www.eukanuba.jp/", img:"https://www.eukanuba.com/cdn-cgi/image/width=600,height=600,f=auto,quality=90/jp/sites/g/files/fnmzdf6536/files/2025-06/c692d172-7e65-4955-a715-8e44c1fd8a61.jpeg"},
+  {name:"ユーカヌバ シニア ラム＆ライス", kcal:377, om:1, mu:0, gf:0, ch:1, main:"ラム", al:"羊卵麦蜀米", url:"https://www.eukanuba.jp/", img:"https://www.eukanuba.com/cdn-cgi/image/width=600,height=600,f=auto,quality=90/jp/sites/g/files/fnmzdf6536/files/2025-06/94a0b458-564d-40db-8f5c-84f1ad0b041e.jpeg"},
+  {name:"ジウィピーク エアドライ ラム", kcal:495, om:1, mu:1, gf:1, ch:0, main:"ラム", al:"羊", img:"https://us.ziwipets.com/cdn/shop/files/ZIWI-Peak-Originals-DogLamb2.5kg-LeftAngle.png?width=533"},
+  {name:"ジウィピーク エアドライ チキン", kcal:500, om:1, mu:1, gf:1, ch:1, main:"チキン", al:"", img:"https://us.ziwipets.com/cdn/shop/files/ZIWI-Peak-Originals-DogChicken454g-LeftAngle.png?width=533"},
+  {name:"ジウィピーク エアドライ マッカロー＆ラム", kcal:450, om:1, mu:1, gf:1, ch:0, main:"マッカロー", al:"羊魚", img:"https://us.ziwipets.com/cdn/shop/files/ZIWI-Peak-Originals-DogMackeral_Lamb454g-LeftAngle.png?width=533"},
+  {name:"ジウィピーク エアドライ ベニソン", kcal:465, om:1, mu:1, gf:1, ch:0, main:"ベニソン", al:"", img:"https://us.ziwipets.com/cdn/shop/files/ZIWI-Peak-Originals-DogVenison2.5kg-LeftAngle.png?width=533"},
+  {name:"ナウ フレッシュ アダルト", kcal:367, om:1, mu:0, gf:1, ch:1, main:"ターキー", kib:"約10-13mm", al:"魚卵乳", url:"https://o.petfoods-japan.com/", img:"https://images.ctfassets.net/sa0sroutfts9/67kdjdScdl6OyTnc2ONClh/222ef42003ed2955db257a6994f7295d/now-fresh-grain-free-recipe-with-turkey-salmon-duck-for-adult-dogs.jpg?w=700"},
+  {name:"ナウ フレッシュ シニア", kcal:332.1, om:1, mu:1, gf:1, ch:1, main:"ターキー", kib:"約10-13mm", al:"魚卵", url:"https://o.petfoods-japan.com/", img:"https://images.ctfassets.net/sa0sroutfts9/1EYPi5fsdtxuP9WhKmWUh7/a7a61147eae61956bb042be583936487/now-fresh-grain-free-recipe-with-turkey-salmon-duck-for-senior-dogs.jpg?w=700"},
+  {name:"ナウ フレッシュ パピー", kcal:376.4, om:1, mu:0, gf:1, ch:1, main:"ターキー", kib:"約10-13mm", al:"魚卵乳", url:"https://o.petfoods-japan.com/", img:"https://images.ctfassets.net/sa0sroutfts9/bZZrm2lpS3qi5AHo2VQRC/29dd2b9a33255ba5e7f70ff5e8577201/now-fresh-puppy-grain-free-recipe-with-turkey-salmon-duck.jpg?w=700"},
+  {name:"アカナ ワイルドコースト レシピ", kcal:344.3, priceKg:2860, om:1, mu:0, gf:0, ch:0, main:"サーモン", al:"豚魚", url:"https://acana.net/collections/dog-foods", img:"https://acana.net/cdn/shop/files/acana_classics_wild_coast_recipe_front_right_2kg_emea_apac_1_1x_560621b9-17bd-431d-99cc-7f13c244e40b.webp?width=533"},
+  {name:"アカナ パピー レシピ", kcal:366, priceKg:3179, om:1, mu:0, gf:1, ch:1, main:"鶏肉", kib:"小粒", al:"魚卵", url:"https://acana.net/collections/dog-foods", img:"https://acana.net/cdn/shop/files/nscanadaemeaapacacanadogpuppyrecipefrontright340g_1_1x_c390394f-3531-4995-ba22-54a2326d6a02.webp?width=533"},
+  {name:"アカナ シニア ドッグ レシピ", kcal:332.5, priceKg:3179, om:1, mu:0, gf:1, ch:1, main:"鶏肉", al:"魚卵", url:"https://acana.net/", img:"https://acana.net/cdn/shop/files/nscanadaemeaapacacanadogseniorrecipefrontright2kg_1_1x_0d687a95-b69a-49e5-8b63-25535c9e2b44.webp?width=533"},
+  {name:"オリジン パピー", kcal:400, priceKg:3740, om:1, mu:0, gf:1, ch:1, main:"鶏肉", al:"魚卵", url:"https://acana.net/", img:"https://apac.orijenpetfoods.com/dw/image/v2/BFDW_PRD/on/demandware.static/-/Sites-orijen-ap-master-catalog/en_AU/dwe2e51e89/2023/PUPPY/ORIJEN%20Puppy%20Front%20Right%2011.4kg%20APAC.png?sw=600"},
+  {name:"オリジン フィット＆トリム", kcal:353, priceKg:3740, om:1, mu:0, gf:1, ch:1, main:"鶏肉", al:"魚卵", url:"https://acana.net/", img:"https://www.orijenpetfoods.com/dw/image/v2/BFDW_PRD/on/demandware.static/-/Sites-orijen-na-master-catalog/en_CA/dwa2919e6f/ORIJEN%20Dog%20Domestic%202022/ORI%20Fit_Trim%20Dog%20Carousel%201000x10002.png?sw=525"},
+  {name:"オリジン シックス フィッシュ", kcal:388, priceKg:3850, om:1, mu:0, gf:1, ch:0, main:"イワシ", al:"魚", url:"https://acana.net/", img:"https://acana.net/cdn/shop/files/orijen_six_fish_dog_front_right_6kg_emea_apac_1_1x_4140518c-c014-4512-9408-b02b106cf982.webp?width=533"},
+  {name:"オリジン シニア", kcal:371, priceKg:3740, om:1, mu:0, gf:1, ch:1, main:"鶏肉", al:"魚卵", url:"https://acana.net/", img:"https://acana.net/cdn/shop/files/nscanadaemeaapacorijenseniordogfrontright6kg_0fb5763c_ba7f_4d62_9fa3_eb4939640231_2_1x_73ba7e20-f81d-429b-8bf4-c008f511f4c8.webp?width=533"},
+  {name:"ゴー！ ソリューションズ カーニボア チキン・ターキー＋ダック", kcal:395.1, om:1, mu:0, gf:1, ch:1, main:"チキン", al:"魚卵", img:"https://images.ctfassets.net/sa0sroutfts9/7rodB5hmkf6YIyu6e2CK0j/99a92b5480fd5225ba39c67ff7472529/go-solutions-carnivore-grain-free-chicken-with-turkey-duck-recipe-for-adult-dogs.png?w=700"},
+  {name:"フィッシュ4ドッグ ファイネスト オーシャンホワイトフィッシュ", kcal:367, priceKg:3153, om:1, mu:0, gf:1, ch:0, main:"オーシャンホワイトフィッシュ", kib:"小粒", al:"魚", img:"https://www.fish4dogs.com/media/catalog/product/cache/d5d12983b1ef234cd43ac2c65efd64d5/p/r/product_dog_finest_whitefish_6kg_1000x1000_1.jpg"},
+  {name:"フィッシュ4ドッグ ファイネスト サーモン", kcal:367, priceKg:3153, om:1, mu:0, gf:1, ch:0, main:"サーモン", kib:"小粒", al:"魚", img:"https://www.fish4dogs.com/media/catalog/product/cache/5c90ce1f9634c6106c3376028f02bfae/p/r/product_dog_finest_salmon_6kg_1000x1000_1.jpg"},
+  {name:"K9ナチュラル フリーズドライ ラム・フィースト", kcal:503, priceKg:15114, om:1, mu:1, gf:1, ch:0, main:"子羊肉", al:"羊", img:"https://www.k9natural.jp/cdn/shop/files/1355-freeze-dried-lamb-feast-500g-1.png?width=533"},
+  {name:"ココグルメ ポーク＆ブロッコリー", kcal:128, priceKg:4158, om:0, mu:0, gf:1, ch:0, main:"豚肉", al:"豚魚", url:"https://coco-gourmet.com/menu", img:"https://coco-mv.cdn-bp.com/articles/429/MYHCUtOlma656Q4h156skT8q42gf37uhl6rrMYUi.jpg"},
+  {name:"ココグルメ フィッシュ＆パンプキン", kcal:104, priceKg:4158, om:1, mu:0, gf:1, ch:0, main:"すけそうだら", al:"魚", url:"https://coco-gourmet.com/menu", img:"https://coco-mv.cdn-bp.com/articles/429/V19aEmqHFh99EwK5UqrDkCg9wugVqS5izOyLXYgQ.png"},
+  {name:"ココグルメ ジビエ＆ビーツ", kcal:104, priceKg:4158, om:1, mu:0, gf:1, ch:0, main:"鹿肉", al:"豚", url:"https://coco-gourmet.com/menu", img:"https://coco-mv.cdn-bp.com/articles/429/K5ulLPykZJXJZhJW1T2asXhfjyEcWtWwKwdy2j3b.jpg"},
+  {name:"ココグルメ ビーフ＆スイートポテト", kcal:102, priceKg:4158, om:1, mu:0, gf:1, ch:1, main:"牛肉", al:"牛豚魚", url:"https://coco-gourmet.com/menu", img:"https://coco.cdn-bp.com/images/202308_renewal/pack/retort_beef.png"},
+  {name:"ココグルメ・ドライ", kcal:346, om:1, mu:0, gf:0, ch:1, main:"鶏肉", al:"魚乳豆蜀米", url:"https://coco-gourmet.com/menu", img:"https://coco.cdn-bp.com/images/202308_renewal/dish/dish_dry.png"},
+  {name:"ペトコトフーズ フレッシュドッグフード ポーク", kcal:122, om:1, mu:0, gf:0, ch:0, main:"豚肉", al:"豚卵豆米", url:"https://shop.petokoto.com/shop/sets/2", img:"https://d2w53g1q050m78.cloudfront.net/shoppetokotocom/ec_assets/f59e440fc52ea39809384107a7f9f4567e1c3a29-original."},
+  {name:"ペトコトフーズ フレッシュドッグフード ビーフ", kcal:158, om:1, mu:0, gf:0, ch:0, main:"牛肉", al:"牛卵米", url:"https://shop.petokoto.com/shop/sets/2", img:"https://d2w53g1q050m78.cloudfront.net/shoppetokotocom/ec_assets/a2ff19d584586857e6a7dadbec555af2daebfa96-original."},
+  {name:"ペトコトフーズ フレッシュドッグフード フィッシュ", kcal:135, om:1, mu:0, gf:1, ch:0, main:"タラ", al:"魚", url:"https://shop.petokoto.com/shop/sets/2", img:"https://d2w53g1q050m78.cloudfront.net/shoppetokotocom/ec_assets/0bb34deb17931d324ed9f043c5b4d8fdce317efb-original."},
+  {name:"ドッグフード工房 馬肉 小粒", kcal:365, priceKg:3829, om:0, mu:0, gf:0, ch:0, main:"馬肉", kib:"小粒", al:"魚卵麦豆米", url:"https://item.rakuten.co.jp/dogfood-koubou/4570060040408/", img:"https://dogfoodkoubou.net/Contents/ProductImages/0/4570060042211_L.jpg"},
+  {name:"ドッグフード工房 鹿肉 小粒", kcal:365, priceKg:5583, om:0, mu:0, gf:0, ch:0, main:"鹿肉", kib:"小粒", al:"魚卵麦豆米", url:"https://item.rakuten.co.jp/dogfood-koubou/4570060040866/", img:"https://dogfoodkoubou.net/Contents/ProductImages/0/4570060042310_L.jpg"},
+  {name:"ドッグフード工房 野菜畑", kcal:360, priceKg:3829, om:0, mu:0, gf:0, ch:1, main:"鶏肉", al:"魚卵麦豆米", url:"https://item.rakuten.co.jp/dogfood-koubou/10000055/", img:"https://dogfoodkoubou.net/Contents/ProductImages/0/4570060042273_L.jpg"},
+  {name:"ブッチ ホワイト・レーベル", kcal:116, priceKg:2062, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"魚豆蜀米", url:"https://butch-japan.co.jp/products/whitelabel2", img:"https://butch-japan.net/cp_tadaima/images/item05_pc@2x.png"},
+  {name:"ブッチ ブルー・レーベル", kcal:116, priceKg:2062, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"魚豆蜀米", url:"https://butch-japan.co.jp/products/bluelabel2", img:"https://butch-japan.co.jp/wp-content/uploads/2017/01/bluelabel_01-1.jpg"},
+  {name:"サクラペットフード 半生フード", kcal:250, priceKg:2035, om:1, mu:0, gf:0, ch:1, main:"生チキン", kib:"小粒", img:"https://sakura-pet.com/lp_media/new_lp/assets/images/sakura-food/img_product01.png"},
+  {name:"サクラペットフード ドライフード", kcal:330, priceKg:2035, om:1, mu:0, gf:0, ch:1, main:"ビーフ", kib:"小粒", al:"牛豚麦蜀米", url:"https://sakura-pet.com/", img:"https://sakura-pet.com/lp_media/new_lp/assets/images/common/img_menu01.png"},
+  {name:"ビューティープロ ドッグ 低脂肪 1歳から", kcal:350, priceKg:1500, om:1, mu:0, gf:0, ch:1, main:"チキンミール", kib:"小粒", al:"魚乳麦蜀米", url:"https://www.npf.co.jp/dog-products/dog-detail/bdl", img:"https://www.npf.co.jp/cms/npf/img/products/dogfood/beautypro_dog/beautypro_dog4_400.png"},
+  {name:"ビューティープロ ドッグ 食物アレルゲンに配慮 1歳から", kcal:360, priceKg:1500, om:1, mu:0, gf:0, ch:0, main:"フィッシュミール", kib:"小粒", al:"魚乳豆蜀米", url:"https://www.npf.co.jp/dog-products/dog-detail/bda", img:"https://www.npf.co.jp/cms/npf/img/products/dogfood/beautypro_dog/beautypro_dog8_400.png"},
+  {name:"ビューティープロ ドッグ パウダフル 成犬用", kcal:380, priceKg:2941, om:1, mu:0, gf:0, ch:1, main:"チキンミール", kib:"小粒", al:"牛魚乳麦豆蜀米", url:"https://www.npf.co.jp/beautypro/dog/powderful/index.html", img:"https://www.npf.co.jp/cms/npf/img/products/dogfood/beautypro_dog_powder/beautypro_dog_powderful_4.jpg"},
+  {name:"カナガンデンタル", kcal:394, priceKg:3619, om:1, mu:0, gf:1, ch:1, main:"ターキー", kib:"約11mm", al:"卵", img:"https://pet.laetitien.co.jp/assets/img/products/dogfood/canagan/detail/dry/CDFTC-D.jpg"},
+  {name:"ネルソンズドッグフード", kcal:365.7, priceKg:2103, om:1, mu:0, gf:1, ch:1, main:"チキン", kib:"1辺約1cm", al:"", url:"https://www.nelsonsdogfood.jp/cart"},
+  {name:"ネルソンズドッグフード 大型犬用", kcal:341.7, priceKg:2103, om:1, mu:1, gf:1, ch:1, main:"チキン", kib:"1辺約1.5cm", al:"", url:"https://www.nelsonsdogfood.jp/cart", img:"https://www.nelsonsdogfood.jp/public/images/default/nelsonsdogfood/lp/2506/itmdtl_nll.jpg"},
+  {name:"ヒトワン 手作りごはん 鶏肉と水菜", kcal:177, priceKg:6111, om:0, mu:0, gf:0, ch:1, main:"鶏肉", al:"卵米", url:"https://hitowan.jp/products/cb_24_101", img:"https://hitowan.jp/cdn/shop/files/bf48a15a03ce51c7bc140f8d60d861de.jpg?width=600"},
+  {name:"ヒトワン 国産ドッグフード フィッシュ", kcal:345, priceKg:4833, om:0, mu:0, gf:1, ch:0, main:"まぐろ", kib:"約7〜9mm", al:"魚豆", url:"https://hitowan.jp/products/katsuo3", img:"https://hitowan.jp/cdn/shop/files/dry_fish_1500.jpg?width=600"},
+  {name:"テイスト オブ ザ ワイルド パシフィックストリーム", kcal:360, om:1, gf:1, ch:0, main:"サーモン", al:"魚", url:"https://www.tasteofthewildpetfood.com/dog/grain-free/pacific-stream-with-smoke-flavored-salmon/", img:"https://www.tasteofthewildpetfood.com/wp-content/uploads/2025/01/pacific-stream-canine-bag-front-031926.png"},
+  {name:"テイスト オブ ザ ワイルド シエラマウンテン", kcal:361.1, om:1, gf:1, ch:0, main:"ラム", al:"羊卵", url:"https://www.tasteofthewildpetfood.com/dog/grain-free/sierra-mountain-with-roasted-lamb/", img:"https://www.tasteofthewildpetfood.com/wp-content/uploads/2025/01/sierra-mountain-canine-recipe-bag-front-030326.png"},
+  {name:"テイスト オブ ザ ワイルド ハイプレーリー パピー", kcal:365.6, om:1, gf:1, main:"バイソン", kib:"小粒", al:"牛羊魚卵", url:"https://officialstore.tasteofthewild.jp/en/products/high-prairie-puppy", img:"https://www.tasteofthewildpetfood.com/wp-content/uploads/2025/01/high-prairie-puppy-roasted-bison-venison-bag-front-021926.png"},
+  {name:"テイスト オブ ザ ワイルド パシフィックストリーム ウェット", kcal:92.4, om:1, gf:1, main:"サーモン", al:"魚卵", url:"https://www.tasteofthewildpetfood.com/dog/grain-free/pacific-stream-with-salmon-gravy/", img:"https://www.tasteofthewildpetfood.com/wp-content/uploads/2025/01/pacific-stream-can-canine-formula.webp"},
+  {name:"ソリッドゴールド フントフラッケン", kcal:341, om:1, mu:0, gf:0, ch:1, main:"ラム", al:"羊魚卵米", url:"https://solidgoldpet.com/products/hund-n-flocken-dry-dog-food", img:"https://solidgoldpet.com/cdn/shop/files/093766002081_SG_DryDog_HundNFlocken_EverydayNutrition_Lamb_24lb_14024-B-4_Front.png?width=533"},
+  {name:"ソリッドゴールド マイティミニ ビーフ ドライ", kcal:325, al:"牛魚卵", url:"https://solidgoldpet.com/products/mighty-mini-dry-dog-food", img:"https://solidgoldpet.com/cdn/shop/files/093766000216_SG_DryDog_MightyMini_Beef_4lb_Front-1200x1200-28e5ebb.png?width=533"},
+  {name:"ソリッドゴールド マイティミニ チキン ウェット", kcal:87.8, al:"卵", url:"https://solidgoldpet.com/products/mighty-mini-chicken-for-small-dogs", img:"https://solidgoldpet.com/cdn/shop/files/093766322035_SG_WetDog_Cups_ToySmallBreed_Chicken_3-5oz_32203-C-5_Front.png?width=533"},
+  {name:"アボ・ダーム オリジナル チキンミール＆玄米", kcal:345, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"魚米", url:"https://avodermnatural.com/products/adult-chicken-meal-brown-rice-formula/", img:"https://avodermnatural.com/wp-content/uploads/2020/12/24-11094_AV_300600637_CORE_ChickenRice30lb_Back-700x700.jpg"},
+  {name:"アボ・ダーム オリジナル ラムミール＆玄米", kcal:345, om:1, mu:0, gf:0, ch:1, main:"ラム", al:"羊魚米", url:"https://avodermnatural.com/products/original-lamb-meal-brown-rice-formula/", img:"https://avodermnatural.com/wp-content/uploads/2020/12/AVO-DG-DRY-LMB-RICE-4.4LB_Front-600x600.jpg"},
+  {name:"アボ・ダーム シニア チキンミール＆玄米", kcal:321, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"魚米", url:"https://avodermnatural.com/products/senior-chicken-meal-brown-rice-formula/", img:"https://avodermnatural.com/wp-content/uploads/2020/12/CORE-Senior-500x500.jpg"},
+  {name:"アボ・ダーム スモールブリード ラム", kcal:355, om:1, mu:0, gf:1, ch:1, main:"ラム", al:"羊", url:"https://avodermnatural.com/products/small-breed-revolving-menu-lamb-recipe/", img:"https://avodermnatural.com/wp-content/uploads/2020/12/ADV_SensitiveSupport_SmallBreed_Lamb_4lb_Bag_BACK-700x700.jpg"},
+  {name:"アボ・ダーム トリプルプロテイン", kcal:338, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"羊魚米", url:"https://avodermnatural.com/products/triple-protein-meal-formula/", img:"https://avodermnatural.com/wp-content/uploads/2020/12/24_AVO-300600635-BAG-AVO-DG-DRY-TRPL-ML-PROTN-30LB-Back-400x400.jpg"},
+  {name:"ハロー ホリスティック グレインフリー チキン＆スイートポテト 小型犬用", kcal:381.1, om:1, mu:0, gf:1, ch:1, main:"チキン", al:"豚乳", url:"https://www.halopets.com/products/halo-holistic-grain-free-chicken-and-sweet-potato?variant=41047909630092", img:"https://halopets.com/cdn/shop/products/745158576037_MAIN_750x.jpg"},
+  {name:"ハロー ホリスティック グレインフリー チキン＆スイートポテト 成犬用", kcal:367.3, om:1, mu:0, gf:1, ch:1, main:"チキン", al:"豚乳", url:"https://www.halopets.com/products/halo-holistic-grain-free-chicken-and-sweet-potato-1?variant=41048090935436", img:"https://halopets.com/cdn/shop/products/745158591030_MAIN_750x.jpg"},
+  {name:"ハロー 小型犬用 ヘルシーウェイト サーモン＆ホワイトフィッシュ", kcal:370.7, om:1, mu:0, gf:1, ch:0, main:"サーモン", al:"豚魚乳", url:"https://www.halopets.com/products/halo-holistic-small-breed-dog-grain-free-healthy-weight-wild-caught-salmon-whitefish-recipe?variant=41407548129420", img:"https://halopets.com/cdn/shop/products/SBGFSalmon-1_750x.jpg"},
+  {name:"ピュアラックス エリートニュートリション ラム＆チックピー", kcal:366, om:1, gf:1, ch:0, main:"ラム", al:"羊", url:"https://pureluxepetfoodstore.com/products/adult-lamb-dog", img:"https://pureluxepetfood.com/wp-content/uploads/2017/03/dFront_Lamb.png"},
+  {name:"ピュアラックス エリートニュートリション サーモン＆スイートポテト", kcal:370, om:1, main:"サーモン", al:"魚", url:"https://pureluxepetfoodstore.com/products/adult-salmon-dog", img:"https://pureluxepetfood.com/wp-content/uploads/2017/03/dFront_Salmon.png"},
+  {name:"ピュアラックス ヘルシーウェイト", kcal:350, om:1, gf:1, ch:1, main:"ターキー", al:"魚", url:"https://www.pureluxe.jp/", img:"https://pureluxepetfood.com/wp-content/uploads/2017/03/dFront_Healthy-Weight.png"},
+  {name:"ピュアラックス ヘルシーアクティビティ", kcal:384, om:1, mu:0, gf:1, ch:1, main:"ターキー", al:"魚", url:"https://pureluxepetfoodstore.com/products/healthy-activity-dog", img:"https://pureluxepetfood.com/wp-content/uploads/2017/03/dFront_Healthy-Dog.png"},
+  {name:"ピュアラックス パピー", kcal:382, om:1, mu:0, gf:1, ch:1, main:"ターキー", al:"魚", url:"https://www.pureluxe.jp/"},
+  {name:"ワイソン アダルト", kcal:374, priceKg:2508, ch:1, main:"チキン", al:"乳米", url:"https://www.wysong.net/products/adult", img:"https://www.wysong.net/cdn/shop/files/085835980000.png?width=533"},
+  {name:"ワイソン シナーゴン", kcal:364, om:1, gf:0, ch:1, main:"チキン", al:"乳米", url:"https://www.wysong.net/products/synorgon", img:"https://www.wysong.net/cdn/shop/products/085835980062_w.png?width=533"},
+  {name:"ワイソン シニア", kcal:369, priceKg:1254, ch:1, main:"ターキー", al:"乳米", url:"https://www.wysong.net/products/senior", img:"https://www.wysong.net/cdn/shop/products/085835980048_w.png?width=533"},
+  {name:"テラカニス カニレオ ビーフ", kcal:363, om:1, mu:0, gf:1, ch:0, main:"牛肉", kib:"8mm", al:"牛", url:"https://www.terracanis.com/en-nl/dog-food/dry-food/", img:"https://www.terracanis.com/media/2a/ea/3a/1751981031/155210_TC_Canireo_Beef_1kg_Print.png"},
+  {name:"テラカニス カニレオ チキン", kcal:368, om:1, mu:0, gf:1, ch:1, main:"チキン", kib:"8mm", al:"", url:"https://www.terracanis.com/en-nl/dog-food/dry-food/", img:"https://www.terracanis.com/media/5a/71/d5/1751980650/155410_TC_Canireo_Chicken_1kg_Print.png"},
+  {name:"テラカニス カニレオ ゲーム", kcal:365, om:1, mu:0, gf:1, ch:0, main:"鹿肉", kib:"8mm", al:"", url:"https://www.terracanis.com/en-eu/dry-food-game-1553.html", img:"https://www.terracanis.com/media/e3/7c/88/1751981421/155310_TC_Canireo_Game_1kg_Print.png"},
+  {name:"ベルカンド アダルト ディナー", kcal:348, om:1, mu:0, gf:0, main:"家禽", al:"魚蜀米", url:"https://www.belcando.com/belcando-adult-dinner", img:"https://d23dsm0lnesl7r.cloudfront.net/media/39/40/c9/1778227344/bb-classic-adult-dinner-1kg-front.jpg"},
+  {name:"ベルカンド マスタークラフト フレッシュビーフ", kcal:372, om:1, mu:0, gf:1, ch:0, main:"牛肉", al:"牛", url:"https://www.belcando.com/belcando-mastercraft-fresh-beef-0.5-kg", img:"https://d23dsm0lnesl7r.cloudfront.net/media/e5/34/3b/1741344965/bbmc-beef-500g-front.jpg"},
+  {name:"ナチュラルバランス リザーブ ダック＆ポテト", kcal:343, priceKg:3438, om:1, mu:0, gf:1, ch:0, main:"ダック", al:"", url:"https://www.naturalbalanceinc.com/dog-recipes/dry/limited-ingredient-reserve/reserve-grain-free-duck-potato-recipe", img:"https://www.naturalbalanceinc.com/wp-content/uploads/assets/2363301461/medium/723633014618_Natural-Balance_LI-Reserve_Dog-Dry_Q_Duck-Potato_22lb_01_Web.webp"},
+  {name:"プレイアーデン 100％有機 ドイツ牛", kcal:104, priceKg:4290, om:0, mu:0, gf:1, ch:0, main:"牛肉", url:"https://www.plaiaden.com/c/teiki/regular_purchase_dog", img:"https://www.plaiaden.com/net_asset/img/lp_img/regular_purchase/pct-lecker-box01.png"},
+  {name:"プレイアーデン 100％有機 チキン", kcal:102, priceKg:4290, om:0, mu:0, gf:0, ch:1, main:"鶏肉", al:"米", url:"https://www.plaiaden.com/c/dogfood/d-wetfood/bio-wetfood/bio-huhn/bio-huhn-01", img:"https://www.plaiaden.com/net_asset/img/lp_img/regular_purchase/pct-lecker-box02.png"},
+  {name:"プレイアーデン 100％有機 七面鳥", kcal:100, priceKg:4290, om:0, mu:0, gf:1, ch:0, main:"七面鳥", al:"", url:"https://www.plaiaden.com/c/dogfood/d-wetfood/bio-wetfood/bio-pute", img:"https://www.plaiaden.com/net_asset/img/lp_img/regular_purchase/pct-lecker-box03.png"},
+  {name:"プレイアーデン 100％有機 ドイツ豚", kcal:109, priceKg:4290, om:0, mu:0, gf:0, ch:0, main:"豚肉", al:"豚", url:"https://www.plaiaden.com/c/dogfood/d-wetfood/bio-wetfood/bio-schwein/bio-schwein-01", img:"https://www.plaiaden.com/net_asset/img/lp_img/regular_purchase/pct-lecker-box04.png"},
+  {name:"プレイアーデン 100％Natur ドイツ馬", kcal:125, priceKg:6490, om:0, mu:0, gf:1, ch:0, main:"馬肉", al:"", url:"https://www.plaiaden.com/c/dogfood/d-wetfood/natur/pferd/pferd-01", img:"https://www.plaiaden.jp/img/recipe/dogfood10.png"},
+  {name:"プレイアーデン 100％Natur ドイツ鱒", kcal:115, priceKg:4290, om:1, mu:0, gf:1, ch:0, main:"鱒", al:"魚", url:"https://www.plaiaden.com/c/dogfood/d-wetfood/natur/trout/forelle", img:"https://www.plaiaden.com/net_asset/img/lp_img/regular_purchase/pct-lecker-box05.png"},
+  {name:"プレイアーデン 100％Wild 贅沢ジビエ 野鹿", kcal:114, priceKg:5390, om:0, mu:0, gf:1, ch:0, main:"鹿肉", al:"", url:"https://www.plaiaden.com/c/dogfood/d-wetfood/wild/hirsch/hirsch-01", img:"https://www.plaiaden.jp/img/recipe/dogfood05.png"},
+  {name:"プレイアーデン 100％Wild 贅沢ジビエ 野うさぎ", kcal:107, priceKg:4290, om:0, mu:0, gf:1, ch:0, main:"うさぎ肉", al:"", url:"https://www.plaiaden.com/c/dogfood/d-wetfood/wild/kaninchen/kaninchen-01", img:"https://www.plaiaden.com/net_asset/img/lp_img/regular_purchase/pct-lecker-box06.png"},
+  {name:"ヘルマン クラシック Bioチキンと米", kcal:129, om:1, mu:0, gf:0, ch:1, main:"鶏肉", al:"米", url:"https://herrmanns-bio.com"},
+  {name:"ヘルマン クラシック Bioビーフとソバの実", kcal:93, om:1, mu:0, gf:1, ch:0, main:"牛肉", al:"牛", url:"https://herrmanns-bio.com", img:"https://images.herrmanns-manufaktur.com/media/w/350/h/350/catalog/product/8/6/7/f/867f922623a87224f7c725bc024eb7f260dc6d9c_HM24013_01_HM_D0100_400_1_1000px_SHD.jpg"},
+  {name:"ヘルマン セレクション Bioビーフとニンジン", kcal:127.9, om:1, mu:0, gf:1, ch:0, main:"牛肉", al:"牛", url:"https://herrmanns-bio.com", img:"https://images.herrmanns-manufaktur.com/media/w/350/h/350/catalog/product/8/d/7/f/8d7f504ea85f938e17b0437ca258c5401835a485_HM2411_04_Hund_NF_400g_Selection_Adult_Bio_Rind_mit_Karotten_und_Amaranth_1000px.jpg"},
+  {name:"メディコートアドバンス アレルゲンカット 魚＆お米 子いぬ", kcal:350, om:1, mu:0, gf:0, ch:0, main:"魚", al:"魚米", url:"https://www.petline.co.jp/dog/MCA/U0120/", img:"https://www.petlineonline.com/img/goods/L/U0120.jpg"},
+  {name:"メディコートアドバンス アレルゲンカット 魚＆お米 1歳から", kcal:350, om:1, mu:0, gf:0, ch:0, main:"魚", al:"魚米", url:"https://www.petline.co.jp/dog/MCA/U0124/", img:"https://www.petlineonline.com/img/goods/L/U0124.jpg"},
+  {name:"メディコートアドバンス アレルゲンカット 魚＆お米 11歳から", kcal:345, om:1, mu:0, gf:0, ch:0, main:"魚", al:"魚米", url:"https://www.petline.co.jp/dog/MCA/U0130/", img:"https://www.petlineonline.com/img/goods/L/U0130.jpg"},
+  {name:"メディコートアドバンス アレルゲンカット 魚＆えんどう豆たんぱく 1歳から", kcal:340, om:1, mu:0, gf:0, ch:0, main:"えんどう豆", al:"魚蜀", url:"https://www.petline.co.jp/dog/MCA/U0135/", img:"https://www.petlineonline.com/img/goods/L/U0135.jpg"},
+  {name:"メディコートアドバンス アレルゲンカット 魚＆えんどう豆たんぱく 11歳から", kcal:355, om:1, mu:0, gf:0, ch:0, main:"えんどう豆", al:"魚蜀", url:"https://www.petline.co.jp/dog/MCA/U0137/", img:"https://www.petlineonline.com/img/goods/L/U0137.jpg"},
+  {name:"メディコートアドバンス アレルゲンカット 魚＆お米 1歳から 低脂肪", kcal:315, om:1, mu:0, gf:0, ch:0, main:"魚", al:"魚米", url:"https://www.petline.co.jp/dog/MCA/U0127/", img:"https://www.petlineonline.com/img/goods/L/U0127.jpg"},
+  {name:"プロフェッショナル・バランス エクストラケア アレルゲンケア＆pHコントロール 1歳から", kcal:355, om:1, mu:0, gf:0, ch:0, main:"魚", al:"魚米", url:"https://www.petline.co.jp/pb/dog/lineup/", img:"https://www.petline.co.jp/pb/assets/img/lineup/dog/b-allergen1-img01.png"},
+  {name:"プロフェッショナル・バランス エクストラケア アレルゲンケア＆pHコントロール 11歳から", kcal:355, om:1, mu:0, gf:0, ch:0, main:"魚", al:"魚米", url:"https://www.petline.co.jp/pb/dog/lineup/", img:"https://www.petline.co.jp/pb/assets/img/lineup/dog/b-allergen2-img01.png"},
+  {name:"プロフェッショナル・バランス エクストラケア アレルゲンケア＆pHコントロール 体重管理用", kcal:315, om:1, mu:0, gf:0, ch:0, main:"魚", al:"魚米", url:"https://www.petline.co.jp/pb/dog/lineup/", img:"https://www.petline.co.jp/pb/assets/img/lineup/dog/b-allergen3-img01.png"},
+  {name:"プロフェッショナル・バランス エクストラケア 腎臓・心臓の健康維持 スタンダードタイプ", kcal:365, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"スタンダード", al:"魚麦豆蜀", url:"https://www.petline.co.jp/pb/dog/lineup/", img:"https://www.petline.co.jp/pb/assets/img/lineup/dog/b-pfb6-img01.png"},
+  {name:"プロフェッショナル・バランス エクストラケア 腎臓・心臓の健康維持 超小粒タイプ", kcal:395, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"超小粒", al:"魚麦豆蜀", url:"https://www.petline.co.jp/pb/dog/lineup/", img:"https://www.petline.co.jp/pb/assets/img/lineup/dog/b-pfb26-img01.png"},
+  {name:"プロフェッショナル・バランス 超小粒 1歳から", kcal:380, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"超小粒", al:"魚麦豆蜀", url:"https://www.petline.co.jp/pb/dog/lineup/", img:"https://www.petline.co.jp/pb/assets/img/lineup/dog/b-pfb22-img01.png"},
+  {name:"コンボ ドッグ 超小粒", kcal:310, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"超小粒", al:"牛豚魚乳麦豆蜀米", url:"https://www.npf.co.jp/feeding_amount/combo_dog_dry"},
+  {name:"コンボ ドッグ ゴロッとビーフ入り", kcal:300, om:0, mu:0, gf:0, ch:1, main:"チキン", al:"牛豚魚乳麦豆蜀米", url:"https://www.npf.co.jp/feeding_amount/combo_dog_dry"},
+  {name:"コンボ ドッグ まろやかチーズ入り", kcal:300, om:0, mu:0, gf:0, ch:1, main:"チキン", al:"牛豚魚乳麦豆蜀米", url:"https://www.npf.co.jp/feeding_amount/combo_dog_dry"},
+  {name:"コンボ ドッグ ダブルお肉入り", kcal:300, om:0, mu:0, gf:0, ch:1, main:"チキン", al:"牛豚魚乳麦豆蜀米", url:"https://www.npf.co.jp/feeding_amount/combo_dog_dry"},
+  {name:"コンボ ドッグ やわらかキャベツ入り", kcal:300, om:0, mu:0, gf:0, ch:1, main:"チキン", al:"牛豚魚乳麦豆蜀米", url:"https://www.npf.co.jp/feeding_amount/combo_dog_dry"},
+  {name:"コンボ ドッグ 11歳以上", kcal:290, om:0, mu:0, gf:0, ch:1, main:"チキン", al:"牛豚魚乳麦豆蜀米", url:"https://www.npf.co.jp/feeding_amount/combo_dog_dry"},
+  {name:"コンボ ドッグ 低脂肪", kcal:290, om:0, mu:0, gf:0, ch:1, main:"チキン", al:"牛豚魚乳麦豆蜀米", url:"https://www.npf.co.jp/feeding_amount/combo_dog_dry"},
+  {name:"コンボ ドッグ 低脂肪 7歳以上", kcal:290, om:0, mu:0, gf:0, ch:1, main:"チキン", al:"牛豚魚乳麦豆蜀米", url:"https://www.npf.co.jp/feeding_amount/combo_dog_dry"},
+  {name:"コンボ ドッグ 低脂肪 11歳以上", kcal:290, om:0, mu:0, gf:0, ch:1, main:"チキン", al:"牛豚魚乳麦豆蜀米", url:"https://www.npf.co.jp/feeding_amount/combo_dog_dry"},
+  {name:"コンボ ドッグ もっちりふっくら 15歳以上", kcal:250, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒", al:"牛魚乳麦豆蜀", url:"https://www.npf.co.jp/feeding_amount/combo_dog_semi_moist"},
+  {name:"コンボ ドッグ もっちりふっくら 国産チキン・しっとりビーフ添え", kcal:260, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒", al:"牛魚乳麦豆蜀", url:"https://www.npf.co.jp/feeding_amount/combo_dog_semi_moist"},
+  {name:"コンボ ドッグ もっちりふっくら 11歳以上", kcal:260, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒", al:"牛魚乳麦豆蜀", url:"https://www.npf.co.jp/feeding_amount/combo_dog_semi_moist"},
+  {name:"コンボ ドッグ もっちりふっくら うまみビーフ・もっちりチーズ添え", kcal:260, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒", al:"牛魚乳麦豆蜀", url:"https://www.npf.co.jp/feeding_amount/combo_dog_semi_moist"},
+  {name:"コンボ ドッグ もっちりふっくら 免疫力の維持", kcal:260, om:0, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒", al:"牛魚乳麦豆蜀", url:"https://www.npf.co.jp/feeding_amount/combo_dog_semi_moist"},
+  {name:"グラン・デリ カリカリ仕立て 成犬用 彩り野菜入りセレクト", kcal:355, priceKg:997, om:0, mu:0, gf:0, ch:1, main:"チキンミール", kib:"小粒", al:"牛豚魚乳麦豆蜀", url:"https://d-unicharm.jp/product/catalog/s/higher/n/90/t/category/ic/61/ca/gran-deli01", img:"https://jp.unicharmpet.com/content/dam/sites/jp_unicharmpet_com/pet/products-dog/gran_deli/4520699623886.png"},
+  {name:"ロイヤルカナン シーズー 成犬～高齢犬用", kcal:400, priceKg:2676, al:"魚麦豆米", img:"https://marspetcareaprimocdn.petcare.global/327ab018-d367-4af0-b929-b3910054a562/327ab018-d367-4af0-b929-b3910054a562_DownloadAsJpg.jpg"},
+  {name:"ロイヤルカナン ミニチュア シュナウザー 成犬～高齢犬用", kcal:362, priceKg:2676, img:"https://cdn.royalcanin-weshare-online.io/ZlZMoXgBBKJuub5qUard/v17/jp-spt-2220-miniature-schnauzer-adult-pkg-1"},
   {name:"ロイヤルカナン キャバリア キング チャールズ 成犬～高齢犬用", kcal:375, priceKg:2676},
-  {name:"ロイヤルカナン ジャック ラッセル テリア 成犬～高齢犬用", kcal:395, priceKg:2260},
-  {name:"ロイヤルカナン ミニ ダーマコンフォート", kcal:401, priceKg:2612, om:1, mu:0, gf:0, ch:1, main:"植物性分離タンパク"},
-  {name:"ロイヤルカナン ミニ ライト ウェイト ケア", kcal:323, priceKg:2612, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ロイヤルカナン ミニ ステアライズド", kcal:345, priceKg:2612},
-  {name:"ロイヤルカナン ミディアム アダルト", kcal:384, priceKg:1994},
-  {name:"ロイヤルカナン ミディアム パピー", kcal:413, priceKg:2115},
-  {name:"ロイヤルカナン ミニ パピー ウェット", kcal:100, om:1, mu:0, gf:0, ch:1, main:"チキン"},
-  {name:"ロイヤルカナン ミニ アダルト ウェット", kcal:93},
-  {name:"ヒルズ サイエンス・ダイエット アダルト 中粒 成犬用 チキン", kcal:374, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"中粒"},
-  {name:"ヒルズ サイエンス・ダイエット シニア 小型犬用 高齢犬用 チキン", kcal:363, priceKg:1349, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"超小粒・小粒"},
-  {name:"ヒルズ サイエンス・ダイエット アダルト ライト 中粒 チキン", kcal:312, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"中粒"},
-  {name:"ヒルズ サイエンス・ダイエット 減量サポート 中粒", kcal:315, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"中粒"},
-  {name:"ユーカヌバ ラージ パピー", kcal:378, om:1, mu:0, gf:0, ch:1, main:"鶏"},
-  {name:"ユーカヌバ プレミアム パフォーマンス 26/16 エクササイズ", kcal:392, om:1, mu:0, gf:0, ch:1, main:"鶏"},
-  {name:"ユーカヌバ プレミアム パフォーマンス 30/28 ワーク", kcal:456, om:1, mu:0, gf:0, ch:1, main:"鶏"},
-  {name:"ニュートロ シュプレモ 草原のレシピ チキン", kcal:360, priceKg:2846, om:1, mu:0, gf:1, ch:1, main:"チキン"},
-  {name:"ニュートロ シュプレモ 牧場のレシピ ビーフ", kcal:365, priceKg:2846, om:1, mu:0, gf:1, ch:1, main:"ビーフ"},
-  {name:"ニュートロ シュプレモ プレミアムブレンド チキン", kcal:360, priceKg:3331, om:1, mu:0, gf:1, ch:1, main:"チキン"},
-  {name:"ニュートロ シュプレモ プレミアムブレンド ビーフ", kcal:365, priceKg:3331, om:1, mu:0, gf:1, ch:1, main:"ビーフ"},
-  {name:"ニュートロ シュプレモ プレミアムブレンド ラム", kcal:365, priceKg:3331, om:1, mu:0, gf:1, ch:1, main:"ラム"},
-  {name:"ニュートロ シュプレモ エイジングケア 超小型犬～小型犬用", kcal:360, priceKg:2411, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒"},
-  {name:"ニュートロ シュプレモ 体重管理用 全犬種用", kcal:335},
-  {name:"K9ナチュラル ビーフ・フィースト", kcal:490, priceKg:15114, om:1, mu:1, gf:1, ch:0, main:"牛肉"},
-  {name:"K9ナチュラル チキン・フィースト", kcal:465, priceKg:15114, om:1, mu:1, gf:1, ch:1, main:"鶏肉"},
-  {name:"K9ナチュラル ラム＆キングサーモン・フィースト", kcal:515, priceKg:15114, om:1, mu:1, gf:1, ch:0, main:"子羊肉"},
-  {name:"K9ナチュラル ビーフ＆ホキ・フィースト", kcal:484, priceKg:15114, om:1, mu:1, gf:1, ch:0, main:"牛肉"},
-  {name:"K9ナチュラル ラム＆ベニソン・フィースト", kcal:503, priceKg:15114, om:1, mu:1, gf:1, ch:0, main:"子羊肉"},
-  {name:"K9ナチュラル プレミアム缶 ラム", kcal:119, priceKg:3753, om:1, mu:1, gf:1, ch:0, main:"子羊肉"},
-  {name:"K9ナチュラル プレミアム缶 ビーフ", kcal:119, priceKg:3753, om:1, mu:1, gf:1, ch:0, main:"牛肉"},
-  {name:"K9ナチュラル プレミアム缶 チキン", kcal:104.5, priceKg:3753, om:1, mu:1, gf:1, ch:1, main:"鶏肉"},
-  {name:"K9ナチュラル プレミアム缶 ビーフ＆ホキ", kcal:117, priceKg:3753, om:1, mu:1, gf:1, ch:0, main:"牛肉"},
-  {name:"K9ナチュラル プレミアム缶 ラム＆キングサーモン", kcal:122.5, priceKg:3753, om:1, mu:1, gf:1, ch:0, main:"子羊肉"},
-  {name:"オリジン レジオナルレッド", kcal:386, priceKg:3960, om:1, mu:0, gf:1, ch:0, main:"牛肉"},
-  {name:"オリジン ツンドラ", kcal:386, priceKg:4565, om:1, mu:0, gf:1, ch:0, main:"ラム"},
-  {name:"カナガン ドッグフード サーモン", kcal:380, gf:1, main:"サーモン"},
-  {name:"ヒトワン フリーズドライ ラム＆キングサーモン", kcal:553, priceKg:25800, om:1, mu:1, gf:1, ch:0, main:"子羊肉", kib:"約1cm"}
+  {name:"ロイヤルカナン ジャック ラッセル テリア 成犬～高齢犬用", kcal:395, priceKg:2260, al:"豚魚麦豆蜀米"},
+  {name:"ロイヤルカナン ミニ ダーマコンフォート", kcal:401, priceKg:2612, om:1, mu:0, gf:0, ch:1, main:"植物性分離タンパク", al:"麦豆蜀米", url:"https://www.royalcanin.com/jp-shop/dogs/products/retail-products/mini-dermacomfort-2441", img:"https://cdn.royalcanin-weshare-online.io/Nec-N4EBaPOZra8qHtwN/v11/jp-spt-2441-mini-dermacomfort-pkg-1-2022"},
+  {name:"ロイヤルカナン ミニ ライト ウェイト ケア", kcal:323, priceKg:2612, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"豚豆蜀米", url:"https://www.royalcanin.com/jp-shop/dogs/products/retail-products/mini-light-weight-care-3018", img:"https://marspetcareaprimocdn.petcare.global/1450b085-6e20-4fbb-8a56-b1ef0012e432/1450b085-6e20-4fbb-8a56-b1ef0012e432_DownloadAsJpg.jpg"},
+  {name:"ロイヤルカナン ミニ ステアライズド", kcal:345, priceKg:2612, al:"豚麦豆蜀", url:"https://www.royalcanin.com/jp-shop/dogs/products/retail-products/mini-sterilised-3185", img:"https://marspetcareaprimocdn.petcare.global/21ec946e-7389-4600-a7bf-b38300b37623/21ec946e-7389-4600-a7bf-b38300b37623_DownloadAsJpg.jpg"},
+  {name:"ロイヤルカナン ミディアム アダルト", kcal:384, priceKg:1994, url:"https://www.royalcanin.com/jp/dogs/products/retail-products/medium-adult-3004"},
+  {name:"ロイヤルカナン ミディアム パピー", kcal:413, priceKg:2115, al:"麦豆蜀米", url:"https://www.royalcanin.com/ae/dogs/products/retail-products/medium-puppy-3003"},
+  {name:"ロイヤルカナン ミニ パピー ウェット", kcal:100, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"豚蜀米", url:"https://www.royalcanin.com/jp/dogs/products/retail-products/mini-puppy---pouch-1099"},
+  {name:"ロイヤルカナン ミニ アダルト ウェット", kcal:93, al:"豚麦蜀", url:"https://www.royalcanin.com/mt/dogs/products/retail-products/mini-adult-1096", img:"https://cdn.royalcanin-weshare-online.io/SkDq0pMBRYZmsWpczkHR/v7/jp-spt-1096-mini-adult-pkg-1-2024"},
+  {name:"ヒルズ サイエンス・ダイエット アダルト 中粒 成犬用 チキン", kcal:374, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"中粒", url:"https://item.rakuten.co.jp/hills-pet/52742014838/", img:"https://pxmshare.colgatepalmolive.com/PNG_500/X0D1mlmIsdRc69cW79iEw.png"},
+  {name:"ヒルズ サイエンス・ダイエット シニア 小型犬用 高齢犬用 チキン", kcal:363, priceKg:1349, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"超小粒・小粒", img:"https://pxmshare.colgatepalmolive.com/PNG_500/-YGBhWPCzfNr7cZsz-4dY.png"},
+  {name:"ヒルズ サイエンス・ダイエット アダルト ライト 中粒 チキン", kcal:312, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"中粒", img:"https://pxmshare.colgatepalmolive.com/PNG_500/Rq94DIa5FBrRmK7gVfOV-.png"},
+  {name:"ヒルズ サイエンス・ダイエット 減量サポート 中粒", kcal:315, om:1, mu:0, gf:0, ch:1, main:"トリ肉", kib:"中粒", img:"https://www.hills.co.jp/content/dam/pim/hills/ja_jp/sd/bag/603666/603666-front-packshot-ec3_p6g7npbhfmnq25buh.png"},
+  {name:"ユーカヌバ ラージ パピー", kcal:378, om:1, mu:0, gf:0, ch:1, main:"鶏", al:"麦豆蜀米", url:"https://www.eukanuba.jp/", img:"https://www.eukanuba.com/cdn-cgi/image/width=600,height=600,f=auto,quality=90/jp/sites/g/files/fnmzdf6536/files/2025-04/eukanuba-puppy-large-breed-facing-en-sp.png"},
+  {name:"ユーカヌバ プレミアム パフォーマンス 26/16 エクササイズ", kcal:392, om:1, mu:0, gf:0, ch:1, main:"鶏", al:"麦豆蜀米", url:"https://www.eukanuba.jp/"},
+  {name:"ユーカヌバ プレミアム パフォーマンス 30/28 ワーク", kcal:456, om:1, mu:0, gf:0, ch:1, main:"鶏", al:"麦豆蜀米", url:"https://www.eukanuba.jp/"},
+  {name:"ニュートロ シュプレモ 草原のレシピ チキン", kcal:360, priceKg:2846, om:1, mu:0, gf:1, ch:1, main:"チキン", al:"羊", url:"https://nutro.jp/collections/nt_d_sp/products/supremo_d_adult_toy_grainfree_chicken", img:"https://nutro.jp/cdn/shop/files/NS202_0e99420a-f1fc-432b-add0-7c7bfbf27863.png?width=533"},
+  {name:"ニュートロ シュプレモ 牧場のレシピ ビーフ", kcal:365, priceKg:2846, om:1, mu:0, gf:1, ch:1, main:"ビーフ", al:"牛豚羊", url:"https://nutro.jp/collections/nt_d_sp/products/supremo_d_adult_toy_grainfree_beef", img:"https://store.nutro.jp/cdn/shop/files/NS206_f65de1bb-9f23-4eed-9147-15669f89eb00.png?width=533"},
+  {name:"ニュートロ シュプレモ プレミアムブレンド チキン", kcal:360, priceKg:3331, om:1, mu:0, gf:1, ch:1, main:"チキン", al:"羊", url:"https://nutro.jp/collections/nt_d_sp/products/supremo_d_adult_toy_premium_chicken", img:"https://store.nutro.jp/cdn/shop/files/NS302_f55a3934-4bc5-487a-ac64-6efdd10bf596.png?width=533"},
+  {name:"ニュートロ シュプレモ プレミアムブレンド ビーフ", kcal:365, priceKg:3331, om:1, mu:0, gf:1, ch:1, main:"ビーフ", al:"牛豚羊", url:"https://nutro.jp/collections/nt_d_sp/products/supremo_d_adult_toy_premium_beef", img:"https://store.nutro.jp/cdn/shop/files/NS306_7bc19e5f-4a9a-4c8b-9e3c-0ec6642174bb.png?width=533"},
+  {name:"ニュートロ シュプレモ プレミアムブレンド ラム", kcal:365, priceKg:3331, om:1, mu:0, gf:1, ch:1, main:"ラム", url:"https://nutro.jp/collections/nt_d_sp/products/supremo_d_adult_toy_premium_lamb", img:"https://store.nutro.jp/cdn/shop/files/NS310_2062bd34-cd85-4867-8ddb-1bf1bb42ce70.png?width=533"},
+  {name:"ニュートロ シュプレモ エイジングケア 超小型犬～小型犬用", kcal:360, priceKg:2411, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒", url:"https://nutro.jp/collections/nt_d_sp/products/supremo_d_senior_toy", img:"https://store.nutro.jp/cdn/shop/files/NS111_e8f4e849-048e-4852-b8b0-2a3133e47dc3.png?width=533"},
+  {name:"ニュートロ シュプレモ 体重管理用 全犬種用", kcal:335, url:"https://nutro.jp/collections/nt_d_sp/products/supremo_d_adult_lite", img:"https://store.nutro.jp/cdn/shop/files/NS129_6a6ae4dc-167a-4b09-8fdc-07179a4d26fe.png?width=533"},
+  {name:"K9ナチュラル ビーフ・フィースト", kcal:490, priceKg:15114, om:1, mu:1, gf:1, ch:0, main:"牛肉", al:"牛", img:"https://www.k9natural.jp/cdn/shop/files/1344-freeze-dried-beef-feast-500g-1.png?width=533"},
+  {name:"K9ナチュラル チキン・フィースト", kcal:465, priceKg:15114, om:1, mu:1, gf:1, ch:1, main:"鶏肉", al:"", img:"https://www.k9natural.jp/cdn/shop/files/1913-freeze-dried-chicken-feast-500g-1.png?width=533"},
+  {name:"K9ナチュラル ラム＆キングサーモン・フィースト", kcal:515, priceKg:15114, om:1, mu:1, gf:1, ch:0, main:"子羊肉", al:"羊魚", img:"https://www.k9natural.jp/cdn/shop/files/2063-freeze-dried-lamb-king-salmon-feast-500g-1.png?width=533"},
+  {name:"K9ナチュラル ビーフ＆ホキ・フィースト", kcal:484, priceKg:15114, om:1, mu:1, gf:1, ch:0, main:"牛肉", al:"牛魚", img:"https://www.k9natural.jp/cdn/shop/files/2062-freeze-dried-beef-hoki-feast-500g-1.png?width=533"},
+  {name:"K9ナチュラル ラム＆ベニソン・フィースト", kcal:503, priceKg:15114, om:1, mu:1, gf:1, ch:0, main:"子羊肉", al:"羊", img:"https://www.k9natural.jp/cdn/shop/files/3578-freeze-dried-lamb-venison-feast-500g_1_1_5479af5b-2ab1-4ff8-aa73-d3bc699a0a7f.png?width=533"},
+  {name:"K9ナチュラル プレミアム缶 ラム", kcal:119, priceKg:3753, om:1, mu:1, gf:1, ch:0, main:"子羊肉", al:"羊", img:"https://www.k9natural.jp/cdn/shop/files/JAPAN-2457-canned-lamb-feast-170g-V2-1_1.png?width=533"},
+  {name:"K9ナチュラル プレミアム缶 ビーフ", kcal:119, priceKg:3753, om:1, mu:1, gf:1, ch:0, main:"牛肉", al:"牛", img:"https://www.k9natural.jp/cdn/shop/files/JAPAN_2454-canned-beef-feast-170g-V2-1_2.png?width=533"},
+  {name:"K9ナチュラル プレミアム缶 チキン", kcal:104.5, priceKg:3753, om:1, mu:1, gf:1, ch:1, main:"鶏肉", al:"", img:"https://www.k9natural.jp/cdn/shop/files/2455-canned-chicken-feast-170g-V2-1_3_1c5ac962-4f26-4f58-99bf-e5f07a8d0e54.png?width=533"},
+  {name:"K9ナチュラル プレミアム缶 ビーフ＆ホキ", kcal:117, priceKg:3753, om:1, mu:1, gf:1, ch:0, main:"牛肉", al:"牛魚", img:"https://www.k9natural.jp/cdn/shop/files/1975-canned-beef-hoki-370g-V2-1.png?width=533"},
+  {name:"K9ナチュラル プレミアム缶 ラム＆キングサーモン", kcal:122.5, priceKg:3753, om:1, mu:1, gf:1, ch:0, main:"子羊肉", al:"羊魚", img:"https://www.k9natural.jp/cdn/shop/files/2458-canned-lamb-salmon-feast-170g-V2-1_4.png?width=533"},
+  {name:"オリジン レジオナルレッド", kcal:386, priceKg:3960, om:1, mu:0, gf:1, ch:0, main:"牛肉", al:"牛豚羊魚卵", url:"https://acana.net/", img:"https://www.orijenpetfoods.com/on/demandware.static/-/Sites-orijen_na-Library/default/dw9f0d1553/images/orijen/lp/NS%20ORIJEN%20Regional%20Red%20Dog%20Front%20Right%206kg.png"},
+  {name:"オリジン ツンドラ", kcal:386, priceKg:4565, om:1, mu:0, gf:1, ch:0, main:"ラム", al:"豚羊魚卵", url:"https://acana.net/"},
+  {name:"カナガン ドッグフード サーモン", kcal:380, gf:1, main:"サーモン", al:"魚", url:"https://store.shopping.yahoo.co.jp/laetitien/y-cdfs-01.html", img:"https://pet.laetitien.co.jp/assets/img/products/dogfood/canagan/detail/dry/CDFS.jpg"},
+  {name:"ヒトワン フリーズドライ ラム＆キングサーモン", kcal:553, priceKg:25800, om:1, mu:1, gf:1, ch:0, main:"子羊肉", kib:"約1cm", al:"羊魚", url:"https://hitowan.jp/products/hitowan-freeze-dry-type-rum-salmon-t", img:"https://hitowan.jp/cdn/shop/files/500g_dafa79f5-7b67-444e-a640-1de148872602.png?width=600"}
 ];
 function foodsOf(pid){ return (DB.foods||[]).filter(f=>f.petId===pid).slice().sort((a,b)=> a.startDate<b.startDate? -1 : a.startDate>b.startDate? 1 : 0); }
 function currentFoodOf(pid){ const l = foodsOf(pid); return l.length? l[l.length-1] : null; }
@@ -1675,10 +1675,10 @@ function renderFoods(p){
   h += '</div>';
   return h + '</div>';
 }
-function openFoodForm(p, food){
+function openFoodForm(p, food, preset){
   const isNew = !food;
   const f = food || {startDate: todayStr(), rating:"", memo:""};
-  const startItems = food? foodItems(food) : [{name:"", kcalPer100:"", grams:""}];
+  const startItems = food? foodItems(food) : (preset? [{name:preset.name, kcalPer100:preset.kcal, grams:""}] : [{name:"", kcalPer100:"", grams:""}]);
   openSheet(isNew? "フードを記録" : "フードを編集", body=>{
     body.innerHTML = '<form id="foodForm">' +
       '<label class="fl">あげ始めた日</label><input type="date" name="startDate" value="' + esc(f.startDate || todayStr()) + '" required>' +
@@ -2240,12 +2240,49 @@ function foodProteinCat(pr){
   if(/ポーク|豚/.test(s)) return "豚";
   return "その他";
 }
+function openFoodDetail(p, pr, kg){
+  openSheet("フード詳細", body=>{
+    const yn = v=> v === 1? "○" : (v === 0? "－" : "未調査");
+    const alNames = {"牛":"牛肉","豚":"豚肉","羊":"ラム","魚":"魚","卵":"卵","乳":"乳製品","麦":"小麦","豆":"大豆","蜀":"とうもろこし","米":"米"};
+    const alList = [];
+    if(pr.ch === 1) alList.push("チキン");
+    for(const c of (pr.al || "")) if(alNames[c]) alList.push(alNames[c]);
+    const alText = (pr.al == null && pr.ch == null)? "未調査" : (alList.length? alList.join("・") : "なし（確認済み）");
+    const kgNum = parseFloat(kg);
+    const der = kgNum > 0? derEstimateKcal(kgNum) : null;
+    const g = der? Math.round(der / pr.kcal * 100) : null;
+    const cost = (g != null && pr.priceKg)? Math.round(g / 1000 * pr.priceKg) : null;
+    const rows = [
+      ["カロリー", pr.kcal + "kcal/100g"],
+      ["形状", foodShape(pr)],
+      ["対象", foodTargets(pr).join("・")],
+      ["主原料", pr.main || foodProteinCat(pr)],
+      ["粒の大きさ", pr.kib || "未調査"],
+      ["オメガ3", yn(pr.om)],
+      ["緑イ貝", yn(pr.mu)],
+      ["グレインフリー", yn(pr.gf)],
+      ["チキン", pr.ch === 1? "使用" : (pr.ch === 0? "不使用" : "未調査")],
+      ["含まれるアレルゲン", alText],
+      ["参考価格", pr.priceKg? "1kg 約" + pr.priceKg.toLocaleString() + "円（公式ストア価格から換算）" : "価格未調査"],
+    ];
+    if(g != null) rows.push(["1日の量（" + kgNum + "kgの目安）", "約" + g + "g" + (cost != null? "・約" + cost.toLocaleString() + "円/日" : "")]);
+    body.innerHTML = (pr.img? '<div style="text-align:center;margin-bottom:10px"><img src="' + esc(pr.img) + '" alt="" onerror="this.parentNode.style.display=\'none\'" style="max-width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:#fff"></div>' : '') +
+      '<div style="font-weight:800;font-size:1.05em;margin-bottom:8px">' + esc(pr.name) + '</div>' +
+      '<table style="width:100%;border-collapse:collapse">' +
+      rows.map(([k,v])=> '<tr><td class="small muted" style="padding:6px 8px 6px 0;white-space:nowrap;vertical-align:top">' + esc(k) + '</td><td style="padding:6px 0;border-bottom:1px solid var(--line)">' + esc(v) + '</td></tr>').join("") +
+      '</table>' +
+      (pr.url? '<a class="btn sub btn-block" href="' + esc(pr.url) + '" target="_blank" rel="noopener" style="margin-top:12px;text-align:center;text-decoration:none">公式サイトで見る ↗</a>' : '') +
+      '<button type="button" class="btn btn-block" id="fdRecordBtn" style="margin-top:8px">このフードを記録する</button>' +
+      '<p class="small muted" style="margin-top:10px">原材料・アレルゲンは公式の原材料表示に基づきます。製造ラインでの混入までは分からないので、アレルギーが重い場合はメーカーに確認してください。</p>';
+    $("#fdRecordBtn", body).addEventListener("click", ()=> openFoodForm(p, null, pr));
+  });
+}
 function openFoodResearch(p){
   const kanaNorm = s=> (s || "").replace(/[ぁ-ゖ]/g, ch=> String.fromCharCode(ch.charCodeAt(0) + 0x60)).toLowerCase();
-  const state = {q:"", sort:"name", shape:"", target:"", protein:"", tags:new Set(), kg: latestWeightKg(p.id) || "", compare:new Set()};
+  const state = {q:"", sort:"name", shape:"", target:"", protein:"", tags:new Set(), al:new Set(), kg: latestWeightKg(p.id) || "", compare:new Set()};
   openSheet("フードを調べる", body=>{
     const chipRow = (label, key, opts)=> '<div style="margin-top:8px"><div class="small muted" style="margin-bottom:4px">' + label + '</div><div data-chiprow="' + key + '">' +
-      opts.map(o=> '<button type="button" class="chip' + ((key==="tags"? state.tags.has(o) : state[key]===o)? " on" : "") + '" data-chip="' + esc(o) + '">' + (o || "すべて") + '</button>').join("") + '</div></div>';
+      opts.map(o=> '<button type="button" class="chip' + (((key==="tags"||key==="al")? state[key].has(o) : state[key]===o)? " on" : "") + '" data-chip="' + esc(o) + '">' + (o || "すべて") + '</button>').join("") + '</div></div>';
     body.innerHTML =
       '<input type="search" id="frSearch" placeholder="フード名で検索（例：シュプレモ）">' +
       '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><label class="small" style="white-space:nowrap">体重</label>' +
@@ -2255,9 +2292,10 @@ function openFoodResearch(p){
       chipRow("形状", "shape", ["", "ドライ", "ウェット", "フリーズドライ", "半生"]) +
       chipRow("対象", "target", ["", "子犬", "成犬", "シニア", "体重管理"]) +
       chipRow("主原料", "protein", ["", "チキン", "ラム", "魚", "ビーフ", "豚", "その他"]) +
-      chipRow("こだわり（公式原材料で確認できたものだけ）", "tags", ["オメガ3入り", "緑イ貝入り", "グレインフリー", "チキン不使用"]) +
+      chipRow("こだわり（公式原材料で確認できたものだけ）", "tags", ["オメガ3入り", "緑イ貝入り", "グレインフリー"]) +
+      chipRow("アレルギー配慮（含まれていないもの・複数選択可）", "al", ["チキン", "牛肉", "豚肉", "ラム", "魚", "卵", "乳製品", "小麦", "大豆", "とうもろこし", "米"]) +
       '<div class="small muted" id="frCount" style="margin:10px 0 6px"></div><div id="frList"></div>' +
-      '<p class="small muted" style="margin-top:10px">カロリーと原材料は各メーカー公式ページ、参考価格は公式ストアの価格（2026年12月調べ）を1kgあたりに換算したものです。価格はお店や袋の大きさで変わります。1日の量は体重からの目安カロリー（70×体重^0.75×1.6）で計算しています。</p>' +
+      '<p class="small muted" style="margin-top:10px">カロリーと原材料は各メーカー公式ページ、参考価格は公式ストアの価格（2026年12月調べ）を1kgあたりに換算したものです。価格はお店や袋の大きさで変わります。1日の量は体重からの目安カロリー（70×体重^0.75×1.6）で計算しています。アレルギー配慮の表示は公式の原材料表示に基づきます（魚は魚肉・魚粉が対象で、魚油のみは含みません）。製造ラインでの混入までは分からないので、アレルギーが重い場合はメーカーに確認してください。</p>' +
       '<div id="frCompareBar" style="display:none;position:sticky;bottom:0;background:var(--bg,#fff);padding:8px 0"><button type="button" class="btn btn-block" id="frCompareBtn"></button></div>';
     const listEl = $("#frList", body), countEl = $("#frCount", body);
     const der = ()=>{ const kg = parseFloat(state.kg); return kg > 0? derEstimateKcal(kg) : null; };
@@ -2283,7 +2321,11 @@ function openFoodResearch(p){
           if(t === "オメガ3入り" && !pr.om) return false;
           if(t === "緑イ貝入り" && !pr.mu) return false;
           if(t === "グレインフリー" && !pr.gf) return false;
-          if(t === "チキン不使用" && pr.ch !== 0) return false;
+        }
+        const AL_CODE = {"牛肉":"牛","豚肉":"豚","ラム":"羊","魚":"魚","卵":"卵","乳製品":"乳","小麦":"麦","大豆":"豆","とうもろこし":"蜀","米":"米"};
+        for(const a of state.al){
+          if(a === "チキン"){ if(pr.ch !== 0) return false; }
+          else if(pr.al == null || pr.al.includes(AL_CODE[a])) return false;
         }
         return true;
       });
@@ -2304,13 +2346,16 @@ function openFoodResearch(p){
         else if(pr.priceKg) right.push("1kg 約" + pr.priceKg.toLocaleString() + "円");
         const on = state.compare.has(i);
         return '<div style="border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px;background:#fff">' +
-          '<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><b>' + esc(pr.name) + '</b>' +
+          '<div style="display:flex;gap:8px;align-items:flex-start">' +
+          (pr.img? '<img src="' + esc(pr.img) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" style="width:52px;height:52px;object-fit:contain;border-radius:8px;background:#fff;flex-shrink:0">' : '') +
+          '<div style="flex:1;cursor:pointer" data-detail="' + i + '"><b>' + esc(pr.name) + '</b> <span class="muted">›</span>' +
           '<div class="small muted" style="margin-top:2px">' + meta.map(esc).join(" ・ ") + '</div>' +
           (badges.length? '<div style="margin-top:4px">' + badges.map(b=> '<span class="chip" style="cursor:default;margin-bottom:0">' + b + '</span>').join("") + '</div>' : '') +
           '</div><div style="text-align:right;white-space:nowrap"><div class="small" style="font-weight:800">' + (right[0] || "") + '</div>' +
           '<div class="small muted">' + (right[1] || (pr.priceKg? "" : "価格未調査")) + '</div>' +
           '<button type="button" class="btn sm ' + (on? "" : "sub") + '" data-cmp="' + i + '" style="margin-top:5px">' + (on? "✓ 比較中" : "比較") + '</button></div></div></div>';
       }).join("") || '<div class="empty-note">条件に合うフードがありません</div>';
+      $$("[data-detail]", listEl).forEach(el=> el.addEventListener("click", ()=> openFoodDetail(p, FOOD_PRESETS[Number(el.dataset.detail)], state.kg)));
       $$("[data-cmp]", listEl).forEach(b=> b.addEventListener("click", ()=>{
         const i = Number(b.dataset.cmp);
         if(state.compare.has(i)) state.compare.delete(i);
@@ -2329,7 +2374,7 @@ function openFoodResearch(p){
       const key = rowEl.dataset.chiprow;
       $$("[data-chip]", rowEl).forEach(ch=> ch.addEventListener("click", ()=>{
         const v = ch.dataset.chip;
-        if(key === "tags"){ state.tags.has(v)? state.tags.delete(v) : state.tags.add(v); ch.classList.toggle("on"); }
+        if(key === "tags" || key === "al"){ state[key].has(v)? state[key].delete(v) : state[key].add(v); ch.classList.toggle("on"); }
         else { state[key] = v; $$("[data-chip]", rowEl).forEach(x=> x.classList.toggle("on", x.dataset.chip === v)); }
         draw();
       }));
@@ -2351,6 +2396,14 @@ function openFoodResearch(p){
           ["緑イ貝", pr=> yn(pr.mu)],
           ["グレインフリー", pr=> yn(pr.gf)],
           ["チキン", pr=> pr.ch === 1? "使用" : (pr.ch === 0? "不使用" : "未調査")],
+          ["含まれるアレルゲン", pr=>{
+            if(pr.al == null && pr.ch == null) return "未調査";
+            const names = {"牛":"牛肉","豚":"豚肉","羊":"ラム","魚":"魚","卵":"卵","乳":"乳製品","麦":"小麦","豆":"大豆","蜀":"とうもろこし","米":"米"};
+            const list = [];
+            if(pr.ch === 1) list.push("チキン");
+            for(const c of (pr.al || "")) if(names[c]) list.push(names[c]);
+            return list.length? list.join("・") : "なし（確認済み）";
+          }],
         ];
         cbody.innerHTML = '<div style="display:flex;gap:6px"><div style="width:92px;flex:none"></div>' +
           items.map(pr=> '<div style="flex:1;font-weight:800" class="small">' + esc(pr.name) + '</div>').join("") + '</div>' +
