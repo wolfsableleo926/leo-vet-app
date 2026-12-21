@@ -1594,7 +1594,8 @@ const FOOD_PRESETS = [
   {name:"ミシュワン 成犬用（国産鶏肉＆馬肉入り）", kcal:352, priceKg:4200, om:1, mu:1, gf:0, ch:1, main:"鶏肉・馬肉", kib:"小粒（約9×6mm）", al:"魚卵米", url:"https://mishone.co.jp/about/small_detail/", img:"https://mishone.co.jp/about/small_detail/assets/small.jpg"},
   {name:"ミシュワン 成犬用（国産マグロ＆タラ）", kcal:349, priceKg:5100, om:1, mu:1, gf:0, ch:0, main:"マグロ・タラ", kib:"小粒", al:"魚卵米", url:"https://mishone.co.jp/"},
   {name:"ミシュワン シニア犬用（国産鶏肉＆馬肉入り）", kcal:332, priceKg:5100, om:1, mu:1, gf:0, ch:1, main:"鶏肉・馬肉", kib:"小粒", al:"魚卵米", url:"https://mishone.co.jp/"},
-  {name:"ミシュワン 全年齢用セミモイスト（国産鶏肉＆馬肉入り）", kcal:281, om:1, mu:1, gf:0, ch:1, main:"鶏肉・馬肉", kib:"小粒（約9×6mm）", al:"魚卵米", url:"https://mishone.co.jp/"}
+  {name:"ミシュワン 全年齢用セミモイスト（国産鶏肉＆馬肉入り）", kcal:281, om:1, mu:1, gf:0, ch:1, main:"鶏肉・馬肉", kib:"小粒（約9×6mm）", al:"魚卵米", url:"https://mishone.co.jp/"},
+  {name:"ぺろっと元気ごはんドライ チキン（博多ドッグス）", kcal:356, priceKg:4280, om:0, mu:0, gf:0, ch:1, main:"鶏肉", kib:"約10mm", al:"魚卵乳米", url:"https://www.hakatadogs.com/perottogenkigohan"}
 ];
 function foodsOf(pid){ return (DB.foods||[]).filter(f=>f.petId===pid).slice().sort((a,b)=> a.startDate<b.startDate? -1 : a.startDate>b.startDate? 1 : 0); }
 function currentFoodOf(pid){ const l = foodsOf(pid); return l.length? l[l.length-1] : null; }
