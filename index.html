@@ -332,6 +332,8 @@ body.has-banner{padding-bottom:86px;}
 .ptr-spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;vertical-align:-2px;margin-right:7px;}
 #ptr-ind.loading .ptr-spin{animation:ptrrot .7s linear infinite;}
 @keyframes ptrrot{to{transform:rotate(360deg);}}
+.scan-loading{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;color:var(--brown);padding:8px 2px;}
+.scan-spin{flex:none;width:24px;height:24px;border:3px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;animation:ptrrot .7s linear infinite;}
 .author-ava{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 1px 5px rgba(90,60,20,.25);}
 </style>
 </head>
@@ -4028,7 +4030,7 @@ async function runScan(kind, statusEl, applyFn, dataUrlOverride, useCamera){
     raw = await pickImageDataUrl(useCamera);
     if(!raw){ statusEl.textContent = ""; return; }
   }
-  statusEl.textContent = "読み取り中です…終わるまで画面は閉じられません（写真は保存されません）";
+  statusEl.innerHTML = '<div class="scan-loading"><span class="scan-spin"></span><span>読み取り中です…<br><span class="small muted" style="font-weight:400">終わるまで画面は閉じられません（写真は保存されません）</span></span></div>';
   window.__sheetLock = true;
   try{
     const prepared = await prepareImage(raw);
