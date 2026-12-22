@@ -140,6 +140,7 @@ a{color:var(--accent);}
 .vc-amt{text-align:right;font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:2px;}
 .vc-paid{font-size:16.5px;color:var(--ink);}
 .med-chip{background:#EAF3EC;color:#3E6B4F;border-radius:999px;padding:3px 9px;font-size:12.5px;}
+.med-link{background:none;border:none;padding:0;font:inherit;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer;}
 .infer-chip{border:1px solid #9DBFA9;color:#3E6B4F;border-radius:999px;padding:2px 8px;font-size:11.5px;}
 .visit-card:active{background:var(--chip);}
 .visit-date{font-weight:800;color:var(--brown);}
@@ -664,14 +665,14 @@ const AUTHOR_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAY
 const GEAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>';
 const PILL_SVG = '<svg viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="2.6" y="8" width="18.8" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 8h5.4v8H6.6a4 4 0 0 1 0-8Z" fill="currentColor" opacity=".38"/><line x1="12" y1="8" x2="12" y2="16" stroke="currentColor" stroke-width="1.7"/></g></svg>';
 const MED_INFO = [
-  ["ビオイムバスター","お腹の不調（整腸）","腸内環境を整える整腸剤です。下痢や軟便など、お腹の調子が悪いときに使われます。"],
-  ["ディアバスター","下痢","下痢のときに使う薬です。腸の状態を整えて、便を落ち着かせます。"],
-  ["クレデリオプラス","フィラリア・ノミダニ予防","フィラリア予防とノミ・マダニ駆除を兼ねた予防薬です。月1回の投与が基本です。"],
-  ["クレデリオ","ノミダニ予防","ノミ・マダニを駆除する予防薬です。月1回の投与が基本です。"],
+  ["ビオイムバスター","お腹の不調（整腸）","腸内環境を整える整腸剤です。下痢や軟便など、お腹の調子が悪いときに使われます。","https://www.vmdp.jp/products/bioymbuster/top_img.png"],
+  ["ディアバスター","下痢","下痢のときに使う薬です。腸の状態を整えて、便を落ち着かせます。","https://www.vmdp.jp/products/diabuster/top_img.png"],
+  ["クレデリオプラス","フィラリア・ノミダニ予防","フィラリア予防とノミ・マダニ駆除を兼ねた予防薬です。月1回の投与が基本です。","https://assets.elanco.com/8e0bf1c2-1ae4-001f-9257-f2be3c683fb1/7081288a-e824-447d-ab26-6b85844dbc60/%E7%89%B9%E9%95%B71_240523-.png?w=1600&q=75&auto=format"],
+  ["クレデリオ","ノミダニ予防","ノミ・マダニを駆除する予防薬です。月1回の投与が基本です。","https://assets.elanco.com/8e0bf1c2-1ae4-001f-9257-f2be3c683fb1/bbb72ef2-a809-4d5c-9e80-7dc9e2d36127/%E8%A3%BD%E5%93%81%E5%AE%9F%E7%89%A9%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8.png?w=1600&q=75&auto=format"],
   ["ネクスガード","フィラリア・ノミダニ予防","フィラリア予防とノミ・マダニ駆除を兼ねた予防薬です。月1回の投与が基本です。"],
   ["シンパリカ","ノミダニ予防","ノミ・マダニを駆除する予防薬です。月1回の投与が基本です。"],
-  ["ビルデンタマイシン","歯・口の細菌感染（抗生物質）","歯や口の中の細菌感染に使う抗生物質です。歯科治療の前後などに処方されます。"],
-  ["エンロクリア","細菌感染（抗生物質）","エンロフロキサシンという抗生物質です。皮膚や耳、尿路などの細菌感染の治療に使われます。"],
+  ["ビルデンタマイシン","歯・口の細菌感染（抗生物質）","歯や口の中の細菌感染に使う抗生物質です。歯科治療の前後などに処方されます。","https://jp.virbac.com/files/live/sites/virbac-jp/files/predefined-files/products/PNG%20200px/virdentmycin75_600x600.png"],
+  ["エンロクリア","細菌感染（抗生物質）","エンロフロキサシンという抗生物質です。皮膚や耳、尿路などの細菌感染の治療に使われます。","https://www.vmdp.jp/products/enroclear/top_img.png"],
   ["エンロフロキサシン","細菌感染（抗生物質）","フルオロキノロン系の抗生物質です。さまざまな細菌感染の治療に使われます。"],
   ["アモキシシリン","細菌感染（抗生物質）","ペニシリン系の抗生物質です。皮膚や口、尿路などの細菌感染に使われます。"],
   ["セファレキシン","細菌感染（抗生物質）","セフェム系の抗生物質です。皮膚などの細菌感染に使われます。"],
@@ -684,9 +685,9 @@ const MED_INFO = [
   ["ベストロン","目の細菌感染・炎症","抗生物質の点眼薬です。結膜炎など目の細菌感染に使います。"],
   ["ネオメドロール","目の炎症","ステロイドと抗生物質を含む眼軟膏です。目の炎症をおさえます。"],
   ["点眼","目の炎症・不調","目薬の総称です。炎症や感染、乾燥など、目の症状に合わせて使われます。"],
-  ["オンシオール","痛み・炎症（痛み止め）","ロベナコキシブという痛み止めです。手術後などの痛みや炎症をおさえます。"],
+  ["オンシオール","痛み・炎症（痛み止め）","ロベナコキシブという痛み止めです。手術後などの痛みや炎症をおさえます。","https://assets.elanco.com/0cec44ed-3eaa-0009-2029-666567e7e4de/fa5b5a80-c618-4d17-b8df-3167a79bbf61/%E5%AE%9F%E7%89%A9%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8.png?w=1600&q=75&auto=format"],
   ["メロキシカム","痛み・炎症（痛み止め）","痛みや炎症をおさえる薬です。関節炎や手術後の痛みなどに使われます。"],
-  ["モメタオティック","耳の炎症（外耳炎）","外耳炎の点耳薬です。炎症をおさえる成分と、菌やカビに効く成分を含みます。"],
+  ["モメタオティック","耳の炎症（外耳炎）","外耳炎の点耳薬です。炎症をおさえる成分と、菌やカビに効く成分を含みます。","https://www.msd-animal-health.jp/wp-content/uploads/sites/36/2020/02/ca-004-01_tcm48-196119.jpg?w=318&h=218&crop=1"],
   ["ミミピュア","耳の炎症（外耳炎）","外耳炎の点耳薬です。耳の炎症やかゆみをおさえます。"],
   ["点耳","耳の炎症","耳に使う薬の総称です。外耳炎などの治療に使われます。"],
   ["アポキル","皮膚のかゆみ・アレルギー","オクラシチニブという、かゆみをおさえる薬です。アレルギー性皮膚炎などに使われます。"],
@@ -699,25 +700,25 @@ const MED_INFO = [
   ["セファクリア","細菌感染（抗生物質）","セファレキシンという抗生物質です。皮膚などの細菌感染に使われます。"],
   ["オメプラール","胃酸をおさえる","オメプラゾールという、胃酸の分泌をおさえる薬です。胃炎や嘔吐、胃の潰瘍などに使われます。"],
   ["オメプラゾール","胃酸をおさえる","胃酸の分泌をおさえる薬です。胃炎や嘔吐、胃の潰瘍などに使われます。"],
-  ["プレドニン","炎症・アレルギー","プレドニゾロンというステロイドの薬です。炎症やアレルギーをおさえます。"],
+  ["プレドニン","炎症・アレルギー","プレドニゾロンというステロイドの薬です。炎症やアレルギーをおさえます。","https://med.shionogi.co.jp/content/dam/hcp/jp/product-files/medicine/f/predonine-tablets/medicine-images/predonine-tablets/predonine-tablets-03.jpg"],
   ["プレドニゾロン","炎症・アレルギー","ステロイドの薬です。炎症やアレルギーをおさえます。"],
-  ["セレニア","吐き気","マロピタントという吐き気止めです。嘔吐をおさえます。"],
+  ["セレニア","吐き気","マロピタントという吐き気止めです。嘔吐をおさえます。","https://www.zoetis.jp/_locale-assets/images/img/dog/18_cerenia_tabs_img_201906.jpg"],
   ["メトクロプラミド","吐き気・胃の不調","胃や腸の動きを助ける薬です。吐き気や胃の不調に使われます。"],
-  ["プリンペラン","吐き気・胃の不調","メトクロプラミドという、胃や腸の動きを助ける薬です。吐き気に使われます。"],
+  ["プリンペラン","吐き気・胃の不調","メトクロプラミドという、胃や腸の動きを助ける薬です。吐き気に使われます。","https://www.nichiiko.co.jp/medicine/file/24440/image_detail/2"],
   ["メトロニダゾール","下痢・腸の感染","腸の細菌や原虫に効く薬です。下痢の治療によく使われます。"],
   ["フラジール","下痢・腸の感染","メトロニダゾールという薬です。腸の細菌や原虫による下痢に使われます。"],
-  ["ウルソ","肝臓・胆のう","ウルソデオキシコール酸という薬です。肝臓や胆のうの働きを助けます。"],
+  ["ウルソ","肝臓・胆のう","ウルソデオキシコール酸という薬です。肝臓や胆のうの働きを助けます。","https://smp-ls.jp/product/livestock/urso_5/images/image.jpg"],
   ["フロセミド","利尿（心臓・むくみ）","尿の量を増やす利尿薬です。心臓病で肺や体に水がたまるときなどに使われます。"],
   ["ラシックス","利尿（心臓・むくみ）","フロセミドという利尿薬です。心臓病で水がたまるときなどに使われます。"],
   ["ベトメディン","心臓病","ピモベンダンという心臓の薬です。心臓の収縮を助けます。"],
   ["ピモベンダン","心臓病","心臓の収縮を助ける薬です。心臓病の治療に使われます。"],
-  ["フォルテコール","心臓・腎臓","ベナゼプリルという薬です。心臓や腎臓の負担を軽くします。"],
+  ["フォルテコール","心臓・腎臓","ベナゼプリルという薬です。心臓や腎臓の負担を軽くします。","https://assets.elanco.com/0cec44ed-3eaa-0009-2029-666567e7e4de/2fb19fb1-bd11-4003-b4b1-80a8c197256d/%E5%AE%9F%E7%89%A9%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8.png?w=1600&q=75&auto=format"],
   ["ベナゼプリル","心臓・腎臓","心臓や腎臓の負担を軽くする薬です。"],
   ["トラマドール","痛み止め","中くらいの強さの痛み止めです。手術後などの痛みに使われます。"],
   ["ガバペンチン","痛み・不安","神経の痛みをおさえる薬です。不安をやわらげる目的でも使われます。"],
   ["レボチロキシン","甲状腺","甲状腺ホルモンを補う薬です。甲状腺機能低下症の治療に使われます。"],
   ["チロキシン","甲状腺","甲状腺ホルモンの薬です。甲状腺の病気の治療に使われます。"],
-  ["アトピカ","皮膚のアレルギー","シクロスポリンという薬です。アレルギー性皮膚炎のかゆみや炎症をおさえます。"],
+  ["アトピカ","皮膚のアレルギー","シクロスポリンという薬です。アレルギー性皮膚炎のかゆみや炎症をおさえます。","https://assets.elanco.com/0cec44ed-3eaa-0009-2029-666567e7e4de/1c567eaa-e856-48b5-bfa4-8db9db2ac94a/%E5%AE%9F%E7%89%A9%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8.png?w=1600&q=75&auto=format"],
   ["シクロスポリン","皮膚のアレルギー","免疫の働きをおさえる薬です。アレルギー性皮膚炎などに使われます。"],
   ["ケトコナゾール","カビ（真菌）の感染","カビ（真菌）の感染を治療する薬です。皮膚や耳の真菌症に使われます。"],
   ["イトラコナゾール","カビ（真菌）の感染","カビ（真菌）の感染を治療する薬です。"],
@@ -729,6 +730,32 @@ const MED_INFO = [
 function medInfo(name){ for(const row of MED_INFO){ if(name.includes(row[0])) return row; } return null; }
 function medUse(name){ const r = medInfo(name); return r? r[1] : ""; }
 function medDesc(name){ const r = medInfo(name); return r? r[2] : ""; }
+function medImg(name){ const r = medInfo(name); return (r && r[3])? r[3] : ""; }
+function detailsHtml(v){
+  let s = esc(v.details||"―");
+  const names = MED_INFO.map(r=>r[0]).sort((a,b)=> b.length - a.length);
+  const re = new RegExp("(" + names.map(n=> n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "g");
+  s = s.replace(re, '<button type="button" class="med-link" data-medname="$1">$1</button>');
+  return s.replace(/\n/g, "<br>");
+}
+function openMedHistory(p, name){
+  const e = prescriptionHistory(p.id).find(x=> x.name === name) || {name, count:0, visits:[]};
+  openSheet(e.name+" の処方履歴", body=>{
+    let h = '';
+    const desc = medDesc(e.name), use = medUse(e.name), img = medImg(e.name);
+    if(desc || img){
+      h += '<div class="card" style="margin-top:0"><h3 style="margin-bottom:6px">この薬について</h3>' +
+        (img? '<div style="text-align:center;margin:6px 0"><img src="'+esc(img)+'" alt="" onerror="this.parentNode.style.display=\'none\'" style="max-width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:#fff"></div>' : '') +
+        (use? '<div class="rx-use" style="font-size:13.5px">目安：'+use+'</div>' : '') +
+        (desc? '<p style="margin-top:6px;line-height:1.7">'+desc+'</p>' : '') +
+        '<div class="small muted" style="margin-top:8px">※一般的な説明です。用量や使い方は病院の指示に従ってください。</div></div>';
+    }
+    h += '<div class="card"><h3 style="margin-bottom:4px">もらった日</h3>';
+    for(const v of e.visits) h += '<div class="rx-row" style="cursor:default"><span>'+dispDate(v.date)+'</span><span class="small muted">'+esc(v.clinic||"")+'</span></div>';
+    h += '<div class="small muted" style="margin-top:8px">合計 '+e.count+'回</div></div>';
+    body.innerHTML = h;
+  });
+}
 function dispDateFull(ds){ if(!ds) return ""; const d = new Date(ds+"T00:00:00"); if(isNaN(d)) return ds; return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+"日月火水木金土"[d.getDay()]+"）"; }
 const IN_APP_BROWSER = /Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent || "");
 let inappDismissed = false;
@@ -1100,7 +1127,7 @@ function openVisitDetail(v, opts){
       '<tr><td class="k">病院</td><td>'+esc(v.clinic||"―")+'</td></tr>' +
       '<tr><td class="k">種類</td><td>'+esc(v.type||"通院")+'</td></tr>' +
       '<tr><td class="k">理由・症状</td><td>'+esc(v.reason||"―")+'</td></tr>' +
-      '<tr><td class="k">薬・処置の内容</td><td>'+esc(v.details||"―").replace(/\n/g,"<br>")+'</td></tr>' +
+      '<tr><td class="k">薬・処置の内容</td><td>'+detailsHtml(v)+'</td></tr>' +
       (v.weight? '<tr><td class="k">体重</td><td>'+esc(v.weight)+' kg</td></tr>' : '') +
       (v.nextDate? '<tr><td class="k">次回予定日</td><td>'+dispDate(v.nextDate)+'</td></tr>' : '') +
       '</table>';
@@ -1118,6 +1145,7 @@ function openVisitDetail(v, opts){
       '<button class="btn btn-block" id="editVisitBtn">編集する</button>' +
       '<button class="btn danger btn-block" id="delVisitBtn">この記録を削除</button>';
     body.innerHTML = h;
+    $$("[data-medname]", body).forEach(b=> b.addEventListener("click", ()=> openMedHistory(pet(), b.dataset.medname)));
     $("#editVisitBtn", body).addEventListener("click", ()=> openVisitForm(v, opts));
     $("#delVisitBtn", body).addEventListener("click", ()=>{
       if(confirm("この記録を削除します。よろしいですか？")){
@@ -2442,21 +2470,7 @@ function bindHomeSections(p){
   }));
   $$("[data-rxh]").forEach(row=> row.addEventListener("click", ()=>{
     const e = prescriptionHistory(p.id)[Number(row.dataset.rxh)];
-    if(!e) return;
-    openSheet(e.name+" の処方履歴", body=>{
-      let h = '';
-      const desc = medDesc(e.name), use = medUse(e.name);
-      if(desc){
-        h += '<div class="card" style="margin-top:0"><h3 style="margin-bottom:6px">この薬について</h3>' +
-          (use? '<div class="rx-use" style="font-size:13.5px">目安：'+use+'</div>' : '') +
-          '<p style="margin-top:6px;line-height:1.7">'+desc+'</p>' +
-          '<div class="small muted" style="margin-top:8px">※一般的な説明です。用量や使い方は病院の指示に従ってください。</div></div>';
-      }
-      h += '<div class="card"><h3 style="margin-bottom:4px">もらった日</h3>';
-      for(const v of e.visits) h += '<div class="rx-row" style="cursor:default"><span>'+dispDate(v.date)+'</span><span class="small muted">'+esc(v.clinic||"")+'</span></div>';
-      h += '<div class="small muted" style="margin-top:8px">合計 '+e.count+'回</div></div>';
-      body.innerHTML = h;
-    });
+    if(e) openMedHistory(p, e.name);
   }));
   $$("[data-vf]").forEach(b=> b.addEventListener("click", ()=>{
     DB.settings = DB.settings || {};
