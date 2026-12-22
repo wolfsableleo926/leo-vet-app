@@ -550,6 +550,7 @@ function refreshSheet(){
   if(e){ e.renderFn(e.body, e); }
 }
 function closeSheet(){
+  if(window.__sheetLock) return;
   const e = sheetStack.pop();
   if(!e) return;
   const sheet = e.sheet;
@@ -562,6 +563,7 @@ function closeAllSheets(){ while(sheetStack.length){ const e=sheetStack.pop(); e
 function attachSwipe(sheet, doClose){
   let startX=null, startY=null, dx=0, dragging=false, startT=0;
   sheet.addEventListener("touchstart", e=>{
+    if(window.__sheetLock){ startX=null; return; }
     if(e.touches.length!==1) return;
     if(e.target && e.target.closest && e.target.closest(".no-sheet-swipe")){ startX=null; return; }
     startX=e.touches[0].clientX; startY=e.touches[0].clientY; dx=0; dragging=false; startT=Date.now();
@@ -4026,7 +4028,8 @@ async function runScan(kind, statusEl, applyFn, dataUrlOverride, useCamera){
     raw = await pickImageDataUrl(useCamera);
     if(!raw){ statusEl.textContent = ""; return; }
   }
-  statusEl.textContent = "読み取り中です…（写真は保存されません）";
+  statusEl.textContent = "読み取り中です…終わるまで画面は閉じられません（写真は保存されません）";
+  window.__sheetLock = true;
   try{
     const prepared = await prepareImage(raw);
     const parts = dataUrlParts(prepared);
@@ -4035,6 +4038,8 @@ async function runScan(kind, statusEl, applyFn, dataUrlOverride, useCamera){
     statusEl.innerHTML = '<span style="color:var(--green)">読み取りました。</span> 内容を確認・修正してから保存してください。';
   }catch(err){
     statusEl.innerHTML = '<span style="color:var(--red)">'+geminiErrorMessage(err && err.code)+'</span>';
+  }finally{
+    window.__sheetLock = false;
   }
 }
 function applyVisitScan(body, obj){
@@ -4044,7 +4049,17 @@ function applyVisitScan(body, obj){
   set("clinic", obj.clinic);
   if(Array.isArray(obj.items) && obj.items.length){
     const el = body.querySelector('[name="details"]');
-    if(el) el.value = obj.items.map(it=> (it.name||"") + (it.amount!==null && it.amount!==undefined && it.amount!=="" ? " ¥" + Number(it.amount).toLocaleString("ja-JP") : "")).join("\n");
+    if(el){
+      const lines = obj.items.map(it=> (it.name||"") + (it.amount!==null && it.amount!==undefined && it.amount!=="" ? " ¥" + Number(it.amount).toLocaleString("ja-JP") : ""));
+      const meds = [];
+      for(const it of obj.items){
+        for(const [drug] of MED_INFO){
+          if(it.name && it.name.includes(drug) && !meds.includes(drug)) meds.push(drug);
+        }
+      }
+      if(meds.length) lines.push("処方：" + meds.join("・"));
+      el.value = lines.join("\n");
+    }
   }
   set("gross", obj.gross);
   set("paid", obj.paid);
