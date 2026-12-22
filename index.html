@@ -1017,16 +1017,24 @@ function renderYearCard(p){
   }
   return h + '</div>';
 }
+function medsInVisit(v){
+  const out = [];
+  const add = s=>{ s = s.trim().replace(/（[^）]*）/g, "").trim(); if(s && !out.includes(s)) out.push(s); };
+  for(const line of (v.details||"").split("\n")){
+    const t = line.trim();
+    if(t.startsWith("処方：")) for(const m of t.slice(3).split(/[・、]/)) add(m);
+  }
+  for(const [drug] of MED_INFO){
+    if((v.details||"").includes(drug)) add(drug);
+  }
+  return out;
+}
 function visitCardHtml(v){
   const inf = inferSymptom(v);
   const d = new Date(v.date + "T00:00:00");
   const wd = "日月火水木金土"[d.getDay()];
   const burden = Number(v.burden)||0;
-  const meds = [];
-  for(const line of (v.details||"").split("\n")){
-    const t = line.trim();
-    if(t.startsWith("処方：")) for(const m of t.slice(3).split(/[・、]/)){ const s = m.trim(); if(s) meds.push(s); }
-  }
+  const meds = medsInVisit(v);
   let amounts;
   if(burden>0){
     amounts = '<div class="vc-amt"><div>適用前 '+yen(visitGross(v))+'</div><div>実払い <b class="vc-paid">'+yen(v.paid)+'</b></div><div style="color:var(--green)">保険 -'+yen(burden)+'</div></div>';
@@ -1271,13 +1279,8 @@ function prescribedNames(petId){
   const seen = new Set(); const out = [];
   const vs = visitsOf(petId).slice().sort((a,b)=> a.date<b.date? 1:-1);
   for(const v of vs){
-    for(const line of (v.details||"").split("\n")){
-      const t = line.trim();
-      if(!t.startsWith("処方：")) continue;
-      for(const part of t.slice(3).split(/[・、]/)){
-        const s = part.trim().replace(/（[^）]*）/g, "").trim();
-        if(s && !seen.has(s)){ seen.add(s); out.push(s); }
-      }
+    for(const s of medsInVisit(v)){
+      if(!seen.has(s)){ seen.add(s); out.push(s); }
     }
   }
   return out;
@@ -1286,15 +1289,7 @@ function prescribedNames(petId){
 function prescriptionHistory(petId){
   const map = new Map();
   for(const v of visitsOf(petId)){
-    const inVisit = new Set();
-    for(const line of (v.details||"").split("\n")){
-      const t = line.trim();
-      if(!t.startsWith("処方：")) continue;
-      for(const part of t.slice(3).split(/[・、]/)){
-        const s = part.trim().replace(/（[^）]*）/g, "").trim();
-        if(s) inVisit.add(s);
-      }
-    }
+    const inVisit = new Set(medsInVisit(v));
     for(const name of inVisit){
       if(!map.has(name)) map.set(name, {name, count:0, lastDate:"", visits:[]});
       const e = map.get(name);
