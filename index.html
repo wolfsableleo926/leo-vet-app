@@ -474,6 +474,7 @@ body.home-lock{overflow:hidden;position:fixed;width:100%}
 .tile-grid2.opening .tile2.picked{opacity:1;transform:scale(1.07);z-index:5;box-shadow:0 16px 32px rgba(90,60,30,.28)}
 .tile-grid2.opening .tile2.picked .t-img{transform:scale(1.45)}
 @keyframes viewIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.tile2 .t-main.sm{font-size:11px;font-weight:600;color:#8a6a4a}
 </style>
 </head>
 <body>
@@ -810,14 +811,14 @@ function render(){
       const md = d=>{ const m = String(d||"").match(/(\d{4})年(\d{1,2})月(\d{1,2})日/); return m? (+m[2])+"/"+(+m[3]) : ""; };
       if(k==="year"){ const tot=visitsOf(p.id).reduce((a,v)=>a+(Number(v.paid)||0),0);
         return tot? [yen(tot),"今までの合計"] : [s,""]; }
-      if(k==="cmp") return ["最適な保険","を探す ›"];
+      if(k==="cmp") return ["最適な保険","を探す ›","sm"];
       if(k==="ins"){ const m=s.match(/通院あと(\d+)日/); const m2=s.match(/手術あと(\d+)回/);
         if(m) return ["通院あと <span class=\"grn\">"+m[1]+"日</span>", m2? "手術あと"+m2[1]+"回" : ""];
         return [s,""]; }
       if(k==="med"){ const m=s.match(/次回\s*(\d{4}年\d{1,2}月\d{1,2}日)/);
         const rx=secSummary("rx"); const rm=rx.match(/(\d+)種類/);
         return m? ["次回 "+md(m[1]), rm? "お薬 "+rm[1]+"種類" : "","pill"] : [s,""]; }
-      if(k==="event") return ["わんこイベント","を探す ›"];
+      if(k==="event") return ["わんこイベント","を探す ›","sm"];
       if(k==="food"){ const cf=currentFoodOf(p.id); const kc=cf? foodDayKcal(cf):null;
         return kc? [kc+"kcal","今日の摂取量"] : [s,""]; }
       if(k==="lab"){ const m=s.match(/(\d+)件/); return m? [m[1]+" 件","血液検査 など","pill teal"] : [s,""]; }
@@ -846,7 +847,7 @@ function render(){
       '<button type="button" class="tile2" data-goto="'+k+'" style="background:'+bg+';animation-delay:'+(i*40)+'ms">' +
       '<img class="t-img" src="'+TILE_ICONS[k]+'" alt=""><span class="t-lb">'+lb+'</span>' +
       (()=>{ const [mn,sb,pl]=tileLines(k);
-        return (mn? (pl? '<span class="t-pill '+pl.replace("pill","").trim()+'">'+mn+'</span>' : '<span class="t-main">'+mn+'</span>') : '') +
+        return (mn? (pl==="sm"? '<span class="t-main sm">'+mn+'</span>' : pl? '<span class="t-pill '+pl.replace("pill","").trim()+'">'+mn+'</span>' : '<span class="t-main">'+mn+'</span>') : '') +
                (sb? '<span class="t-sub">'+sb+'</span>' : ''); })() + '</button>'
     ).join("") + '</div>';
     h += '</div>';
