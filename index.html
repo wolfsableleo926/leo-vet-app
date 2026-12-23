@@ -2541,11 +2541,11 @@ function openFoodResearch(p){
       else if(state.sort === "priceAsc") hits.sort((a,b)=> (a.pr.priceKg ?? 1e9) - (b.pr.priceKg ?? 1e9) || byName(a,b));
       else if(state.sort === "priceDesc") hits.sort((a,b)=> (b.pr.priceKg ?? -1) - (a.pr.priceKg ?? -1) || byName(a,b));
       else hits.sort(byName);
-      countEl.textContent = hits.length + "件" + (der()? "（目安 約" + der() + "kcal/日）" : "");
       const sortLabel = {name:"五十音順", kcalDesc:"カロリーが高い順", kcalAsc:"カロリーが低い順", priceAsc:"1kg価格が安い順", priceDesc:"1kg価格が高い順"}[state.sort];
-      const active = [sortLabel, state.shape, state.target, state.protein, ...state.tags, ...[...state.al].map(a=> a+"なし")].filter(Boolean);
+      countEl.textContent = hits.length + "件（" + sortLabel + (der()? "・目安 約" + der() + "kcal/日" : "") + "）";
+      const active = [state.shape, state.target, state.protein, ...state.tags, ...[...state.al].map(a=> a+"なし")].filter(Boolean);
       const sumEl = $("#frFilterSummary", body);
-      if(sumEl) sumEl.textContent = "（" + active.join("・") + "）";
+      if(sumEl) sumEl.textContent = active.length? "（" + active.join("・") + "）" : "";
       listEl.innerHTML = hits.map(({pr,i})=>{
         const g = gramsDay(pr), badges = tagBadges(pr);
         const meta = [pr.kcal + "kcal/100g", foodShape(pr), foodTargets(pr).join("・"), "主原料：" + (pr.main || foodProteinCat(pr))];
