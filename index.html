@@ -875,16 +875,32 @@ function authorLinkHtml(){
     '<div class="small muted" style="text-align:center;margin:-20px 0 24px">ご意見・ご要望はInstagramのDMへお願いします</div>';
 }
 function renderWelcome(app){
+  const guest = {id:"__guest__", name:""};
+  const infoCard = (title, summary, btnId, btnLabel)=>
+    '<div class="card"><div class="sec-head"><div class="sec-top"><h2>'+title+'</h2></div>' +
+    '<span class="sec-summary">'+summary+'</span></div>' +
+    '<div class="sec-body"><button class="btn sub btn-block" id="'+btnId+'">'+btnLabel+'</button></div></div>';
+  const lockCard = (title, summary)=>
+    '<div class="card" data-guestlock="1" style="cursor:pointer"><div class="sec-head"><div class="sec-top"><h2>'+title+'</h2>' +
+    '<span class="chev">▼ 開く</span></div><span class="sec-summary">'+summary+'</span></div></div>';
   app.innerHTML = inAppNoticeHtml() +
-    '<div class="welcome-hero"><div style="font-size:42px">🐶</div><div class="big">愛犬記録</div>' +
-    '<p class="muted">通院記録・予防薬・ワクチン・検査結果と、<br>ペット保険の残り確認と比較をまとめて管理できます。</p></div>' +
-    '<div class="card"><h2>まずは1匹目を登録してください</h2>' +
-    '<p class="small muted">記録はこのブラウザの中にだけ保存されます。空の状態から始まります。</p>' +
-    '<button class="btn btn-block" id="firstPetBtn">ペットを登録する</button></div>' +
-    '<div class="footer-note" style="margin-top:14px">データはこのブラウザの中にだけ保存されます。</div>' +
+    '<div class="welcome-hero" style="padding-bottom:6px"><div style="font-size:42px">🐶</div><div class="big">愛犬記録</div>' +
+    '<p class="muted">通院記録・予防薬・ワクチン・検査結果と、<br>ペット保険の残り確認と比較をまとめて管理できます。<br>フード情報とお薬情報は登録なしで見られます。</p></div>' +
+    '<button class="btn btn-block" id="firstPetBtn" style="margin-bottom:14px">🐾 愛犬を登録する</button>' +
+    infoCard("🍽️ フード情報", FOOD_PRESETS.length+"種類のカロリー・原材料・アレルギー配慮を調べられます", "guestFoodBtn", "🔍 フードを調べる（"+FOOD_PRESETS.length+"種類）") +
+    infoCard("💊 お薬情報", MED_INFO.length+"種類の薬の写真と説明を調べられます", "guestMedBtn", "💊 薬を調べる（"+MED_INFO.length+"種類）") +
+    lockCard("🧾 医療費", "登録すると通院の医療費を集計できます") +
+    lockCard("🛡️ 加入中の保険", "登録すると保険の残りを確認できます") +
+    lockCard("⚖️ 保険比較", "登録すると実績ベースで保険を比較できます") +
+    lockCard("💊 予防・駆虫薬と常備薬", "登録すると投与日と在庫を管理できます") +
+    lockCard("🏥 通院記録", "登録すると明細を記録できます") +
+    '<div class="footer-note" style="margin-top:14px">記録はこのブラウザの中にだけ保存されます。</div>' +
     authorLinkHtml() +
     '<div style="text-align:right;margin-top:10px"><button type="button" class="welcome-gear" id="welcomeSetBtn">' + GEAR_SVG + '設定・引き継ぎ</button></div>';
   $("#firstPetBtn").addEventListener("click", ()=> openPetForm(null));
+  $("#guestFoodBtn").addEventListener("click", ()=> openFoodResearch(guest));
+  $("#guestMedBtn").addEventListener("click", ()=> openMedSearch(guest));
+  $$("[data-guestlock]").forEach(c=> c.addEventListener("click", ()=> openPetForm(null)));
   $("#welcomeSetBtn").addEventListener("click", ()=> openSettingsSheet());
 }
 /* Long-press a pet in the switcher menu and drag to reorder the pets. */
@@ -2457,9 +2473,9 @@ function openFoodDetail(p, pr, kg){
       rows.map(([k,v])=> '<tr><td class="small muted" style="padding:6px 8px 6px 0;white-space:nowrap;vertical-align:top">' + esc(k) + '</td><td style="padding:6px 0;border-bottom:1px solid var(--line)">' + esc(v) + '</td></tr>').join("") +
       '</table>' +
       (pr.url? '<a class="btn sub btn-block" href="' + esc(pr.url) + '" target="_blank" rel="noopener" style="margin-top:12px;text-align:center;text-decoration:none">' + (pr.noff? "販売店ページで見る ↗" : "公式サイトで見る ↗") + '</a>' : '') +
-      '<button type="button" class="btn btn-block" id="fdRecordBtn" style="margin-top:8px">このフードを記録する</button>' +
+      '<button type="button" class="btn btn-block" id="fdRecordBtn" style="margin-top:8px">' + (p.id === "__guest__"? "🐾 愛犬を登録して記録する" : "このフードを記録する") + '</button>' +
       '<p class="small muted" style="margin-top:10px">' + (pr.noff? "このフードはメーカー公式でカロリーが確認できなかったため、販売店などの情報を載せています（公式情報なし）。" : "原材料・アレルゲンは公式の原材料表示に基づきます。") + '製造ラインでの混入までは分からないので、アレルギーが重い場合はメーカーに確認してください。</p>';
-    $("#fdRecordBtn", body).addEventListener("click", ()=> openFoodForm(p, null, pr));
+    $("#fdRecordBtn", body).addEventListener("click", ()=>{ if(p.id === "__guest__") openPetForm(null); else openFoodForm(p, null, pr); });
   }, {fromBottom:true});
 }
 function openFoodResearch(p){
