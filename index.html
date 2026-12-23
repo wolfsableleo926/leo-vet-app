@@ -772,7 +772,7 @@ function render(){
     lab:["🧪","検査結果","#dcf2f0"], rx:["💊","お薬記録","#fde3d8"], vis:["🏥","通院記録","#e2ecfa"]
   };
   const secSummary = k=>{
-    const m = secHtml[k].match(/<span class="sec-summary">([^<]*)<\/span>/);
+    const m = (secHtml[k]||"").match(/<span class="sec-summary">([^<]*)<\/span>/);
     return m? m[1] : "";
   };
   if(UI.view === "home"){
