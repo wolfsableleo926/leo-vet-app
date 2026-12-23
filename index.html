@@ -479,6 +479,13 @@ body.home-lock{overflow:hidden;position:fixed;width:100%}
 /* ---------- tab add center / short sheet ---------- */
 .tab-add{display:flex;align-items:center;justify-content:center;padding:0}
 .sheet.from-bottom.short{height:auto;max-height:46%}
+
+/* ---------- home no-select / tile reorder ---------- */
+.home-fit,.tab-bar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@keyframes jiggle{0%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}100%{transform:rotate(-1.2deg)}}
+.tile-grid2.reordering .tile2{animation:jiggle .28s ease-in-out infinite;touch-action:none}
+.tile-grid2.reordering .tile2.dragging{animation:none;opacity:.85;transform:scale(1.06);z-index:9;box-shadow:0 14px 28px rgba(90,60,30,.3)}
+.reorder-done{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:120;background:var(--brown);color:#fff;border:none;border-radius:999px;padding:10px 26px;font-weight:800;font-family:inherit;box-shadow:var(--shadow);cursor:pointer}
 </style>
 </head>
 <body>
@@ -847,7 +854,12 @@ function render(){
       '<div class="pet-meta">' + esc(p.breed||"") + (p.birthdate ? '・' + ageText(p.birthdate) : '') + '</div>' +
       '<button type="button" class="w-weight" id="weightPill" style="margin:7px 0 0;padding:5px 12px;font-size:13px">🐾 体重 ' + (wKg? fmtKg(wKg) + 'kg' : 'を記録') + '</button>' +
       '</div></div>';
-    h += '<div class="tile-grid2">' + TILES.map(([k,ic,lb,bg],i)=>
+    const tileOrder = (DB.settings && DB.settings.tileOrder) || [];
+    const orderedTiles = TILES.slice().sort((a,b)=>{
+      const ia = tileOrder.indexOf(a[0]), ib = tileOrder.indexOf(b[0]);
+      return (ia<0? 99:ia) - (ib<0? 99:ib);
+    });
+    h += '<div class="tile-grid2" id="tileGrid">' + orderedTiles.map(([k,ic,lb,bg],i)=>
       '<button type="button" class="tile2" data-goto="'+k+'" style="background:'+bg+';animation-delay:'+(i*40)+'ms">' +
       '<img class="t-img" src="'+TILE_ICONS[k]+'" alt=""><span class="t-lb">'+lb+'</span>' +
       (()=>{ const [mn,sb,pl]=tileLines(k);
@@ -885,6 +897,57 @@ function render(){
       setTimeout(()=>{ UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }, 300);
     } else { UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }
   }));
+
+  (function initTileReorder(){
+    const grid = $("#tileGrid"); if(!grid) return;
+    let timer = null, dragging = null;
+    const saveOrder = ()=>{
+      DB.settings = DB.settings || {};
+      DB.settings.tileOrder = $$(".tile2", grid).map(el=>el.dataset.goto);
+      saveDB();
+    };
+    const exitMode = ()=>{
+      grid.classList.remove("reordering");
+      const btn = $("#reorderDone"); if(btn) btn.remove();
+      saveOrder();
+    };
+    $$(".tile2", grid).forEach(tile=>{
+      tile.addEventListener("pointerdown", e=>{
+        if(grid.classList.contains("reordering")){
+          dragging = tile; tile.classList.add("dragging");
+          tile.setPointerCapture(e.pointerId);
+          return;
+        }
+        timer = setTimeout(()=>{
+          grid.classList.add("reordering");
+          if(navigator.vibrate) navigator.vibrate(10);
+          const btn = document.createElement("button");
+          btn.id = "reorderDone"; btn.className = "reorder-done"; btn.textContent = "並び替えを終わる";
+          btn.addEventListener("click", exitMode);
+          document.body.appendChild(btn);
+        }, 520);
+      });
+      tile.addEventListener("pointermove", e=>{
+        if(!dragging || dragging !== tile) return;
+        const under = document.elementFromPoint(e.clientX, e.clientY);
+        const target = under && under.closest ? under.closest(".tile2") : null;
+        if(target && target !== tile && grid.contains(target)){
+          const tiles = $$(".tile2", grid);
+          if(tiles.indexOf(tile) < tiles.indexOf(target)) grid.insertBefore(tile, target.nextSibling);
+          else grid.insertBefore(tile, target);
+        }
+      });
+      const end = ()=>{
+        if(timer){ clearTimeout(timer); timer = null; }
+        if(dragging === tile){ tile.classList.remove("dragging"); dragging = null; saveOrder(); }
+      };
+      tile.addEventListener("pointerup", end);
+      tile.addEventListener("pointercancel", end);
+      tile.addEventListener("click", e=>{
+        if(grid.classList.contains("reordering")){ e.preventDefault(); e.stopPropagation(); }
+      }, true);
+    });
+  })();
   $$("[data-tab]").forEach(b=> b.addEventListener("click", ()=>{
     if(b.dataset.tab === "settings"){ openMyPage(p); return; }
     if(b.dataset.tab === "calendar"){ openCalendar(); return; }
