@@ -761,7 +761,8 @@ function render(){
     ];
     const wKg = latestWeightKg(p.id);
     h += '<div class="home-fit">';
-    h += '<div class="top-banner"><span>🐾 愛犬記録</span><span class="tb-paws">🐾🐾</span></div>';
+    h += '<div class="top-banner"><span>🐾 愛犬記録</span><span class="tb-paws">🐾🐾</span>' +
+      '<button class="icon-btn" id="setBtn" aria-label="設定" style="margin-left:8px">' + GEAR_SVG + '</button></div>';
     h += '<div class="profile-card">' + petAvatar(p) +
       '<div style="min-width:0"><div class="w-name">' + esc(p.name) + ' ' + sexIcon(p.sex) +
       '<span class="menu-wrap"><button class="caret-btn" id="petMenuBtn">▼</button><span class="menu" id="petMenu"></span></span>' +
@@ -804,7 +805,7 @@ function render(){
     } else { UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }
   }));
   $$("[data-tab]").forEach(b=> b.addEventListener("click", ()=>{
-    if(b.dataset.tab === "settings"){ openSettingsSheet(); return; }
+    if(b.dataset.tab === "settings"){ openMyPage(p); return; }
     if(b.dataset.tab === "calendar"){ openCalendar(); return; }
     if(b.dataset.tab === "add"){
       openSheet("記録する", body=>{
@@ -4019,6 +4020,27 @@ function bindInsuranceHome(p){
    The API key belongs to each user. It is stored ONLY in this browser's
    localStorage (DB.settings.geminiKey). It is never embedded in the code. */
 function geminiKey(){ return (DB.settings && DB.settings.geminiKey) || ""; }
+
+function openMyPage(p){
+  openSheet("マイページ", body=>{
+    const wKg = latestWeightKg(p.id);
+    const visits = DB.visits.filter(v=>v.petId===p.id).length;
+    const diaries = (DB.diaries||[]).length;
+    body.innerHTML =
+      '<div class="profile-card" style="margin-bottom:12px">' + petAvatar(p) +
+      '<div style="min-width:0"><div class="w-name">' + esc(p.name) + ' ' + sexIcon(p.sex) + '</div>' +
+      '<div class="pet-meta">' + esc(p.breed||"") + (p.birthdate? '・' + ageText(p.birthdate) + '（' + fmtDate(p.birthdate) + '生まれ）' : '') + '</div>' +
+      '<div class="pet-meta">体重 ' + (wKg? fmtKg(wKg)+'kg' : '未記録') + '　通院記録 ' + visits + '件　思い出 ' + diaries + '件</div></div></div>' +
+      '<button type="button" class="btn sub btn-block" id="mpEditPet">🐾 プロフィールを編集する</button>' +
+      '<button type="button" class="btn sub btn-block" id="mpDiary" style="margin-top:8px">📔 思い出（日記）を見る</button>' +
+      '<button type="button" class="btn sub btn-block" id="mpWeight" style="margin-top:8px">⚖️ 体重の記録を見る</button>' +
+      '<p class="small" style="margin-top:14px;color:var(--muted)">愛犬記録は、通院・お薬・フード・保険などをまとめて記録できるアプリです。記録はこのブラウザの中に保存されます。フードやお薬で載っていないものがあれば、InstagramのDMで教えてください。</p>';
+    $("#mpEditPet", body).addEventListener("click", ()=> openPetForm(p));
+    $("#mpDiary", body).addEventListener("click", ()=> openDiarySheet(todayStr()));
+    $("#mpWeight", body).addEventListener("click", ()=> openWeightSheet(p));
+  }, {fromBottom:true});
+}
+
 function openSettingsSheet(){
   openSheet("設定", body=>{
     body.innerHTML =
