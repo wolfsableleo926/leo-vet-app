@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="app-version" content="1798069933">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -907,7 +909,7 @@ function render(){
     h += '<div class="card"><h2>愛犬情報</h2>' +
       '<div class="profile-card" style="margin-bottom:12px">' + petAvatar(p) +
       '<div style="min-width:0"><div class="w-name">' + esc(p.name) + ' ' + sexIcon(p.sex) + '</div>' +
-      '<div class="pet-meta">' + esc(p.breed||"") + (p.birthdate? '・' + ageText(p.birthdate) + '（' + fmtDate(p.birthdate) + '生まれ）' : '') + '</div>' +
+      '<div class="pet-meta">' + esc(p.breed||"") + (p.birthdate? '・' + ageText(p.birthdate) + '（' + dispDate(p.birthdate) + '生まれ）' : '') + '</div>' +
       '<div class="pet-meta">体重 ' + (wKg2? fmtKg(wKg2)+'kg' : '未記録') + '　通院 ' + visits2 + '件　思い出 ' + diaries2 + '件</div></div></div>' +
       '<button type="button" class="btn sub btn-block" id="mpEditPet">🐾 プロフィールを編集する</button>' +
       '<button type="button" class="btn sub btn-block" id="mpDiary" style="margin-top:8px">📔 思い出（日記）を見る</button>' +
@@ -4252,7 +4254,7 @@ function openMyPage(p){
     body.innerHTML =
       '<div class="profile-card" style="margin-bottom:12px">' + petAvatar(p) +
       '<div style="min-width:0"><div class="w-name">' + esc(p.name) + ' ' + sexIcon(p.sex) + '</div>' +
-      '<div class="pet-meta">' + esc(p.breed||"") + (p.birthdate? '・' + ageText(p.birthdate) + '（' + fmtDate(p.birthdate) + '生まれ）' : '') + '</div>' +
+      '<div class="pet-meta">' + esc(p.breed||"") + (p.birthdate? '・' + ageText(p.birthdate) + '（' + dispDate(p.birthdate) + '生まれ）' : '') + '</div>' +
       '<div class="pet-meta">体重 ' + (wKg? fmtKg(wKg)+'kg' : '未記録') + '　通院記録 ' + visits + '件　思い出 ' + diaries + '件</div></div></div>' +
       '<button type="button" class="btn sub btn-block" id="mpEditPet">🐾 プロフィールを編集する</button>' +
       '<button type="button" class="btn sub btn-block" id="mpDiary" style="margin-top:8px">📔 思い出（日記）を見る</button>' +
@@ -4786,5 +4788,20 @@ DB = emptyDB();
 
 </script>
 <script data-goatcounter="https://wolfsableleo926.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+<script>
+(function(){
+  try{
+    var cur = document.querySelector('meta[name="app-version"]').content;
+    fetch(location.pathname + "?check=" + Date.now(), {cache:"no-store"}).then(r=>r.text()).then(txt=>{
+      var m = txt.match(/name="app-version" content="(\d+)"/);
+      if(m && m[1] !== cur && !sessionStorage.getItem("appUpdatedTo"+m[1])){
+        sessionStorage.setItem("appUpdatedTo"+m[1], "1");
+        location.href = location.pathname + "?v=" + m[1];
+      }
+    }).catch(()=>{});
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
