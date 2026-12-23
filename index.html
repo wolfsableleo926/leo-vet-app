@@ -420,7 +420,7 @@ body.standalone .home-fit{height:calc(100dvh - 112px - env(safe-area-inset-top) 
 .w-card .w-paws{position:absolute;right:8px;bottom:16px;font-size:17px;opacity:.28;pointer-events:none;transform:rotate(-18deg)}
 
 /* ---------- tile home ---------- */
-.profile-card{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:14px 16px;position:relative;overflow:hidden}
+.profile-card{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:14px 16px;position:relative;overflow:visible;z-index:30}
 .profile-card::after{content:"🐾";position:absolute;right:14px;bottom:2px;font-size:54px;opacity:.10;transform:rotate(-16deg)}
 .profile-card .pet-photo,.profile-card .pet-photo-none{width:78px;height:78px}
 .tile-grid2{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:10px;margin-top:12px;flex:1;min-height:0}
@@ -486,6 +486,11 @@ body.home-lock{overflow:hidden;position:fixed;width:100%}
 .tile-grid2.reordering .tile2{animation:jiggle .28s ease-in-out infinite;touch-action:none}
 .tile-grid2.reordering .tile2.dragging{animation:none;opacity:.85;transform:scale(1.06);z-index:9;box-shadow:0 14px 28px rgba(90,60,30,.3)}
 .reorder-done{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:120;background:var(--brown);color:#fff;border:none;border-radius:999px;padding:10px 26px;font-weight:800;font-family:inherit;box-shadow:var(--shadow);cursor:pointer}
+
+/* ---------- lift reorder ---------- */
+.tile-grid2.reordering .tile2{animation:none}
+.tile2.lifted{position:relative;z-index:30;pointer-events:none;box-shadow:0 18px 34px rgba(90,60,30,.35);transition:none}
+.tile2 .t-main.sm .grn{font-size:13px}
 </style>
 </head>
 <body>
@@ -825,7 +830,7 @@ function render(){
         return tot? [yen(tot),"今までの合計"] : [s,""]; }
       if(k==="cmp") return ["最適な保険","を探す ›","sm"];
       if(k==="ins"){ const m=s.match(/通院あと(\d+)日/); const m2=s.match(/手術あと(\d+)回/);
-        if(m) return ["通院あと <span class=\"grn\">"+m[1]+"日</span>", m2? "手術あと"+m2[1]+"回" : ""];
+        if(m) return ["通院あと <span class=\"grn\">"+m[1]+"日</span>", "", "sm"];
         return [s,""]; }
       if(k==="med"){ const m=s.match(/次回\s*(\d{4}年\d{1,2}月\d{1,2}日)/);
         const rx=secSummary("rx"); const rm=rx.match(/(\d+)種類/);
@@ -875,7 +880,11 @@ function render(){
       '<span class="vb-title">' + SEC_META[k][1] + '</span>' +
       '</div>';
     h += '<span class="menu-wrap" style="display:none"><button id="petMenuBtn">▼</button><span class="menu" id="petMenu"></span></span>';
-    h += secHtml[k].replace('<div class="card"', '<div class="card" data-cardkey="' + k + '"') + (k==="med"? secHtml.rx : "") + '</div>';
+    if(k === "event"){
+      h += '<iframe src="https://wolfsableleo926.github.io/wanko-event-list/" style="width:100%;height:calc(100dvh - 190px);border:none;border-radius:16px;background:#fff"></iframe></div>';
+    } else {
+      h += secHtml[k].replace('<div class="card"', '<div class="card" data-cardkey="' + k + '"') + (k==="med"? secHtml.rx : "") + '</div>';
+    }
   }
   const TAB_DEFS = [["home","🏠","ホーム"],["vis","🏥","記録"],["add","","追加"],["calendar","📅","カレンダー"],["settings","👤","マイページ"]];
   h += '<nav class="tab-bar">' + TAB_DEFS.map(([k,ic,lb])=>
@@ -890,7 +899,7 @@ function render(){
   if(window.__applySlimBar) window.__applySlimBar();
   bindHome(p);
   $$("[data-goto]").forEach(b=> b.addEventListener("click", ()=>{
-    if(b.dataset.goto === "event"){ window.open("https://wolfsableleo926.github.io/wanko-event-list/","_blank"); return; }
+
     const stack = $("#walletStack") || $(".tile-grid2");
     if(stack && (b.classList.contains("w-card") || b.classList.contains("tile2"))){
       stack.classList.add("opening"); b.classList.add("picked");
@@ -900,51 +909,61 @@ function render(){
 
   (function initTileReorder(){
     const grid = $("#tileGrid"); if(!grid) return;
-    let timer = null, dragging = null;
+    let timer = null, dragging = null, startX = 0, startY = 0, baseX = 0, baseY = 0, lifted = false;
     const saveOrder = ()=>{
       DB.settings = DB.settings || {};
       DB.settings.tileOrder = $$(".tile2", grid).map(el=>el.dataset.goto);
       saveDB();
     };
-    const exitMode = ()=>{
-      grid.classList.remove("reordering");
-      const btn = $("#reorderDone"); if(btn) btn.remove();
-      saveOrder();
-    };
     $$(".tile2", grid).forEach(tile=>{
       tile.addEventListener("pointerdown", e=>{
-        if(grid.classList.contains("reordering")){
-          dragging = tile; tile.classList.add("dragging");
-          tile.setPointerCapture(e.pointerId);
-          return;
-        }
+        startX = e.clientX; startY = e.clientY; lifted = false;
         timer = setTimeout(()=>{
+          dragging = tile; lifted = true;
           grid.classList.add("reordering");
+          tile.classList.add("lifted");
+          const r = tile.getBoundingClientRect();
+          baseX = r.left; baseY = r.top;
+          tile.style.transform = "translate(0px,0px) scale(1.08)";
           if(navigator.vibrate) navigator.vibrate(10);
-          const btn = document.createElement("button");
-          btn.id = "reorderDone"; btn.className = "reorder-done"; btn.textContent = "並び替えを終わる";
-          btn.addEventListener("click", exitMode);
-          document.body.appendChild(btn);
-        }, 520);
+          try{ tile.setPointerCapture(e.pointerId); }catch(err){}
+        }, 420);
       });
       tile.addEventListener("pointermove", e=>{
-        if(!dragging || dragging !== tile) return;
+        if(!lifted || dragging !== tile){
+          if(timer && Math.hypot(e.clientX-startX, e.clientY-startY) > 10){ clearTimeout(timer); timer = null; }
+          return;
+        }
+        const dx = e.clientX - startX, dy = e.clientY - startY;
+        tile.style.transform = "translate(" + dx + "px," + dy + "px) scale(1.08)";
         const under = document.elementFromPoint(e.clientX, e.clientY);
         const target = under && under.closest ? under.closest(".tile2") : null;
         if(target && target !== tile && grid.contains(target)){
           const tiles = $$(".tile2", grid);
           if(tiles.indexOf(tile) < tiles.indexOf(target)) grid.insertBefore(tile, target.nextSibling);
           else grid.insertBefore(tile, target);
+          const r = tile.getBoundingClientRect();
+          startX += (r.left - baseX); startY += (r.top - baseY);
+          baseX = r.left; baseY = r.top;
+          tile.style.transform = "translate(" + (e.clientX-startX) + "px," + (e.clientY-startY) + "px) scale(1.08)";
         }
       });
       const end = ()=>{
         if(timer){ clearTimeout(timer); timer = null; }
-        if(dragging === tile){ tile.classList.remove("dragging"); dragging = null; saveOrder(); }
+        if(lifted && dragging === tile){
+          tile.classList.remove("lifted");
+          tile.style.transform = "";
+          grid.classList.remove("reordering");
+          dragging = null; lifted = false;
+          saveOrder();
+          setTimeout(()=>{ tile.dataset.justDragged = ""; }, 350);
+          tile.dataset.justDragged = "1";
+        }
       };
       tile.addEventListener("pointerup", end);
       tile.addEventListener("pointercancel", end);
       tile.addEventListener("click", e=>{
-        if(grid.classList.contains("reordering")){ e.preventDefault(); e.stopPropagation(); }
+        if(tile.dataset.justDragged){ e.preventDefault(); e.stopPropagation(); }
       }, true);
     });
   })();
