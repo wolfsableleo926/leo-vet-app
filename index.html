@@ -139,7 +139,7 @@ a{color:var(--accent);}
 .vc-clinic{font-size:15.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .vc-amt{text-align:right;font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:2px;}
 .vc-paid{font-size:16.5px;color:var(--ink);}
-.med-chip{background:#EAF3EC;color:#3E6B4F;border-radius:999px;padding:3px 9px;font-size:12.5px;}
+.med-chip{background:#EAF3EC;color:#3E6B4F;border:1px solid #CBE0D2;border-radius:999px;padding:5px 11px;font-size:12.5px;font-family:inherit;cursor:pointer;}
 .med-link{background:none;border:none;padding:0;font:inherit;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer;}
 .infer-chip{border:1px solid #9DBFA9;color:#3E6B4F;border-radius:999px;padding:2px 8px;font-size:11.5px;}
 .visit-card:active{background:var(--chip);}
@@ -1139,7 +1139,7 @@ function visitCardHtml(v){
   if(v.type && v.type!=="通院") h += '<div style="margin-top:2px"><span class="tag '+TYPE_TAG[v.type]+'">'+esc(v.type)+'</span></div>';
   if(v.reason) h += '<div class="small muted" style="margin-top:3px">'+esc(v.reason)+'</div>';
   if(inf) h += '<div style="margin-top:5px"><span class="infer-chip">薬から推測</span> <span class="small">'+esc(inf)+'</span></div>';
-  if(meds.length) h += '<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:5px">' + meds.map(m=>'<span class="med-chip">💊 '+esc(m)+'</span>').join("") + '</div>';
+  if(meds.length) h += '<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:5px">' + meds.map(m=>'<button type="button" class="med-chip" data-medchip="'+esc(m)+'">💊 '+esc(m)+'</button>').join("") + '</div>';
   h += '</div></div>';
   return h;
 }
@@ -2433,10 +2433,9 @@ function openFoodResearch(p){
     body.innerHTML =
       '<label class="fl" style="margin-top:2px">🔍 フード名で検索</label>' +
       '<input type="search" id="frSearch" placeholder="例：シュプレモ、ポメラニアン">' +
-      '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><label class="small" style="white-space:nowrap">体重</label>' +
-      '<input type="number" id="frKg" inputmode="decimal" step="any" min="0" value="' + esc(state.kg) + '" placeholder="kg" style="width:90px"><span class="small muted">kg の子の1日の量を計算します</span></div>' +
-      '<label class="fl" style="margin-top:10px">並び順</label><select id="frSort">' +
-      [["name","五十音順"],["kcalDesc","カロリーが高い順"],["kcalAsc","カロリーが低い順"],["priceAsc","1kg価格が安い順"],["priceDesc","1kg価格が高い順"]].map(([v,l])=> '<option value="' + v + '"' + (state.sort===v? " selected":"") + '>' + l + '</option>').join("") + '</select>' +
+      (state.kg? '<div class="small muted" style="margin-top:8px">1日の量は体重記録の最新 ' + esc(state.kg) + 'kg で計算します</div>' : '') +
+      '<div style="margin-top:8px"><div class="small muted" style="margin-bottom:4px">並び順</div><div id="frSortChips">' +
+      [["name","五十音順"],["kcalDesc","カロリーが高い順"],["kcalAsc","カロリーが低い順"],["priceAsc","1kg価格が安い順"],["priceDesc","1kg価格が高い順"]].map(([v,l])=> '<button type="button" class="chip' + (state.sort===v? " on" : "") + '" data-sortchip="' + v + '">' + l + '</button>').join("") + '</div></div>' +
       chipRow("形状", "shape", ["", "ドライ", "ウェット", "フリーズドライ", "半生"]) +
       chipRow("対象", "target", ["", "子犬", "成犬", "シニア", "体重管理"]) +
       chipRow("主原料", "protein", ["", "チキン", "ラム", "魚", "ビーフ", "豚", "その他"]) +
@@ -2524,8 +2523,11 @@ function openFoodResearch(p){
       else bar.style.display = "none";
     };
     $("#frSearch", body).addEventListener("input", e=>{ state.q = e.target.value; draw(); });
-    $("#frKg", body).addEventListener("input", e=>{ state.kg = e.target.value; draw(); });
-    $("#frSort", body).addEventListener("change", e=>{ state.sort = e.target.value; draw(); });
+    $$("[data-sortchip]", body).forEach(ch=> ch.addEventListener("click", ()=>{
+      state.sort = ch.dataset.sortchip;
+      $$("[data-sortchip]", body).forEach(x=> x.classList.toggle("on", x.dataset.sortchip===state.sort));
+      draw();
+    }));
     $$("[data-chiprow]", body).forEach(rowEl=>{
       const key = rowEl.dataset.chiprow;
       $$("[data-chip]", rowEl).forEach(ch=> ch.addEventListener("click", ()=>{
@@ -2611,7 +2613,9 @@ function bindHomeSections(p){
     if(row){ UI.yearSel = row.dataset.y; UI.yearOpen = false; render(); return; }
     UI.yearOpen = !UI.yearOpen; render();
   });
-  $$(".visit-card[data-vid]").forEach(c=> c.addEventListener("click", ()=>{
+  $$(".visit-card[data-vid]").forEach(c=> c.addEventListener("click", e=>{
+    const chip = e.target.closest("[data-medchip]");
+    if(chip){ e.stopPropagation(); openMedHistory(p, chip.dataset.medchip); return; }
     const v = DB.visits.find(x=>x.id===c.dataset.vid); if(v) openVisitDetail(v);
   }));
   $$("[data-dose]").forEach(b=> b.addEventListener("click", ()=>{ const m=DB.meds.find(x=>x.id===b.dataset.dose); if(m) openDoseForm(p, m); }));
