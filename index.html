@@ -772,7 +772,7 @@ function render(){
       '</div></div>';
     h += '<div class="tile-grid2">' + TILES.map(([k,ic,lb,bg],i)=>
       '<button type="button" class="tile2" data-goto="'+k+'" style="background:'+bg+';animation-delay:'+(i*40)+'ms">' +
-      '<span class="t-ic">'+ic+'</span><span class="t-lb">'+lb+'</span>' +
+      '<img class="t-img" src="'+TILE_ICONS[k]+'" alt=""><span class="t-lb">'+lb+'</span>' +
       (secSummary(k)? '<span class="t-sm">'+secSummary(k)+'</span>' : '') + '</button>'
     ).join("") + '</div>';
     h += '</div>';
