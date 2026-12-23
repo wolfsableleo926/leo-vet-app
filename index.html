@@ -1626,7 +1626,15 @@ const FOOD_PRESETS = [
   {name:"POCHI ザ・ドッグフード ベーシック 3種のポルトリー", kcal:315, priceKg:2200, om:1, mu:1, gf:1, ch:1, main:"チキン・ターキー・ダック", kib:"小粒（約7-8mm）", al:"卵豆", url:"https://www.pochi.co.jp/shop/g/gPOD0100710-1000G/", img:"https://www.pochi.co.jp/img/usr/freepage/brandimg/bsc_package_po.png"},
   {name:"POCHI ザ・ドッグフード ウェット 鶏むね肉とレバーのランチ", kcal:100, priceKg:4988, om:1, mu:0, gf:0, ch:1, main:"鶏肉", al:"卵米", url:"https://www.pochi.co.jp/shop/g/gPOD0200010-1/", img:"https://image.rakuten.co.jp/pochi-tokyo/cabinet/mainfood/09663817/wet_800x800_image04.jpg"},
   {name:"POCHI ザ・ドッグフード ウェット 鹿肉とレバーのランチ", kcal:93, priceKg:4988, om:1, mu:0, gf:0, ch:1, main:"鹿肉", al:"卵米豆", url:"https://www.pochi.co.jp/shop/g/gPOD0200020-1/", img:"https://image.rakuten.co.jp/pochi-tokyo/cabinet/mainfood/09663817/imgrc0101875427.jpg"},
-  {name:"POCHI 総合栄養食 ウェット NZ フリーレンジチキン", kcal:95, priceKg:5613, om:1, mu:0, gf:1, ch:1, main:"チキン", al:"牛", url:"https://www.pochi.co.jp/shop/g/gPOD0200220-1/"}
+  {name:"POCHI 総合栄養食 ウェット NZ フリーレンジチキン", kcal:95, priceKg:5613, om:1, mu:0, gf:1, ch:1, main:"チキン", al:"牛", url:"https://www.pochi.co.jp/shop/g/gPOD0200220-1/"},
+  {name:"HEKA グレインフリードッグフード サーモン", kcal:343, priceKg:1906, om:1, mu:0, gf:1, ch:0, main:"サーモン", kib:"小粒（約6mm）", al:"魚豆", url:"https://heka.co.jp/", img:"https://d2w53g1q050m78.cloudfront.net/perromartjp/ckeditor_assets/MPM_GFD.jpg"},
+  {name:"カインズ スマイリア 牛肉と玄米のぜいたく素材ごはん 成犬用", kcal:377, om:1, mu:0, gf:0, ch:1, main:"牛肉", al:"牛魚米豆", url:"https://www.cainz.com/g/4550596116877.html", img:"https://imgix.cainz.com/4550596116877/product/4550596116877_01.jpg?fm=webp&w=713&h=713&fit=fill&fill=solid&fill-color=white&auto=compress"},
+  {name:"ナウフレッシュ グッドグレービー ゲージフリーチキン レギュラー粒", kcal:368.5, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"レギュラー粒", al:"卵乳豆", url:"https://www.amazon.co.jp/dp/B0D8WSM3RC/ref=ast_sto_dp"},
+  {name:"パーフェクション チキン 小粒", kcal:370, priceKg:3878, om:1, mu:0, gf:0, ch:1, main:"鶏肉", kib:"小粒（約6mm）", al:"魚卵乳米", url:"https://perfection.dog/product/chicken/", img:"https://rassmick.co.jp/wp-content/themes/rassmick-renewal/assets/images/perfection-chicken.webp"},
+  {name:"プラペ チキン＆ターキー", kcal:364.5, om:1, mu:0, gf:1, ch:1, main:"チキン・ターキー", kib:"小粒", al:"卵豆", url:"https://www.purape.jp/collections/dog/products/chicken-turkey", img:"https://www.purape.jp/cdn/shop/files/CPCT_Left.png?v=1792648601&width=533"},
+  {name:"ブリスミックス ラム 小粒", kcal:357.4, priceKg:2125, om:1, mu:0, gf:0, ch:0, main:"ラム", kib:"小粒", al:"羊米豆", url:"https://kmt-dogfood.com/item/blismix/item02/", img:"https://kmt-dogfood.com/wp-content/uploads/2018/04/6a03886a9605f925eab011a6b931f63c.png"},
+  {name:"ウェルネス コアダイジェスティブヘルス 小型犬成犬用 骨抜きチキン＆玄米", kcal:369, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"米", url:"https://www.wellnesspetfood.jp/product/coredhdogsb/", img:"https://www.wellnesspetfood.jp/wp-content/uploads/2021/07/076344152415_DH-_800g.png"},
+  {name:"一膳 鶏・じゃがいも", kcal:350, om:1, mu:0, gf:1, ch:1, main:"鶏肉", al:"豚豆", url:"https://www.jpd-nd.com/n_nichi/ichizen/", img:"https://www.jpd-nd.com/n_nichi/ichizen/img/lineup-01.png"}
 ];
 function foodsOf(pid){ return (DB.foods||[]).filter(f=>f.petId===pid).slice().sort((a,b)=> a.startDate<b.startDate? -1 : a.startDate>b.startDate? 1 : 0); }
 function currentFoodOf(pid){ const l = foodsOf(pid); return l.length? l[l.length-1] : null; }
