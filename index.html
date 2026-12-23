@@ -491,6 +491,11 @@ body.home-lock{overflow:hidden;position:fixed;width:100%}
 .tile-grid2.reordering .tile2{animation:none}
 .tile2.lifted{position:relative;z-index:30;pointer-events:none;box-shadow:0 18px 34px rgba(90,60,30,.35);transition:none}
 .tile2 .t-main.sm .grn{font-size:13px}
+
+/* ---------- drag clone ---------- */
+.tile2.drag-src{opacity:.25}
+.tile-clone{position:fixed;z-index:200;pointer-events:none;margin:0;box-shadow:0 18px 34px rgba(90,60,30,.35);animation:none!important;transition:none!important}
+.tile-grid2 .tile2{touch-action:none}
 </style>
 </head>
 <body>
@@ -899,6 +904,7 @@ function render(){
   if(window.__applySlimBar) window.__applySlimBar();
   bindHome(p);
   $$("[data-goto]").forEach(b=> b.addEventListener("click", ()=>{
+    if(window.__tileDraggedAt && Date.now() - window.__tileDraggedAt < 600) return;
 
     const stack = $("#walletStack") || $(".tile-grid2");
     if(stack && (b.classList.contains("w-card") || b.classList.contains("tile2"))){
@@ -909,7 +915,7 @@ function render(){
 
   (function initTileReorder(){
     const grid = $("#tileGrid"); if(!grid) return;
-    let timer = null, dragging = null, startX = 0, startY = 0, baseX = 0, baseY = 0, lifted = false;
+    let timer = null, clone = null, src = null, offX = 0, offY = 0, startX = 0, startY = 0;
     const saveOrder = ()=>{
       DB.settings = DB.settings || {};
       DB.settings.tileOrder = $$(".tile2", grid).map(el=>el.dataset.goto);
@@ -917,54 +923,49 @@ function render(){
     };
     $$(".tile2", grid).forEach(tile=>{
       tile.addEventListener("pointerdown", e=>{
-        startX = e.clientX; startY = e.clientY; lifted = false;
+        startX = e.clientX; startY = e.clientY;
         timer = setTimeout(()=>{
-          dragging = tile; lifted = true;
-          grid.classList.add("reordering");
-          tile.classList.add("lifted");
+          src = tile;
           const r = tile.getBoundingClientRect();
-          baseX = r.left; baseY = r.top;
-          tile.style.transform = "translate(0px,0px) scale(1.08)";
+          offX = e.clientX - r.left; offY = e.clientY - r.top;
+          clone = tile.cloneNode(true);
+          clone.className = "tile2 tile-clone";
+          clone.style.left = r.left + "px"; clone.style.top = r.top + "px";
+          clone.style.width = r.width + "px"; clone.style.height = r.height + "px";
+          clone.style.transform = "scale(1.06)";
+          document.body.appendChild(clone);
+          tile.classList.add("drag-src");
           if(navigator.vibrate) navigator.vibrate(10);
-          try{ tile.setPointerCapture(e.pointerId); }catch(err){}
         }, 420);
       });
       tile.addEventListener("pointermove", e=>{
-        if(!lifted || dragging !== tile){
+        if(!clone || src !== tile){
           if(timer && Math.hypot(e.clientX-startX, e.clientY-startY) > 10){ clearTimeout(timer); timer = null; }
           return;
         }
-        const dx = e.clientX - startX, dy = e.clientY - startY;
-        tile.style.transform = "translate(" + dx + "px," + dy + "px) scale(1.08)";
+        e.preventDefault();
+        clone.style.left = (e.clientX - offX) + "px";
+        clone.style.top = (e.clientY - offY) + "px";
         const under = document.elementFromPoint(e.clientX, e.clientY);
-        const target = under && under.closest ? under.closest(".tile2") : null;
+        const target = under && under.closest ? under.closest(".tile2:not(.tile-clone)") : null;
         if(target && target !== tile && grid.contains(target)){
           const tiles = $$(".tile2", grid);
           if(tiles.indexOf(tile) < tiles.indexOf(target)) grid.insertBefore(tile, target.nextSibling);
           else grid.insertBefore(tile, target);
-          const r = tile.getBoundingClientRect();
-          startX += (r.left - baseX); startY += (r.top - baseY);
-          baseX = r.left; baseY = r.top;
-          tile.style.transform = "translate(" + (e.clientX-startX) + "px," + (e.clientY-startY) + "px) scale(1.08)";
         }
       });
       const end = ()=>{
         if(timer){ clearTimeout(timer); timer = null; }
-        if(lifted && dragging === tile){
-          tile.classList.remove("lifted");
-          tile.style.transform = "";
-          grid.classList.remove("reordering");
-          dragging = null; lifted = false;
+        if(clone && src === tile){
+          clone.remove(); clone = null;
+          tile.classList.remove("drag-src");
+          src = null;
+          window.__tileDraggedAt = Date.now();
           saveOrder();
-          setTimeout(()=>{ tile.dataset.justDragged = ""; }, 350);
-          tile.dataset.justDragged = "1";
         }
       };
       tile.addEventListener("pointerup", end);
       tile.addEventListener("pointercancel", end);
-      tile.addEventListener("click", e=>{
-        if(tile.dataset.justDragged){ e.preventDefault(); e.stopPropagation(); }
-      }, true);
     });
   })();
   $$("[data-tab]").forEach(b=>{ let tabHandledAt = 0;
