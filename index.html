@@ -2488,6 +2488,8 @@ function openFoodResearch(p){
       '<label class="fl" style="margin-top:2px">🔍 フード名で検索</label>' +
       '<input type="search" id="frSearch" placeholder="例：シュプレモ、ポメラニアン">' +
       (state.kg? '<div class="small muted" style="margin-top:8px">1日の量は体重記録の最新 ' + esc(state.kg) + 'kg で計算します</div>' : '') +
+      '<button type="button" class="btn sub btn-block" id="frFilterToggle" style="margin-top:10px;text-align:left">絞り込み・並び順 <span id="frFilterSummary" class="small"></span><span style="float:right" id="frFilterChev">▼ 開く</span></button>' +
+      '<div id="frFilterPanel" style="display:none">' +
       '<div style="margin-top:8px"><div class="small muted" style="margin-bottom:4px">並び順</div><div id="frSortChips">' +
       [["name","五十音順"],["kcalDesc","カロリーが高い順"],["kcalAsc","カロリーが低い順"],["priceAsc","1kg価格が安い順"],["priceDesc","1kg価格が高い順"]].map(([v,l])=> '<button type="button" class="chip' + (state.sort===v? " on" : "") + '" data-sortchip="' + v + '">' + l + '</button>').join("") + '</div></div>' +
       chipRow("形状", "shape", ["", "ドライ", "ウェット", "フリーズドライ", "半生"]) +
@@ -2495,6 +2497,7 @@ function openFoodResearch(p){
       chipRow("主原料", "protein", ["", "チキン", "ラム", "魚", "ビーフ", "豚", "その他"]) +
       chipRow("こだわり（公式原材料で確認できたものだけ）", "tags", ["オメガ3入り", "緑イ貝入り", "グレインフリー"]) +
       chipRow("アレルギー配慮（含まれていないもの・複数選択可）", "al", ["チキン", "牛肉", "豚肉", "ラム", "魚", "卵", "乳製品", "小麦", "大豆", "とうもろこし", "米"]) +
+      '</div>' +
       '<div class="small muted" id="frCount" style="margin:10px 0 6px"></div><div id="frList"></div>' +
       '<p class="small muted" style="margin-top:10px">カロリーと原材料は各メーカー公式ページ、参考価格は公式ストアの価格（2026年12月調べ）を1kgあたりに換算したものです。「公式情報なし」のフードはメーカー公式でカロリーが確認できなかったため販売店などの情報を載せています。価格はお店や袋の大きさで変わります。1日の量は体重からの目安カロリー（70×体重^0.75×1.6）で計算しています。アレルギー配慮の表示は公式の原材料表示に基づきます（魚は魚肉・魚粉が対象で、魚油のみは含みません）。製造ラインでの混入までは分からないので、アレルギーが重い場合はメーカーに確認してください。</p>' +
       '<div id="frCompareBar" style="display:none;position:sticky;bottom:0;background:var(--bg,#fff);padding:8px 0"><button type="button" class="btn btn-block" id="frCompareBtn"></button></div>';
@@ -2536,6 +2539,10 @@ function openFoodResearch(p){
       else if(state.sort === "priceDesc") hits.sort((a,b)=> (b.pr.priceKg ?? -1) - (a.pr.priceKg ?? -1) || byName(a,b));
       else hits.sort(byName);
       countEl.textContent = hits.length + "件" + (der()? "（目安 約" + der() + "kcal/日）" : "");
+      const sortLabel = {name:"五十音順", kcalDesc:"カロリーが高い順", kcalAsc:"カロリーが低い順", priceAsc:"1kg価格が安い順", priceDesc:"1kg価格が高い順"}[state.sort];
+      const active = [sortLabel, state.shape, state.target, state.protein, ...state.tags, ...[...state.al].map(a=> a+"なし")].filter(Boolean);
+      const sumEl = $("#frFilterSummary", body);
+      if(sumEl) sumEl.textContent = "（" + active.join("・") + "）";
       listEl.innerHTML = hits.map(({pr,i})=>{
         const g = gramsDay(pr), badges = tagBadges(pr);
         const meta = [pr.kcal + "kcal/100g", foodShape(pr), foodTargets(pr).join("・"), "主原料：" + (pr.main || foodProteinCat(pr))];
@@ -2577,6 +2584,12 @@ function openFoodResearch(p){
       else bar.style.display = "none";
     };
     $("#frSearch", body).addEventListener("input", e=>{ state.q = e.target.value; draw(); });
+    $("#frFilterToggle", body).addEventListener("click", ()=>{
+      const panel = $("#frFilterPanel", body);
+      const open = panel.style.display === "none";
+      panel.style.display = open? "" : "none";
+      $("#frFilterChev", body).textContent = open? "▲ 閉じる" : "▼ 開く";
+    });
     $$("[data-sortchip]", body).forEach(ch=> ch.addEventListener("click", ()=>{
       state.sort = ch.dataset.sortchip;
       $$("[data-sortchip]", body).forEach(x=> x.classList.toggle("on", x.dataset.sortchip===state.sort));
