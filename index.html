@@ -408,6 +408,12 @@ body.standalone .home-fit{height:calc(100dvh - 112px - env(safe-area-inset-top) 
 .wallet-stack.opening .w-card.picked{opacity:1;transform:translateY(-8px) scale(1.025);z-index:5;box-shadow:0 14px 28px rgba(90,60,30,.30)}
 .w-card:active{transform:scale(.985)}
 .w-sm.big{font-size:21px;font-weight:800}
+
+/* ---------- wallet header v2 / tab bar v2 ---------- */
+.top-banner{display:flex;align-items:center;gap:8px;padding:14px 2px 10px;color:var(--brown);font-weight:800;font-size:16px}
+.top-banner .tb-paws{margin-left:auto;opacity:.35;letter-spacing:6px}
+.w-weight{margin-left:auto;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:800;color:var(--brown);box-shadow:var(--shadow);cursor:pointer;white-space:nowrap}
+.tab-add{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#f6a56b,#ef7f5f);color:#fff;font-size:28px;line-height:1;border:none;box-shadow:0 6px 14px rgba(239,127,95,.45);margin-top:-22px;cursor:pointer;flex:none}
 </style>
 </head>
 <body>
@@ -738,18 +744,18 @@ function render(){
       ["vis","🏥","通院記録","Hospital visit","linear-gradient(100deg,#9db98a,#7fa06c)"]
     ];
     h += '<div class="home-fit">';
+    h += '<div class="top-banner"><span>🐾 愛犬記録</span><span class="tb-paws">🐾🐾</span></div>';
     const hr = new Date().getHours();
     const greet = hr < 5? "こんばんは、" : hr < 11? "おはようございます、" : hr < 18? "こんにちは、" : "こんばんは、";
     const wKg = latestWeightKg(p.id);
     h += '<div class="wallet-head">' + petAvatar(p) +
-      '<div class="grow" style="min-width:0"><div class="w-greet">' + greet + '</div>' +
+      '<div class="grow" style="min-width:0">' +
       '<div class="w-name">' + esc(p.name) + ' <span style="font-size:19px">🐾</span>' +
       '<span class="menu-wrap"><button class="caret-btn" id="petMenuBtn">▼</button><span class="menu" id="petMenu"></span></span>' +
       (p.memorial ? '<span class="memorial-tag">虹組</span>' : '') + '</div>' +
       '<span class="w-breed">' + esc(p.breed||"") + " " + sexIcon(p.sex) + (p.birthdate ? ' ' + ageText(p.birthdate) : '') + '</span>' +
-      '<div class="pet-meta" style="margin-top:3px"><button type="button" id="weightPill" style="background:none;border:none;padding:0;font:inherit;color:inherit;cursor:pointer">' + (wKg? '体重 ' + fmtKg(wKg) + 'kg ›' : '体重を記録する ›') + '</button></div></div>' +
-      '<span class="head-actions"><button class="icon-btn" id="calBtn" aria-label="カレンダー">📅</button>' +
-      '<button class="icon-btn" id="setBtn" aria-label="設定">' + GEAR_SVG + '</button></span></div>';
+      '</div>' +
+      '<button type="button" class="w-weight" id="weightPill">⚖️ ' + (wKg? fmtKg(wKg) + 'kg' : '体重を記録') + '</button></div>';
     h += '<div class="w-title"><div class="wt-sub">' + esc(p.name) + 'の</div>' +
       '<div class="wt-main">健康ウォレット</div><div class="wt-en">Health Wallet</div></div>';
     h += '<div class="wallet-stack" id="walletStack">' + WALLET.map(([k,ic,lb,en,bg],i)=>
@@ -769,9 +775,11 @@ function render(){
     h += '<span class="menu-wrap" style="display:none"><button id="petMenuBtn">▼</button><span class="menu" id="petMenu"></span></span>';
     h += secHtml[k].replace('<div class="card"', '<div class="card" data-cardkey="' + k + '"');
   }
-  const TAB_DEFS = [["home","🏠","ホーム"],["vis","🏥","記録"],["food","🍽️","フード"],["rx","💊","薬"],["settings","⚙️","設定"]];
+  const TAB_DEFS = [["home","🏠","ホーム"],["vis","🏥","記録"],["add","","追加"],["calendar","📅","カレンダー"],["settings","👤","マイページ"]];
   h += '<nav class="tab-bar">' + TAB_DEFS.map(([k,ic,lb])=>
-    '<button type="button" class="tab-btn' + (UI.view===k? " on":"") + '" data-tab="'+k+'"><span class="tb-ic">'+ic+'</span>'+lb+'</button>'
+    k==="add"
+      ? '<button type="button" class="tab-btn" data-tab="add"><span class="tab-add">＋</span>'+lb+'</button>'
+      : '<button type="button" class="tab-btn' + (UI.view===k? " on":"") + '" data-tab="'+k+'"><span class="tb-ic">'+ic+'</span>'+lb+'</button>'
   ).join("") + '</nav>';
   app.innerHTML = h;
   const cmpHeadEl = app.querySelector('.sec-head[data-sec="cmp"]'), cmpTabsEl = app.querySelector('.cmp-tabs');
@@ -788,6 +796,19 @@ function render(){
   }));
   $$("[data-tab]").forEach(b=> b.addEventListener("click", ()=>{
     if(b.dataset.tab === "settings"){ openSettingsSheet(); return; }
+    if(b.dataset.tab === "calendar"){ openCalendar(); return; }
+    if(b.dataset.tab === "add"){
+      openSheet("記録する", body=>{
+        body.innerHTML =
+          '<button type="button" class="btn sub btn-block" id="addVisitQuick">🏥 通院を記録</button>' +
+          '<button type="button" class="btn sub btn-block" id="addFoodQuick" style="margin-top:8px">🍽️ フードを記録</button>' +
+          '<button type="button" class="btn sub btn-block" id="addWeightQuick" style="margin-top:8px">⚖️ 体重を記録</button>';
+        $("#addVisitQuick", body).addEventListener("click", ()=> openVisitForm(null));
+        $("#addFoodQuick", body).addEventListener("click", ()=> openFoodForm(p, null));
+        $("#addWeightQuick", body).addEventListener("click", ()=> openWeightSheet(p));
+      }, {fromBottom:true});
+      return;
+    }
     UI.view = b.dataset.tab; render(); window.scrollTo(0,0);
   }));
   const vb = $("#viewBackBtn"); if(vb) vb.addEventListener("click", ()=>{ UI.view = "home"; render(); window.scrollTo(0,0); });
@@ -1184,9 +1205,9 @@ function bindHome(p){
   const sbBtn = $("#petMenuBtn2"), sbMenu = $("#petMenu2");
   if(sbBtn && sbMenu) wirePetMenu(sbBtn, sbMenu, p);
   document.addEventListener("click", ()=>{ $$(".menu.open").forEach(m=> m.classList.remove("open")); });
-  $("#calBtn").addEventListener("click", openCalendar);
+  const cb0 = $("#calBtn"); if(cb0) cb0.addEventListener("click", openCalendar);
   const wp = $("#weightPill"); if(wp) wp.addEventListener("click", ()=> openWeightSheet(p));
-  $("#setBtn").addEventListener("click", ()=> openSettingsSheet());
+  const st0 = $("#setBtn"); if(st0) st0.addEventListener("click", ()=> openSettingsSheet());
   const cb2 = $("#calBtn2"); if(cb2) cb2.addEventListener("click", openCalendar);
   const st2 = $("#setBtn2"); if(st2) st2.addEventListener("click", ()=> openSettingsSheet());
   $$(".sec-head[data-sec]").forEach(el=> el.addEventListener("click", ()=>{
