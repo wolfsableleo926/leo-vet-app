@@ -475,6 +475,10 @@ body.home-lock{overflow:hidden;position:fixed;width:100%}
 .tile-grid2.opening .tile2.picked .t-img{transform:scale(1.45)}
 @keyframes viewIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
 .tile2 .t-main.sm{font-size:11px;font-weight:600;color:#8a6a4a}
+
+/* ---------- tab add center / short sheet ---------- */
+.tab-add{display:flex;align-items:center;justify-content:center;padding:0}
+.sheet.from-bottom.short{height:auto;max-height:46%}
 </style>
 </head>
 <body>
@@ -673,6 +677,7 @@ function openSheet(title, renderFn, opts){
   root.appendChild(wrap);
   const sheet = $(".sheet", wrap), scroller = $(".sheet-body", wrap), body = $(".sheet-content", wrap);
   if(opts.fromBottom) sheet.classList.add("from-bottom");
+  if(opts.short) sheet.classList.add("short");
   const entry = {wrap, sheet, body, title, renderFn, onClose: opts.onClose||null, fromBottom: !!opts.fromBottom};
   sheetStack.push(entry);
   const doClose = ()=> closeSheet();
@@ -786,8 +791,8 @@ function render(){
     med: renderMeds(p), food: renderFoods(p), vac: renderVaccines(p), lab: renderLabs(p), vis: renderVisitList(p), rx: renderRxSection(p) };
   const SEC_META = {
     year:["🧾","医療費","#fde8d7"], ins:["🛡️","加入中の保険","#dff0e2"], cmp:["⚖️","保険比較","#dfe9f7"],
-    med:["💊","お薬","#fbe0e6"], food:["🍽️","フード記録","#fdf3cf"], vac:["💉","ワクチン","#ece2f7"],
-    lab:["🧪","検査結果","#dcf2f0"], rx:["💊","お薬記録","#fde3d8"], vis:["🏥","通院記録","#e2ecfa"]
+    med:["💊","お薬","#fbe0e6"], food:["🍽️","フード","#fdf3cf"], vac:["💉","ワクチン","#ece2f7"],
+    lab:["🧪","検査結果","#dcf2f0"], rx:["💊","お薬記録","#fde3d8"], vis:["🏥","通院","#e2ecfa"]
   };
   const secSummary = k=>{
     const m = (secHtml[k]||"").match(/<span class="sec-summary">([^<]*)<\/span>/);
@@ -799,11 +804,11 @@ function render(){
       ["ins","🛡️","加入中の保険","linear-gradient(160deg,#d9f0dc,#c2e7c9)"],
       ["cmp","⚖️","保険比較","linear-gradient(160deg,#dbe9fb,#c3d9f6)"],
       ["med","💊","お薬","linear-gradient(160deg,#fbdde4,#f7c9d4)"],
-      ["food","🍽️","フード記録","linear-gradient(160deg,#fdf0c4,#fbe49c)"],
+      ["food","🍽️","フード","linear-gradient(160deg,#fdf0c4,#fbe49c)"],
       ["vac","💉","ワクチン","linear-gradient(160deg,#eadffb,#dbc6f5)"],
       ["lab","🧪","検査結果","linear-gradient(160deg,#d6f0ee,#bfe6e2)"],
       ["event","🎪","イベント","linear-gradient(160deg,#fde0d3,#fbcdb8)"],
-      ["vis","🏥","通院記録","linear-gradient(160deg,#dbe9fb,#c3d9f6)"]
+      ["vis","🏥","通院","linear-gradient(160deg,#dbe9fb,#c3d9f6)"]
     ];
 
     const tileLines = k=>{
@@ -834,8 +839,7 @@ function render(){
     };
     const wKg = latestWeightKg(p.id);
     h += '<div class="home-fit">';
-    h += '<div class="top-banner"><span>🐾 愛犬記録</span><span class="tb-paws">🐾🐾</span>' +
-      '<button class="icon-btn" id="setBtn" aria-label="設定" style="margin-left:8px">' + GEAR_SVG + '</button></div>';
+    h += '<div class="top-banner"><span>🐾 愛犬記録</span><span class="tb-paws">🐾🐾</span></div>';
     h += '<div class="profile-card">' + petAvatar(p) +
       '<div style="min-width:0"><div class="w-name">' + esc(p.name) + ' ' + sexIcon(p.sex) +
       '<span class="menu-wrap"><button class="caret-btn" id="petMenuBtn">▼</button><span class="menu" id="petMenu"></span></span>' +
@@ -857,8 +861,7 @@ function render(){
     h += '<div class="view-back" style="background:' + SEC_META[k][2] + '"><button type="button" class="vb-btn" id="viewBackBtn" aria-label="戻る">‹</button>' +
       (TILE_ICONS[k]? '<img class="vb-img" src="' + TILE_ICONS[k] + '" alt="">' : '') +
       '<span class="vb-title">' + SEC_META[k][1] + '</span>' +
-      '<span class="head-actions"><button class="icon-btn" id="calBtn" aria-label="カレンダー">📅</button>' +
-      '<button class="icon-btn" id="setBtn" aria-label="設定">' + GEAR_SVG + '</button></span></div>';
+      '</div>';
     h += '<span class="menu-wrap" style="display:none"><button id="petMenuBtn">▼</button><span class="menu" id="petMenu"></span></span>';
     h += secHtml[k].replace('<div class="card"', '<div class="card" data-cardkey="' + k + '"') + (k==="med"? secHtml.rx : "") + '</div>';
   }
@@ -894,7 +897,7 @@ function render(){
         $("#addVisitQuick", body).addEventListener("click", ()=> openVisitForm(null));
         $("#addFoodQuick", body).addEventListener("click", ()=> openFoodForm(p, null));
         $("#addWeightQuick", body).addEventListener("click", ()=> openWeightSheet(p));
-      }, {fromBottom:true});
+      }, {fromBottom:true, short:true});
       return;
     }
     UI.view = b.dataset.tab; render(); window.scrollTo(0,0);
@@ -4123,10 +4126,12 @@ function openMyPage(p){
       '<button type="button" class="btn sub btn-block" id="mpEditPet">🐾 プロフィールを編集する</button>' +
       '<button type="button" class="btn sub btn-block" id="mpDiary" style="margin-top:8px">📔 思い出（日記）を見る</button>' +
       '<button type="button" class="btn sub btn-block" id="mpWeight" style="margin-top:8px">⚖️ 体重の記録を見る</button>' +
+      '<button type="button" class="btn sub btn-block" id="mpSettings" style="margin-top:8px">⚙️ 設定</button>' +
       '<p class="small" style="margin-top:14px;color:var(--muted)">愛犬記録は、通院・お薬・フード・保険などをまとめて記録できるアプリです。記録はこのブラウザの中に保存されます。フードやお薬で載っていないものがあれば、InstagramのDMで教えてください。</p>';
     $("#mpEditPet", body).addEventListener("click", ()=> openPetForm(p));
     $("#mpDiary", body).addEventListener("click", ()=> openDiarySheet(todayStr()));
     $("#mpWeight", body).addEventListener("click", ()=> openWeightSheet(p));
+    $("#mpSettings", body).addEventListener("click", ()=> openSettingsSheet());
   }, {fromBottom:true});
 }
 
