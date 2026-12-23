@@ -4328,7 +4328,7 @@ function openSettingsSheet(){
     if(updBtn) updBtn.addEventListener("click", async ()=>{
       updBtn.textContent = "更新を確認しています…";
       try{ await fetch(location.href.split("#")[0], {cache:"no-store"}); }catch(e){}
-      location.reload();
+      location.href = location.pathname + "?v=" + Date.now();
     });
     const impBtn = $("#importBtn", body);
     if(impBtn) impBtn.addEventListener("click", ()=>{
@@ -4682,7 +4682,7 @@ function applyVisitScan(body, obj){
     if(startY!=null && lastDy > 80 && !blocked()){
       ind.classList.add("loading");
       try{ await fetch(location.href.split("#")[0], {cache:"no-store"}); }catch(e){}
-      location.reload();
+      location.href = location.pathname + "?v=" + Date.now();
       return;
     }
     ind.classList.remove("show");
