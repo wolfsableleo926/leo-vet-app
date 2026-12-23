@@ -193,6 +193,10 @@ textarea{min-height:64px;resize:vertical;}
 .sheet-wrap.open{display:block;pointer-events:auto;}
 .sheet-back{position:absolute;inset:0;background:rgba(46,29,15,.38);}
 .sheet{position:absolute;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);box-shadow:-8px 0 28px rgba(46,29,15,.25);display:flex;flex-direction:column;will-change:transform;}
+.sheet.from-bottom{top:auto;left:0;right:0;height:88%;width:100%;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;box-shadow:0 -8px 28px rgba(46,29,15,.25);}
+.sheet.from-bottom .sheet-head{border-radius:22px 22px 0 0;}
+.sheet.from-bottom .sheet-head::before{content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);width:44px;height:5px;border-radius:3px;background:var(--line);}
+.sheet.from-bottom .sheet-head{padding-top:18px;position:relative;}
 .sheet-head{position:sticky;top:0;background:var(--bg);padding:12px 14px 8px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);z-index:2;}
 .sheet-title{font-size:17px;font-weight:800;color:var(--brown);}
 .back-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:19px;color:var(--brown);flex:none;display:flex;align-items:center;justify-content:center;}
@@ -534,7 +538,8 @@ function openSheet(title, renderFn, opts){
   $(".sheet-title", wrap).textContent = title;
   root.appendChild(wrap);
   const sheet = $(".sheet", wrap), scroller = $(".sheet-body", wrap), body = $(".sheet-content", wrap);
-  const entry = {wrap, sheet, body, title, renderFn, onClose: opts.onClose||null};
+  if(opts.fromBottom) sheet.classList.add("from-bottom");
+  const entry = {wrap, sheet, body, title, renderFn, onClose: opts.onClose||null, fromBottom: !!opts.fromBottom};
   sheetStack.push(entry);
   const doClose = ()=> closeSheet();
   $(".back-btn", wrap).addEventListener("click", doClose);
@@ -543,10 +548,11 @@ function openSheet(title, renderFn, opts){
   body.querySelectorAll("form").forEach(f=> f.setAttribute("autocomplete", "off"));
   body.querySelectorAll("input, select, textarea").forEach(el=>{ el.setAttribute("autocomplete", "off"); el.setAttribute("autocapitalize", "off"); el.setAttribute("spellcheck", "false"); });
   scroller.scrollTop = 0;
-  requestAnimationFrame(()=>{ wrap.classList.add("open"); sheet.style.transition="transform .28s ease"; sheet.style.transform="translateX(0)"; });
-  sheet.style.transform = "translateX(100%)";
-  requestAnimationFrame(()=>{ sheet.style.transform="translateX(0)"; });
-  attachSwipe(sheet, doClose);
+  const hidden = opts.fromBottom? "translateY(100%)" : "translateX(100%)";
+  const shown = opts.fromBottom? "translateY(0)" : "translateX(0)";
+  sheet.style.transform = hidden;
+  requestAnimationFrame(()=>{ wrap.classList.add("open"); sheet.style.transition="transform .3s ease"; sheet.style.transform=shown; });
+  attachSwipe(sheet, doClose, opts.fromBottom, scroller);
   return entry;
 }
 function refreshSheet(){
@@ -559,31 +565,41 @@ function closeSheet(){
   if(!e) return;
   const sheet = e.sheet;
   sheet.style.transition = "transform .25s ease";
-  sheet.style.transform = "translateX(100%)";
+  sheet.style.transform = e.fromBottom? "translateY(100%)" : "translateX(100%)";
   setTimeout(()=>{ e.wrap.remove(); }, 260);
   if(e.onClose) e.onClose();
 }
 function closeAllSheets(){ while(sheetStack.length){ const e=sheetStack.pop(); e.wrap.remove(); if(e.onClose) e.onClose(); } }
-function attachSwipe(sheet, doClose){
-  let startX=null, startY=null, dx=0, dragging=false, startT=0;
+function attachSwipe(sheet, doClose, fromBottom, scroller){
+  let startX=null, startY=null, dx=0, dy=0, dragging=false, startT=0;
   sheet.addEventListener("touchstart", e=>{
     if(window.__sheetLock){ startX=null; return; }
     if(e.touches.length!==1) return;
     if(e.target && e.target.closest && e.target.closest(".no-sheet-swipe")){ startX=null; return; }
-    startX=e.touches[0].clientX; startY=e.touches[0].clientY; dx=0; dragging=false; startT=Date.now();
+    startX=e.touches[0].clientX; startY=e.touches[0].clientY; dx=0; dy=0; dragging=false; startT=Date.now();
   }, {passive:true});
   sheet.addEventListener("touchmove", e=>{
     if(startX===null) return;
     const x=e.touches[0].clientX, y=e.touches[0].clientY;
     const ddx=x-startX, ddy=y-startY;
+    if(fromBottom){
+      if(!dragging && ddy>12 && Math.abs(ddy)>Math.abs(ddx)*1.4 && (!scroller || scroller.scrollTop<=0)) dragging=true;
+      if(dragging){ dy=Math.max(0,ddy); sheet.style.transition="none"; sheet.style.transform="translateY("+dy+"px)"; }
+      return;
+    }
     if(!dragging && ddx>12 && Math.abs(ddx)>Math.abs(ddy)*1.4) dragging=true;
     if(dragging){ dx=Math.max(0,ddx); sheet.style.transition="none"; sheet.style.transform="translateX("+dx+"px)"; }
   }, {passive:true});
   sheet.addEventListener("touchend", ()=>{
     if(startX===null) return;
     const dt=Date.now()-startT;
-    if(dragging && (dx>70 || (dx>30 && dt<250))) doClose();
-    else if(dragging){ sheet.style.transition="transform .2s ease"; sheet.style.transform="translateX(0)"; }
+    if(fromBottom){
+      if(dragging && (dy>80 || (dy>35 && dt<250))) doClose();
+      else if(dragging){ sheet.style.transition="transform .2s ease"; sheet.style.transform="translateY(0)"; }
+    } else {
+      if(dragging && (dx>70 || (dx>30 && dt<250))) doClose();
+      else if(dragging){ sheet.style.transition="transform .2s ease"; sheet.style.transform="translateX(0)"; }
+    }
     startX=null; dragging=false;
   });
 }
@@ -2402,7 +2418,7 @@ function openFoodDetail(p, pr, kg){
       '<button type="button" class="btn btn-block" id="fdRecordBtn" style="margin-top:8px">このフードを記録する</button>' +
       '<p class="small muted" style="margin-top:10px">' + (pr.noff? "このフードはメーカー公式でカロリーが確認できなかったため、販売店などの情報を載せています（公式情報なし）。" : "原材料・アレルゲンは公式の原材料表示に基づきます。") + '製造ラインでの混入までは分からないので、アレルギーが重い場合はメーカーに確認してください。</p>';
     $("#fdRecordBtn", body).addEventListener("click", ()=> openFoodForm(p, null, pr));
-  });
+  }, {fromBottom:true});
 }
 function openFoodResearch(p){
   const kanaNorm = s=> (s || "").replace(/[ぁ-ゖ]/g, ch=> String.fromCharCode(ch.charCodeAt(0) + 0x60)).toLowerCase();
