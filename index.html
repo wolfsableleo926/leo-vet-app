@@ -801,9 +801,27 @@ function openMedHistory(p, name){
   });
 }
 function openMedSearch(p){
+  const CATS = [
+    ["かゆみ・アレルギー", /かゆみ|アレルギー|アトピー/],
+    ["耳", /耳|外耳/],
+    ["目", /目|眼|角膜/],
+    ["お腹・下痢", /お腹|下痢|整腸|腸/],
+    ["痛み・関節", /痛み|関節|鎮痛|消炎/],
+    ["フィラリア・ノミダニ予防", /フィラリア|ノミ|ダニ|駆虫|寄生虫/],
+    ["抗生物質・細菌感染", /抗生物質|抗菌|細菌感染/],
+    ["皮膚", /皮膚|シャンプー/],
+    ["胃・吐き気", /胃|吐き気|制吐/],
+    ["心臓", /心臓|利尿/],
+    ["てんかん", /てんかん/]
+  ];
+  let cat = "";
   openSheet("💊 薬を調べる（"+MED_INFO.length+"種類）", body=>{
     body.innerHTML =
-      '<input type="search" id="medSearchInput" placeholder="薬の名前・用途で検索（例：かゆみ、点耳）" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:var(--card);color:var(--text)">' +
+      '<label class="fl" style="margin-top:2px">🔍 薬の名前で検索</label>' +
+      '<input type="search" id="medSearchInput" placeholder="例：アポキル、点耳">' +
+      '<div style="margin-top:10px"><div class="small muted" style="margin-bottom:4px">症状・用途で絞る</div><div id="medCatChips">' +
+      ['<button type="button" class="chip on" data-medcat="">すべて</button>'].concat(CATS.map(([l])=> '<button type="button" class="chip" data-medcat="'+esc(l)+'">'+esc(l)+'</button>')).join("") +
+      '</div></div>' +
       '<div class="small muted" id="medSearchCount" style="margin:10px 2px 4px"></div>' +
       '<div id="medSearchList"></div>' +
       '<div class="small muted" style="margin-top:12px;line-height:1.7">※一般的な説明です。同じ名前でも剤形や濃度で使い方が違うことがあります。用量や使い方は病院の指示に従ってください。載っていない薬はInstagramのDMで教えてください。</div>';
@@ -813,7 +831,12 @@ function openMedSearch(p){
       const toks = q.split(/\s+/).filter(Boolean);
       const rows = MED_INFO.filter(r=>{
         const hay = kanaNorm(r[0]+" "+r[1]+" "+r[2]);
-        return toks.every(t=> hay.includes(t));
+        if(!toks.every(t=> hay.includes(t))) return false;
+        if(cat){
+          const c = CATS.find(([l])=> l===cat);
+          if(c && !c[1].test(r[1]+" "+r[2])) return false;
+        }
+        return true;
       }).slice().sort((a,b)=> a[0].localeCompare(b[0], "ja"));
       $("#medSearchCount", body).textContent = rows.length+"件";
       $("#medSearchList", body).innerHTML = rows.length? rows.map(r=>
@@ -824,6 +847,11 @@ function openMedSearch(p){
       $$("[data-medsearch]", body).forEach(row=> row.addEventListener("click", ()=> openMedHistory(p, row.dataset.medsearch)));
     };
     $("#medSearchInput", body).addEventListener("input", draw);
+    $$("[data-medcat]", body).forEach(ch=> ch.addEventListener("click", ()=>{
+      cat = ch.dataset.medcat;
+      $$("[data-medcat]", body).forEach(x=> x.classList.toggle("on", x.dataset.medcat===cat));
+      draw();
+    }));
     draw();
   });
 }
