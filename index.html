@@ -378,6 +378,19 @@ body.standalone .home-fit{height:calc(100dvh - 112px - env(safe-area-inset-top) 
 .menu-card .m-ic{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;flex:none}
 .menu-card .m-lb{font-weight:800;color:var(--brown);font-size:15px;line-height:1.25}
 .menu-card .m-sm{color:var(--muted);font-size:11px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---------- wallet home ---------- */
+.wallet-head{display:flex;align-items:center;gap:12px;margin-top:2px}
+.wallet-head .pet-photo,.wallet-head .pet-photo-none{width:58px;height:58px}
+.wallet-stack{display:flex;flex-direction:column;flex:1;min-height:0;margin-top:14px}
+.w-card{flex:1;min-height:0;border:none;border-radius:20px 20px 0 0;margin-top:-14px;padding:12px 16px 26px;display:flex;align-items:flex-start;gap:12px;text-align:left;font-family:inherit;cursor:pointer;color:#fff;box-shadow:0 -3px 10px rgba(90,60,30,.14);position:relative}
+.w-card:first-child{margin-top:0}
+.w-card:last-child{border-radius:20px;padding-bottom:14px}
+.w-card:active{filter:brightness(1.05)}
+.w-ic{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.w-lb{font-weight:800;font-size:16.5px;line-height:1.2;text-shadow:0 1px 2px rgba(0,0,0,.12)}
+.w-en{font-size:9.5px;letter-spacing:.14em;opacity:.85;text-transform:uppercase}
+.w-sm{margin-left:auto;text-align:right;font-size:12.5px;font-weight:700;max-width:46%;line-height:1.35;text-shadow:0 1px 2px rgba(0,0,0,.12);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 </head>
 <body>
@@ -696,29 +709,33 @@ function render(){
     return m? m[1] : "";
   };
   if(UI.view === "home"){
-    const yr = new Date().getFullYear();
-    const yrVisits = visitsOf(p.id).filter(v=> String(v.date||"").startsWith(String(yr)));
-    const yrPaid = yrVisits.reduce((a,v)=> a + (Number(v.paid)||0), 0);
+    const WALLET = [
+      ["year","🧾","医療費","Medical cost","linear-gradient(100deg,#f6a56b,#f2836b)"],
+      ["ins","🛡️","加入中の保険","Insurance","linear-gradient(100deg,#7fb2e5,#6f8fe0)"],
+      ["cmp","⚖️","保険比較","Compare","linear-gradient(100deg,#b79ced,#9a7fe0)"],
+      ["med","💊","予防・駆虫薬","Prevention","linear-gradient(100deg,#6fc7a8,#4fb08e)"],
+      ["food","🍽️","フード記録","Food log","linear-gradient(100deg,#f5c04e,#f0a13e)"],
+      ["vac","💉","ワクチン","Vaccine","linear-gradient(100deg,#f49ac1,#ef7fae)"],
+      ["lab","🧪","検査結果","Lab results","linear-gradient(100deg,#7fc8c0,#57ada6)"],
+      ["rx","💊","お薬記録","Medication","linear-gradient(100deg,#f6a58c,#f2836b)"],
+      ["vis","🏥","通院記録","Hospital visit","linear-gradient(100deg,#9db98a,#7fa06c)"]
+    ];
     h += '<div class="home-fit">';
-    h += '<div class="hero-top"><span style="font-size:20px">🐾</span><span class="app-title">愛犬記録</span>' +
-      '<span class="head-actions"><button class="icon-btn" id="calBtn" aria-label="カレンダー">📅</button>' +
-      '<button class="icon-btn" id="setBtn" aria-label="設定">' + GEAR_SVG + '</button></span></div>';
-    h += '<div class="hero">' + (p.photo? '<img class="hero-photo" src="'+p.photo+'" alt="">' : '<div class="hero-none">🐶</div>') +
-      '<div class="hero-in"><div class="hero-name">' + esc(p.name) +
+    h += '<div class="wallet-head">' + petAvatar(p) +
+      '<div class="grow" style="min-width:0"><div class="pet-name-row"><span class="pet-name">' + esc(p.name) + '</span>' +
       '<span class="menu-wrap"><button class="caret-btn" id="petMenuBtn">▼</button><span class="menu" id="petMenu"></span></span>' +
       (p.memorial ? '<span class="memorial-tag">虹組</span>' : '') + '</div>' +
-      '<div class="hero-meta">' + esc(p.breed||"") + " " + sexIcon(p.sex) +
-      (p.birthdate ? '・' + ageText(p.birthdate) : '') + '</div>' +
-      '<div class="hero-chips">' + weightPillHtml(p) +
-      '<button type="button" class="hero-chip" data-goto="year">' + yr + '年の医療費 <b>' + yen(yrPaid) + '</b></button>' +
-      (secSummary("med")? '<button type="button" class="hero-chip" data-goto="med">💊 ' + secSummary("med") + '</button>' : '') +
-      '</div></div></div>';
-    const MENU_KEYS = ["food","rx","vis","cmp","med","ins","vac","lab"];
-    h += '<div class="menu-grid">' + MENU_KEYS.map(k=>
-      '<button type="button" class="menu-card" data-goto="'+k+'">' +
-      '<span class="m-ic" style="background:'+SEC_META[k][2]+'">'+SEC_META[k][0]+'</span>' +
-      '<span><span class="m-lb">'+SEC_META[k][1]+'</span>' +
-      (secSummary(k)? '<div class="m-sm">'+secSummary(k)+'</div>' : '') + '</span></button>'
+      '<div class="pet-meta">' + esc(p.breed||"") + " " + sexIcon(p.sex) +
+      (p.birthdate ? '・' + ageText(p.birthdate) : '') + '</div></div>' +
+      '<span class="head-actions"><button class="icon-btn" id="calBtn" aria-label="カレンダー">📅</button>' +
+      '<button class="icon-btn" id="setBtn" aria-label="設定">' + GEAR_SVG + '</button></span></div>';
+    h += '<div style="margin-top:8px">' + weightPillHtml(p) + '</div>';
+    h += '<div class="wallet-stack">' + WALLET.map(([k,ic,lb,en,bg])=>
+      '<button type="button" class="w-card" data-goto="'+k+'" style="background:'+bg+'">' +
+      '<span class="w-ic">'+ic+'</span>' +
+      '<span><span class="w-lb">'+lb+'</span><div class="w-en">'+en+'</div></span>' +
+      (secSummary(k)? '<span class="w-sm">'+secSummary(k)+' ›</span>' : '<span class="w-sm">›</span>') +
+      '</button>'
     ).join("") + '</div>';
     h += '</div>';
   } else {
