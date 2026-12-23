@@ -802,14 +802,14 @@ function render(){
       const md = d=>{ const m = String(d||"").match(/(\d{4})年(\d{1,2})月(\d{1,2})日/); return m? (+m[2])+"/"+(+m[3]) : ""; };
       if(k==="year"){ const tot=visitsOf(p.id).reduce((a,v)=>a+(Number(v.paid)||0),0);
         return tot? [yen(tot),"今までの合計"] : [s,""]; }
-      if(k==="cmp") return ["最適な保険を","探す ›"];
+      if(k==="cmp") return ["最適な保険","を探す ›"];
       if(k==="ins"){ const m=s.match(/通院あと(\d+)日/); const m2=s.match(/手術あと(\d+)回/);
         if(m) return ["通院あと <span class=\"grn\">"+m[1]+"日</span>", m2? "手術あと"+m2[1]+"回" : ""];
         return [s,""]; }
       if(k==="med"){ const m=s.match(/次回\s*(\d{4}年\d{1,2}月\d{1,2}日)/);
         const rx=secSummary("rx"); const rm=rx.match(/(\d+)種類/);
         return m? ["次回 "+md(m[1]), rm? "お薬 "+rm[1]+"種類" : "","pill"] : [s,""]; }
-      if(k==="event") return ["わんこイベントを","探す ›"];
+      if(k==="event") return ["わんこイベント","を探す ›"];
       if(k==="food"){ const cf=currentFoodOf(p.id); const kc=cf? foodDayKcal(cf):null;
         return kc? [kc+"kcal","今日の摂取量"] : [s,""]; }
       if(k==="lab"){ const m=s.match(/(\d+)件/); return m? [m[1]+" 件","血液検査 など","pill teal"] : [s,""]; }
