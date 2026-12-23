@@ -4227,7 +4227,7 @@ function openMyPage(p){
     $("#mpDiary", body).addEventListener("click", ()=> openDiarySheet(todayStr()));
     $("#mpWeight", body).addEventListener("click", ()=> openWeightSheet(p));
     $("#mpSettings", body).addEventListener("click", ()=> openSettingsSheet());
-  }, {fromBottom:true});
+  });
 }
 
 function openSettingsSheet(){
