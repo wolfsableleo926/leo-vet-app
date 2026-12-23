@@ -660,11 +660,16 @@ function render(){
     '<span class="sb-name">'+esc(p.name)+'</span>' +
     '<span class="menu-wrap"><button class="caret-btn" id="petMenuBtn2">▼</button><span class="menu" id="petMenu2"></span></span>' +
     '<span class="head-actions"><button class="icon-btn" id="calBtn2" aria-label="カレンダー">📅</button><button class="icon-btn" id="setBtn2" aria-label="設定">' + GEAR_SVG + '</button></span></div>';
-  const DEF_SEC_ORDER = ["year","ins","cmp","med","food","vac","lab","vis","rx"];
+  const DEF_SEC_ORDER = ["year","ins","cmp","med","food","vac","lab","rx","vis"];
   const secHtml = { year: renderYearCard(p), ins: renderInsuranceRemaining(p), cmp: renderInsuranceCompare(p),
     med: renderMeds(p), food: renderFoods(p), vac: renderVaccines(p), lab: renderLabs(p), vis: renderVisitList(p), rx: renderRxSection(p) };
   const savedOrder = (DB.settings && Array.isArray(DB.settings.sectionOrder))? DB.settings.sectionOrder : [];
-  const secRank = k=>{ const i = savedOrder.indexOf(k); return i>=0? i : 100 + DEF_SEC_ORDER.indexOf(k); };
+  const secRank = k=>{
+    const i = savedOrder.indexOf(k);
+    if(i>=0) return i;
+    if(k==="rx" && savedOrder.includes("vis")) return savedOrder.indexOf("vis") - 0.5;
+    return 100 + DEF_SEC_ORDER.indexOf(k);
+  };
   for(const k of DEF_SEC_ORDER.slice().sort((a,b)=> secRank(a)-secRank(b))){
     h += secHtml[k].replace('<div class="card"', '<div class="card" data-cardkey="' + k + '"');
   }
@@ -1112,7 +1117,12 @@ function renderYearCard(p){
 }
 function medsInVisit(v){
   const out = [];
-  const add = s=>{ s = s.trim().replace(/（[^）]*）/g, "").trim(); if(s && !out.includes(s)) out.push(s); };
+  const canon = s=>{
+    let best = null;
+    for(const [drug] of MED_INFO) if(s.includes(drug) && (!best || drug.length > best.length)) best = drug;
+    return best || s;
+  };
+  const add = s=>{ s = canon(s.trim().replace(/（[^）]*）/g, "").trim()); if(s && !out.includes(s)) out.push(s); };
   for(const line of (v.details||"").split("\n")){
     const t = line.trim();
     if(t.startsWith("処方：")) for(const m of t.slice(3).split(/[・、]/)) add(m);
