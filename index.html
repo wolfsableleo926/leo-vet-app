@@ -391,6 +391,23 @@ body.standalone .home-fit{height:calc(100dvh - 112px - env(safe-area-inset-top) 
 .w-lb{font-weight:800;font-size:16.5px;line-height:1.2;text-shadow:0 1px 2px rgba(0,0,0,.12)}
 .w-en{font-size:9.5px;letter-spacing:.14em;opacity:.85;text-transform:uppercase}
 .w-sm{margin-left:auto;text-align:right;font-size:12.5px;font-weight:700;max-width:46%;line-height:1.35;text-shadow:0 1px 2px rgba(0,0,0,.12);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---------- wallet polish + motion ---------- */
+.w-greet{font-size:12px;color:var(--muted)}
+.w-name{font-size:26px;font-weight:800;color:var(--brown);line-height:1.15;display:flex;align-items:center;gap:6px}
+.w-breed{display:inline-block;background:var(--accent-soft);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--brown);margin-top:3px}
+.w-title{margin-top:12px}
+.w-title .wt-sub{font-size:12px;color:var(--muted)}
+.w-title .wt-main{font-size:23px;font-weight:800;color:var(--brown);line-height:1.2}
+.w-title .wt-en{font-size:10px;letter-spacing:.22em;color:var(--muted)}
+.w-card{overflow:hidden;transition:transform .28s cubic-bezier(.2,.9,.3,1.2),opacity .25s ease,filter .2s ease;animation:wIn .5s cubic-bezier(.2,.9,.3,1.1) both}
+.w-card::after{content:"";position:absolute;right:-30px;bottom:-46px;width:190px;height:96px;border-radius:50%;background:rgba(255,255,255,.20);pointer-events:none}
+.w-card::before{content:"";position:absolute;right:52px;bottom:-58px;width:170px;height:96px;border-radius:50%;background:rgba(255,255,255,.14);pointer-events:none}
+@keyframes wIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+.wallet-stack.opening .w-card{opacity:.25}
+.wallet-stack.opening .w-card.picked{opacity:1;transform:translateY(-8px) scale(1.025);z-index:5;box-shadow:0 14px 28px rgba(90,60,30,.30)}
+.w-card:active{transform:scale(.985)}
+.w-sm.big{font-size:21px;font-weight:800}
 </style>
 </head>
 <body>
@@ -721,20 +738,25 @@ function render(){
       ["vis","🏥","通院記録","Hospital visit","linear-gradient(100deg,#9db98a,#7fa06c)"]
     ];
     h += '<div class="home-fit">';
+    const hr = new Date().getHours();
+    const greet = hr < 5? "こんばんは、" : hr < 11? "おはようございます、" : hr < 18? "こんにちは、" : "こんばんは、";
+    const wKg = latestWeightKg(p.id);
     h += '<div class="wallet-head">' + petAvatar(p) +
-      '<div class="grow" style="min-width:0"><div class="pet-name-row"><span class="pet-name">' + esc(p.name) + '</span>' +
+      '<div class="grow" style="min-width:0"><div class="w-greet">' + greet + '</div>' +
+      '<div class="w-name">' + esc(p.name) + ' <span style="font-size:19px">🐾</span>' +
       '<span class="menu-wrap"><button class="caret-btn" id="petMenuBtn">▼</button><span class="menu" id="petMenu"></span></span>' +
       (p.memorial ? '<span class="memorial-tag">虹組</span>' : '') + '</div>' +
-      '<div class="pet-meta">' + esc(p.breed||"") + " " + sexIcon(p.sex) +
-      (p.birthdate ? '・' + ageText(p.birthdate) : '') + '</div></div>' +
+      '<span class="w-breed">' + esc(p.breed||"") + " " + sexIcon(p.sex) + (p.birthdate ? ' ' + ageText(p.birthdate) : '') + '</span>' +
+      '<div class="pet-meta" style="margin-top:3px"><button type="button" id="weightPill" style="background:none;border:none;padding:0;font:inherit;color:inherit;cursor:pointer">' + (wKg? '体重 ' + fmtKg(wKg) + 'kg ›' : '体重を記録する ›') + '</button></div></div>' +
       '<span class="head-actions"><button class="icon-btn" id="calBtn" aria-label="カレンダー">📅</button>' +
       '<button class="icon-btn" id="setBtn" aria-label="設定">' + GEAR_SVG + '</button></span></div>';
-    h += '<div style="margin-top:8px">' + weightPillHtml(p) + '</div>';
-    h += '<div class="wallet-stack">' + WALLET.map(([k,ic,lb,en,bg])=>
-      '<button type="button" class="w-card" data-goto="'+k+'" style="background:'+bg+'">' +
+    h += '<div class="w-title"><div class="wt-sub">' + esc(p.name) + 'の</div>' +
+      '<div class="wt-main">健康ウォレット</div><div class="wt-en">Health Wallet</div></div>';
+    h += '<div class="wallet-stack" id="walletStack">' + WALLET.map(([k,ic,lb,en,bg],i)=>
+      '<button type="button" class="w-card" data-goto="'+k+'" style="background:'+bg+';animation-delay:'+(i*45)+'ms">' +
       '<span class="w-ic">'+ic+'</span>' +
       '<span><span class="w-lb">'+lb+'</span><div class="w-en">'+en+'</div></span>' +
-      (secSummary(k)? '<span class="w-sm">'+secSummary(k)+' ›</span>' : '<span class="w-sm">›</span>') +
+      (secSummary(k)? '<span class="w-sm'+(k==="year"?' big':'')+'">'+secSummary(k)+' ›</span>' : '<span class="w-sm">›</span>') +
       '</button>'
     ).join("") + '</div>';
     h += '</div>';
@@ -757,7 +779,13 @@ function render(){
   const phEl = app.querySelector('.pet-head');
   if(window.__applySlimBar) window.__applySlimBar();
   bindHome(p);
-  $$("[data-goto]").forEach(b=> b.addEventListener("click", ()=>{ UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }));
+  $$("[data-goto]").forEach(b=> b.addEventListener("click", ()=>{
+    const stack = $("#walletStack");
+    if(stack && b.classList.contains("w-card")){
+      stack.classList.add("opening"); b.classList.add("picked");
+      setTimeout(()=>{ UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }, 300);
+    } else { UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }
+  }));
   $$("[data-tab]").forEach(b=> b.addEventListener("click", ()=>{
     if(b.dataset.tab === "settings"){ openSettingsSheet(); return; }
     UI.view = b.dataset.tab; render(); window.scrollTo(0,0);
