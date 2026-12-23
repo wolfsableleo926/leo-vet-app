@@ -177,8 +177,9 @@ a{color:var(--accent);}
 /* forms */
 label.fl{display:block;font-size:13px;font-weight:700;color:var(--brown);margin:13px 0 5px;}
 label.fl:first-child{margin-top:2px;}
-input[type=text],input[type=number],input[type=date],select,textarea{
-  width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;outline:none;}
+input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{
+  width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;outline:none;box-sizing:border-box;-webkit-appearance:none;appearance:none;}
+input[type=search]{padding:14px 14px;border-radius:14px;border:2px solid var(--accent);font-size:17px;}
 input:focus,select:focus,textarea:focus{border-color:var(--accent);}
 textarea{min-height:64px;resize:vertical;}
 .form-row{display:flex;gap:9px;}
@@ -2410,7 +2411,8 @@ function openFoodResearch(p){
     const chipRow = (label, key, opts)=> '<div style="margin-top:8px"><div class="small muted" style="margin-bottom:4px">' + label + '</div><div data-chiprow="' + key + '">' +
       opts.map(o=> '<button type="button" class="chip' + (((key==="tags"||key==="al")? state[key].has(o) : state[key]===o)? " on" : "") + '" data-chip="' + esc(o) + '">' + (o || "すべて") + '</button>').join("") + '</div></div>';
     body.innerHTML =
-      '<input type="search" id="frSearch" placeholder="フード名で検索（例：シュプレモ）">' +
+      '<label class="fl" style="margin-top:2px">🔍 フード名で検索</label>' +
+      '<input type="search" id="frSearch" placeholder="例：シュプレモ、ポメラニアン">' +
       '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><label class="small" style="white-space:nowrap">体重</label>' +
       '<input type="number" id="frKg" inputmode="decimal" step="any" min="0" value="' + esc(state.kg) + '" placeholder="kg" style="width:90px"><span class="small muted">kg の子の1日の量を計算します</span></div>' +
       '<label class="fl" style="margin-top:10px">並び順</label><select id="frSort">' +
