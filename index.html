@@ -414,6 +414,10 @@ body.standalone .home-fit{height:calc(100dvh - 112px - env(safe-area-inset-top) 
 .top-banner .tb-paws{margin-left:auto;opacity:.35;letter-spacing:6px}
 .w-weight{margin-left:auto;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:800;color:var(--brown);box-shadow:var(--shadow);cursor:pointer;white-space:nowrap}
 .tab-add{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#f6a56b,#ef7f5f);color:#fff;font-size:28px;line-height:1;border:none;box-shadow:0 6px 14px rgba(239,127,95,.45);margin-top:-22px;cursor:pointer;flex:none}
+
+/* ---------- wallet card dog decoration ---------- */
+.w-card .w-dog{position:absolute;right:64px;bottom:-6px;font-size:44px;opacity:.22;pointer-events:none;filter:grayscale(1) brightness(2.2)}
+.w-card .w-paws{position:absolute;right:8px;bottom:16px;font-size:17px;opacity:.28;pointer-events:none;transform:rotate(-18deg)}
 </style>
 </head>
 <body>
@@ -763,6 +767,7 @@ function render(){
       '<span class="w-ic">'+ic+'</span>' +
       '<span><span class="w-lb">'+lb+'</span><div class="w-en">'+en+'</div></span>' +
       (secSummary(k)? '<span class="w-sm'+(k==="year"?' big':'')+'">'+secSummary(k)+' ›</span>' : '<span class="w-sm">›</span>') +
+      '<span class="w-dog">🐕</span><span class="w-paws">🐾</span>' +
       '</button>'
     ).join("") + '</div>';
     h += '</div>';
