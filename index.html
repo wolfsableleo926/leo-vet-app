@@ -333,9 +333,9 @@ body.has-banner{padding-bottom:86px;}
 .cur-chip{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;}
 .cmp-tab{flex:1;padding:8px 2px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer;font-family:inherit;}
 .cmp-tab.on{background:var(--accent);border-color:var(--accent);color:#fff;}
-#ptr-ind{position:fixed;top:0;left:50%;transform:translate(-50%,-58px);background:var(--brown);color:#fff;padding:8px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:300;box-shadow:var(--shadow);opacity:0;pointer-events:none;white-space:nowrap;}
+#ptr-ind{position:fixed;top:0;left:50%;transform:translate(-50%,-58px);width:40px;height:40px;background:#fff;border-radius:50%;z-index:300;box-shadow:var(--shadow);opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:center;}
 #ptr-ind.show{opacity:1;}
-.ptr-spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;vertical-align:-2px;margin-right:7px;}
+.ptr-spin{display:block;width:20px;height:20px;border:3px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;}
 #ptr-ind.loading .ptr-spin{animation:ptrrot .7s linear infinite;}
 @keyframes ptrrot{to{transform:rotate(360deg);}}
 .scan-loading{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;color:var(--brown);padding:8px 2px;}
@@ -4631,10 +4631,9 @@ function applyVisitScan(body, obj){
 (function initPullToRefresh(){
   const ind = document.createElement("div");
   ind.id = "ptr-ind";
-  ind.innerHTML = '<span class="ptr-spin"></span><span class="ptr-txt">引っ張って更新</span>';
+  ind.innerHTML = '<span class="ptr-spin"></span>';
   document.body.appendChild(ind);
   const spin = ind.querySelector(".ptr-spin");
-  const txt = ind.querySelector(".ptr-txt");
   let startY = null, lastDy = 0;
   const blocked = ()=> !!document.querySelector(".sheet-wrap") || !!document.querySelector("#calRoot.open");
   window.addEventListener("touchstart", e=>{
@@ -4649,7 +4648,6 @@ function applyVisitScan(body, obj){
       const p = Math.min(lastDy, 110);
       ind.style.transform = "translate(-50%, " + (p - 58) + "px)";
       spin.style.transform = "rotate(" + Math.round(lastDy * 3) + "deg)";
-      txt.textContent = lastDy > 80 ? "離すと更新します" : "引っ張って更新";
       ind.classList.add("show");
     } else {
       ind.classList.remove("show");
@@ -4657,7 +4655,6 @@ function applyVisitScan(body, obj){
   }, {passive:false});
   window.addEventListener("touchend", async ()=>{
     if(startY!=null && lastDy > 80 && !blocked()){
-      txt.textContent = "更新しています…";
       ind.classList.add("loading");
       try{ await fetch(location.href.split("#")[0], {cache:"no-store"}); }catch(e){}
       location.reload();
