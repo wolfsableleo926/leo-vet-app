@@ -876,27 +876,30 @@ function authorLinkHtml(){
 }
 function renderWelcome(app){
   const guest = {id:"__guest__", name:""};
-  const infoCard = (title, summary, btnId, btnLabel)=>
-    '<div class="card"><div class="sec-head"><div class="sec-top"><h2>'+title+'</h2></div>' +
-    '<span class="sec-summary">'+summary+'</span></div>' +
-    '<div class="sec-body"><button class="btn sub btn-block" id="'+btnId+'">'+btnLabel+'</button></div></div>';
   const lockCard = (title, summary)=>
     '<div class="card" data-guestlock="1" style="cursor:pointer"><div class="sec-head"><div class="sec-top"><h2>'+title+'</h2>' +
     '<span class="chev">▼ 開く</span></div><span class="sec-summary">'+summary+'</span></div></div>';
+  const infoCard = (title, summary, btnId, btnLabel)=>
+    '<div class="card"><div class="sec-head"><div class="sec-top"><h2>'+title+'</h2>' +
+    '<span class="chev">▲ 閉じる</span></div><span class="sec-summary">'+summary+'</span></div>' +
+    '<div class="sec-body"><button class="btn sub btn-block" id="'+btnId+'">'+btnLabel+'</button></div></div>';
   app.innerHTML = inAppNoticeHtml() +
-    '<div class="welcome-hero" style="padding-bottom:6px"><div style="font-size:42px">🐶</div><div class="big">愛犬記録</div>' +
-    '<p class="muted">通院記録・予防薬・ワクチン・検査結果と、<br>ペット保険の残り確認と比較をまとめて管理できます。<br>フード情報とお薬情報は登録なしで見られます。</p></div>' +
+    '<div class="pet-head">' + petAvatar(null) +
+    '<div class="grow"><div class="pet-name-row"><span class="pet-name">愛犬記録</span></div>' +
+    '<div class="pet-meta">フード情報とお薬情報は<br>登録なしで見られます</div></div>' +
+    '<div class="head-right"><div class="head-actions"><button class="icon-btn" id="welcomeSetBtn" aria-label="設定">' + GEAR_SVG + '</button></div></div></div>' +
     '<button class="btn btn-block" id="firstPetBtn" style="margin-bottom:14px">🐾 愛犬を登録する</button>' +
-    infoCard("🍽️ フード情報", FOOD_PRESETS.length+"種類のカロリー・原材料・アレルギー配慮を調べられます", "guestFoodBtn", "🔍 フードを調べる（"+FOOD_PRESETS.length+"種類）") +
-    infoCard("💊 お薬情報", MED_INFO.length+"種類の薬の写真と説明を調べられます", "guestMedBtn", "💊 薬を調べる（"+MED_INFO.length+"種類）") +
-    lockCard("🧾 医療費", "登録すると通院の医療費を集計できます") +
+    lockCard("🧾 " + new Date().getFullYear() + "年の医療費", "登録すると通院の医療費を集計できます") +
     lockCard("🛡️ 加入中の保険", "登録すると保険の残りを確認できます") +
     lockCard("⚖️ 保険比較", "登録すると実績ベースで保険を比較できます") +
     lockCard("💊 予防・駆虫薬と常備薬", "登録すると投与日と在庫を管理できます") +
+    infoCard("🍽️ フード記録", FOOD_PRESETS.length+"種類のカロリー・原材料・アレルギー配慮を調べられます", "guestFoodBtn", "🔍 フードを調べる（"+FOOD_PRESETS.length+"種類）") +
+    lockCard("💉 ワクチン", "登録すると接種日を記録できます") +
+    lockCard("🧪 検査結果", "登録すると検査の数値を記録できます") +
+    infoCard("💊 お薬記録", MED_INFO.length+"種類の薬の写真と説明を調べられます", "guestMedBtn", "💊 薬を調べる（"+MED_INFO.length+"種類）") +
     lockCard("🏥 通院記録", "登録すると明細を記録できます") +
     '<div class="footer-note" style="margin-top:14px">記録はこのブラウザの中にだけ保存されます。</div>' +
-    authorLinkHtml() +
-    '<div style="text-align:right;margin-top:10px"><button type="button" class="welcome-gear" id="welcomeSetBtn">' + GEAR_SVG + '設定・引き継ぎ</button></div>';
+    authorLinkHtml();
   $("#firstPetBtn").addEventListener("click", ()=> openPetForm(null));
   $("#guestFoodBtn").addEventListener("click", ()=> openFoodResearch(guest));
   $("#guestMedBtn").addEventListener("click", ()=> openMedSearch(guest));
