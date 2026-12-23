@@ -458,6 +458,14 @@ body.standalone .home-fit{height:calc(100dvh - 112px - env(safe-area-inset-top) 
 .tile2 .t-main .grn{font-size:16px}
 .tile2 .t-sub{font-size:11px}
 .tile2 .t-pill{font-size:13px}
+
+/* ---------- home lock / page transition ---------- */
+body.home-lock{overflow:hidden;position:fixed;width:100%}
+@keyframes viewIn{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:translateX(0)}}
+.view-wrap{animation:viewIn .32s cubic-bezier(.2,.9,.3,1) both}
+.view-back{border-radius:18px;padding:8px 10px;margin-bottom:12px;box-shadow:var(--shadow)}
+.view-back .vb-img{width:44px;height:36px;object-fit:contain}
+.view-back .vb-title{font-size:19px;font-weight:800;color:var(--brown)}
 </style>
 </head>
 <body>
@@ -764,6 +772,7 @@ function render(){
   let h = inAppNoticeHtml();
   const DEF_SEC_ORDER = ["year","ins","cmp","med","food","vac","lab","rx","vis"];
   if(UI.view !== "home") UI.openSecs[UI.view] = true;
+  document.body.classList.toggle("home-lock", UI.view === "home");
   const secHtml = { year: renderYearCard(p), ins: renderInsuranceRemaining(p), cmp: renderInsuranceCompare(p),
     med: renderMeds(p), food: renderFoods(p), vac: renderVaccines(p), lab: renderLabs(p), vis: renderVisitList(p), rx: renderRxSection(p) };
   const SEC_META = {
@@ -800,14 +809,14 @@ function render(){
       if(k==="med"){ const m=s.match(/次回\s*(\d{4}年\d{1,2}月\d{1,2}日)/);
         const rx=secSummary("rx"); const rm=rx.match(/(\d+)種類/);
         return m? ["次回 "+md(m[1]), rm? "お薬 "+rm[1]+"種類" : "","pill"] : [s,""]; }
-      if(k==="event") return ["わんこイベント","探す ›"];
+      if(k==="event") return ["わんこイベントを","探す ›"];
       if(k==="food"){ const cf=currentFoodOf(p.id); const kc=cf? foodDayKcal(cf):null;
         return kc? [kc+"kcal","今日の摂取量"] : [s,""]; }
       if(k==="lab"){ const m=s.match(/(\d+)件/); return m? [m[1]+" 件","血液検査 など","pill teal"] : [s,""]; }
       if(k==="rx"){ const m=s.match(/(\d+)種類/); const d=s.match(/最終\s*(\d{4}年\d{1,2}月\d{1,2}日)/);
         return m? [m[1]+"種類", d? "最終 "+md(d[1]) : ""] : [s,""]; }
       if(k==="vis"){ const vs=visitsOf(p.id); const last=vs.length? vs[vs.length-1]:null;
-        return last? ["直近 "+String(last.date).slice(5).replace("-","/").replace(/^0/,"").replace("/0","/"), (last.clinic||vs.length+"件の記録")] : [s,""]; }
+        return last? ["直近 "+String(last.date).slice(5).replace("-","/").replace(/^0/,"").replace("/0","/"), vs.length+"件の記録"] : [s,""]; }
       if(k==="vac"){ const m=s.match(/^(.+?)\s*(\d{4})年(\d{1,2})月(\d{1,2})日/);
         if(m) return ["次回 "+(+m[3])+"/"+(+m[4]), m[1].trim()];
         return [s,""]; }
@@ -835,12 +844,14 @@ function render(){
     h += '</div>';
   } else {
     const k = UI.view;
-    h += '<div class="view-back"><button type="button" class="vb-btn" id="viewBackBtn" aria-label="戻る">‹</button>' +
-      '<span class="vb-title">' + SEC_META[k][0] + ' ' + SEC_META[k][1] + '</span>' +
+    h += '<div class="view-wrap">';
+    h += '<div class="view-back" style="background:' + SEC_META[k][2] + '"><button type="button" class="vb-btn" id="viewBackBtn" aria-label="戻る">‹</button>' +
+      (TILE_ICONS[k]? '<img class="vb-img" src="' + TILE_ICONS[k] + '" alt="">' : '') +
+      '<span class="vb-title">' + SEC_META[k][1] + '</span>' +
       '<span class="head-actions"><button class="icon-btn" id="calBtn" aria-label="カレンダー">📅</button>' +
       '<button class="icon-btn" id="setBtn" aria-label="設定">' + GEAR_SVG + '</button></span></div>';
     h += '<span class="menu-wrap" style="display:none"><button id="petMenuBtn">▼</button><span class="menu" id="petMenu"></span></span>';
-    h += secHtml[k].replace('<div class="card"', '<div class="card" data-cardkey="' + k + '"') + (k==="med"? secHtml.rx : "");
+    h += secHtml[k].replace('<div class="card"', '<div class="card" data-cardkey="' + k + '"') + (k==="med"? secHtml.rx : "") + '</div>';
   }
   const TAB_DEFS = [["home","🏠","ホーム"],["vis","🏥","記録"],["add","","追加"],["calendar","📅","カレンダー"],["settings","👤","マイページ"]];
   h += '<nav class="tab-bar">' + TAB_DEFS.map(([k,ic,lb])=>
@@ -4543,6 +4554,7 @@ function applyVisitScan(body, obj){
     lastDy = 0;
   }, {passive:true});
   window.addEventListener("touchmove", e=>{
+    if(document.body.classList.contains("home-lock") && e.cancelable && !blocked()) e.preventDefault();
     if(startY==null) return;
     lastDy = e.touches[0].clientY - startY;
     if(lastDy > 8 && window.scrollY<=0){
@@ -4554,7 +4566,7 @@ function applyVisitScan(body, obj){
     } else {
       ind.classList.remove("show");
     }
-  }, {passive:true});
+  }, {passive:false});
   window.addEventListener("touchend", async ()=>{
     if(startY!=null && lastDy > 80 && !blocked()){
       txt.textContent = "更新しています…";
