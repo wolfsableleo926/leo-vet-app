@@ -466,6 +466,14 @@ body.home-lock{overflow:hidden;position:fixed;width:100%}
 .view-back{border-radius:18px;padding:8px 10px;margin-bottom:12px;box-shadow:var(--shadow)}
 .view-back .vb-img{width:44px;height:36px;object-fit:contain}
 .view-back .vb-title{font-size:19px;font-weight:800;color:var(--brown)}
+
+/* ---------- icon open transition ---------- */
+.tile2{transition:transform .3s cubic-bezier(.2,.9,.3,1.15),opacity .25s ease}
+.tile2 .t-img{transition:transform .3s cubic-bezier(.2,.9,.3,1.3)}
+.tile-grid2.opening .tile2{opacity:.25}
+.tile-grid2.opening .tile2.picked{opacity:1;transform:scale(1.07);z-index:5;box-shadow:0 16px 32px rgba(90,60,30,.28)}
+.tile-grid2.opening .tile2.picked .t-img{transform:scale(1.45)}
+@keyframes viewIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -867,8 +875,8 @@ function render(){
   bindHome(p);
   $$("[data-goto]").forEach(b=> b.addEventListener("click", ()=>{
     if(b.dataset.goto === "event"){ window.open("https://wolfsableleo926.github.io/wanko-event-list/","_blank"); return; }
-    const stack = $("#walletStack");
-    if(stack && b.classList.contains("w-card")){
+    const stack = $("#walletStack") || $(".tile-grid2");
+    if(stack && (b.classList.contains("w-card") || b.classList.contains("tile2"))){
       stack.classList.add("opening"); b.classList.add("picked");
       setTimeout(()=>{ UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }, 300);
     } else { UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }
@@ -3689,16 +3697,27 @@ function attachCalSwipe(){
 /* ================= insurance: contract & remaining ================= */
 function contractOf(pid){ return DB.insurance[pid] || null; }
 function planById(id){ return CATALOG.find(p=>p.id===Number(id)) || null; }
+function rolledPeriod(c){
+  let s = c.periodStart, e = c.periodEnd;
+  if(!s || !e) return {periodStart:s, periodEnd:e};
+  const today = todayStr();
+  const addYear = d=>{ const [y,m,dd] = d.split("-").map(Number);
+    const dt = new Date(y+1, m-1, dd); return fmtDate(dt); };
+  let guard = 0;
+  while(e < today && guard++ < 20){ s = addYear(s); e = addYear(e); }
+  return {periodStart:s, periodEnd:e};
+}
 function contractTerms(c){
   if(!c) return null;
+  const rp = rolledPeriod(c);
   if(c.mode==="plan"){ const pl = planById(c.planId); if(!pl) return null;
     return {label: pl.insurer+" "+pl.product_name+" "+pl.plan_name, rate:pl.coverage_rate,
       outDailyCap:pl.outpatient_daily_cap, outDays:pl.outpatient_days, inDailyCap:pl.inpatient_daily_cap, inDays:pl.inpatient_days,
       surgCap:pl.surgery_cap, surgCount:pl.surgery_count, annualCap:pl.annual_cap,
-      periodStart:c.periodStart, periodEnd:c.periodEnd, annualPremium: c.annualPremium!=null? c.annualPremium : pl.annual_premium, plan:pl};
+      periodStart:rp.periodStart, periodEnd:rp.periodEnd, annualPremium: c.annualPremium!=null? c.annualPremium : pl.annual_premium, plan:pl};
   }
   return {label:"カスタム契約", rate:c.rate, outDailyCap:c.outDailyCap, outDays:c.outDays, inDailyCap:c.inDailyCap, inDays:c.inDays,
-    surgCap:c.surgCap, surgCount:c.surgCount, annualCap:c.annualCap, periodStart:c.periodStart, periodEnd:c.periodEnd, annualPremium:c.annualPremium, plan:null};
+    surgCap:c.surgCap, surgCount:c.surgCount, annualCap:c.annualCap, periodStart:rp.periodStart, periodEnd:rp.periodEnd, annualPremium:c.annualPremium, plan:null};
 }
 function insuranceRemaining(p){
   const c = contractOf(p.id); const t = contractTerms(c);
