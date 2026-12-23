@@ -1634,7 +1634,16 @@ const FOOD_PRESETS = [
   {name:"プラペ チキン＆ターキー", kcal:364.5, om:1, mu:0, gf:1, ch:1, main:"チキン・ターキー", kib:"小粒", al:"卵豆", url:"https://www.purape.jp/collections/dog/products/chicken-turkey", img:"https://www.purape.jp/cdn/shop/files/CPCT_Left.png?v=1792648601&width=533"},
   {name:"ブリスミックス ラム 小粒", kcal:357.4, priceKg:2125, om:1, mu:0, gf:0, ch:0, main:"ラム", kib:"小粒", al:"羊米豆", url:"https://kmt-dogfood.com/item/blismix/item02/", img:"https://kmt-dogfood.com/wp-content/uploads/2018/04/6a03886a9605f925eab011a6b931f63c.png"},
   {name:"ウェルネス コアダイジェスティブヘルス 小型犬成犬用 骨抜きチキン＆玄米", kcal:369, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"米", url:"https://www.wellnesspetfood.jp/product/coredhdogsb/", img:"https://www.wellnesspetfood.jp/wp-content/uploads/2021/07/076344152415_DH-_800g.png"},
-  {name:"一膳 鶏・じゃがいも", kcal:350, om:1, mu:0, gf:1, ch:1, main:"鶏肉", al:"豚豆", url:"https://www.jpd-nd.com/n_nichi/ichizen/", img:"https://www.jpd-nd.com/n_nichi/ichizen/img/lineup-01.png"}
+  {name:"一膳 鶏・じゃがいも", kcal:350, om:1, mu:0, gf:1, ch:1, main:"鶏肉", al:"豚豆", url:"https://www.jpd-nd.com/n_nichi/ichizen/", img:"https://www.jpd-nd.com/n_nichi/ichizen/img/lineup-01.png"},
+  {name:"ヨラドッグフード", kcal:360, priceKg:3901, om:1, mu:0, gf:1, ch:0, main:"昆虫", kib:"中粒（約13mm）", al:"", noff:1, url:"https://dogfood8.xsrv.jp/yora.html"},
+  {name:"サンデーペッツ ジェントルベイク グレインフリー ラムwithトライプ", kcal:399, priceKg:2708, om:1, mu:1, gf:1, ch:0, main:"ラム", al:"羊", noff:1, url:"https://dogparadise.jp/SHOP/set00411.html", img:"https://dogparadise.jp/sunday_pets/img/0602573437018_01.jpg"},
+  {name:"アイムス 成犬用 健康維持用 チキン 小粒", kcal:359, priceKg:1317, om:1, mu:0, gf:0, ch:1, main:"チキン", kib:"小粒", al:"卵麦蜀", noff:1, url:"https://shop.tsuruha.co.jp/10106307.html", img:"https://image.yodobashi.com/product/100/000/001/003/204/765/100000001003204765_10204_006.jpg"},
+  {name:"ELMO プロフェッショナーレ リッチインチキン 成犬用", kcal:405, priceKg:2988, om:1, mu:0, gf:0, ch:1, main:"鶏肉", kib:"小粒", al:"魚蜀米", noff:1, url:"https://item.rakuten.co.jp/akinai-r/4582559379500/"},
+  {name:"Petami 愛犬貴族 成犬用", kcal:320, priceKg:319, om:1, mu:0, gf:0, ch:1, main:"ビーフ・チキン・ポーク", noff:1, url:"https://www.komeri.com/shop/g/g2371007/", img:"https://www.komeri.com/images/goods/023/710/07/2371007.jpg"},
+  {name:"スーパーゴールド おなかラボ 成犬用", kcal:360, priceKg:1863, om:1, mu:0, gf:0, ch:1, main:"チキン", al:"魚卵蜀米", noff:1, url:"https://aeonretail.com/product/0/P-4978007005167/", img:"https://img.aeonretail.com/Contents/ProductImages/0/P-497800700516701_LL.jpg"},
+  {name:"ゴン太のふっくらソフト 半生", kcal:260, priceKg:394, om:0, mu:0, gf:0, ch:1, main:"チキン・ビーフ", noff:1, url:"https://mrmax.jp/index.php/products/detail/28392", img:"https://mrmax.jp/static_files/product_images/4973321940736_01.jpg"},
+  {name:"ミンチスペシャル 小型犬 緑黄色野菜入り 半生", kcal:255, priceKg:1007, om:0, mu:0, gf:0, ch:1, main:"チキン", noff:1, url:"https://mrmax.jp/index.php/products/detail/28335", img:"https://mrmax.jp/static_files/product_images/4973321919411_01.jpg"},
+  {name:"ロイヤルカナン ミニ エクシジェント", kcal:424, priceKg:1952, om:1, mu:0, gf:0, ch:1, main:"鶏・七面鳥", kib:"2層キブル", noff:1, url:"https://item.rakuten.co.jp/gooddoglife/3182550901802/?s-id=review_pc_il_item_03_image", img:"https://image.rakuten.co.jp/gooddoglife/cabinet/royalcanin/dog/rc100062.jpg"}
 ];
 function foodsOf(pid){ return (DB.foods||[]).filter(f=>f.petId===pid).slice().sort((a,b)=> a.startDate<b.startDate? -1 : a.startDate>b.startDate? 1 : 0); }
 function currentFoodOf(pid){ const l = foodsOf(pid); return l.length? l[l.length-1] : null; }
@@ -2296,7 +2305,7 @@ function openFoodDetail(p, pr, kg){
     const der = kgNum > 0? derEstimateKcal(kgNum) : null;
     const g = der? Math.round(der / pr.kcal * 100) : null;
     const rows = [
-      ["カロリー", pr.kcal + "kcal/100g"],
+      ["カロリー", pr.kcal + "kcal/100g" + (pr.noff? "（公式情報なし・販売店情報）" : "")],
       ["形状", foodShape(pr)],
       ["対象", foodTargets(pr).join("・")],
       ["主原料", pr.main || foodProteinCat(pr)],
@@ -2306,7 +2315,7 @@ function openFoodDetail(p, pr, kg){
       ["グレインフリー", yn(pr.gf)],
       ["チキン", pr.ch === 1? "使用" : (pr.ch === 0? "不使用" : "未調査")],
       ["含まれるアレルゲン", alText],
-      ["参考価格", pr.priceKg? "1kg 約" + pr.priceKg.toLocaleString() + "円（公式ストア価格から換算）" : "価格未調査"],
+      ["参考価格", pr.priceKg? "1kg 約" + pr.priceKg.toLocaleString() + "円（" + (pr.noff? "販売店価格" : "公式ストア価格") + "から換算）" : "価格未調査"],
     ];
     if(g != null) rows.push(["1日の量（" + kgNum + "kgの目安）", "約" + g + "g"]);
     body.innerHTML = (pr.img? '<div style="text-align:center;margin-bottom:10px"><img src="' + esc(pr.img) + '" alt="" onerror="this.parentNode.style.display=\'none\'" style="max-width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:#fff"></div>' : '') +
@@ -2314,9 +2323,9 @@ function openFoodDetail(p, pr, kg){
       '<table style="width:100%;border-collapse:collapse">' +
       rows.map(([k,v])=> '<tr><td class="small muted" style="padding:6px 8px 6px 0;white-space:nowrap;vertical-align:top">' + esc(k) + '</td><td style="padding:6px 0;border-bottom:1px solid var(--line)">' + esc(v) + '</td></tr>').join("") +
       '</table>' +
-      (pr.url? '<a class="btn sub btn-block" href="' + esc(pr.url) + '" target="_blank" rel="noopener" style="margin-top:12px;text-align:center;text-decoration:none">公式サイトで見る ↗</a>' : '') +
+      (pr.url? '<a class="btn sub btn-block" href="' + esc(pr.url) + '" target="_blank" rel="noopener" style="margin-top:12px;text-align:center;text-decoration:none">' + (pr.noff? "販売店ページで見る ↗" : "公式サイトで見る ↗") + '</a>' : '') +
       '<button type="button" class="btn btn-block" id="fdRecordBtn" style="margin-top:8px">このフードを記録する</button>' +
-      '<p class="small muted" style="margin-top:10px">原材料・アレルゲンは公式の原材料表示に基づきます。製造ラインでの混入までは分からないので、アレルギーが重い場合はメーカーに確認してください。</p>';
+      '<p class="small muted" style="margin-top:10px">' + (pr.noff? "このフードはメーカー公式でカロリーが確認できなかったため、販売店などの情報を載せています（公式情報なし）。" : "原材料・アレルゲンは公式の原材料表示に基づきます。") + '製造ラインでの混入までは分からないので、アレルギーが重い場合はメーカーに確認してください。</p>';
     $("#fdRecordBtn", body).addEventListener("click", ()=> openFoodForm(p, null, pr));
   });
 }
@@ -2338,7 +2347,7 @@ function openFoodResearch(p){
       chipRow("こだわり（公式原材料で確認できたものだけ）", "tags", ["オメガ3入り", "緑イ貝入り", "グレインフリー"]) +
       chipRow("アレルギー配慮（含まれていないもの・複数選択可）", "al", ["チキン", "牛肉", "豚肉", "ラム", "魚", "卵", "乳製品", "小麦", "大豆", "とうもろこし", "米"]) +
       '<div class="small muted" id="frCount" style="margin:10px 0 6px"></div><div id="frList"></div>' +
-      '<p class="small muted" style="margin-top:10px">カロリーと原材料は各メーカー公式ページ、参考価格は公式ストアの価格（2026年12月調べ）を1kgあたりに換算したものです。価格はお店や袋の大きさで変わります。1日の量は体重からの目安カロリー（70×体重^0.75×1.6）で計算しています。アレルギー配慮の表示は公式の原材料表示に基づきます（魚は魚肉・魚粉が対象で、魚油のみは含みません）。製造ラインでの混入までは分からないので、アレルギーが重い場合はメーカーに確認してください。</p>' +
+      '<p class="small muted" style="margin-top:10px">カロリーと原材料は各メーカー公式ページ、参考価格は公式ストアの価格（2026年12月調べ）を1kgあたりに換算したものです。「公式情報なし」のフードはメーカー公式でカロリーが確認できなかったため販売店などの情報を載せています。価格はお店や袋の大きさで変わります。1日の量は体重からの目安カロリー（70×体重^0.75×1.6）で計算しています。アレルギー配慮の表示は公式の原材料表示に基づきます（魚は魚肉・魚粉が対象で、魚油のみは含みません）。製造ラインでの混入までは分からないので、アレルギーが重い場合はメーカーに確認してください。</p>' +
       '<div id="frCompareBar" style="display:none;position:sticky;bottom:0;background:var(--bg,#fff);padding:8px 0"><button type="button" class="btn btn-block" id="frCompareBtn"></button></div>';
     const listEl = $("#frList", body), countEl = $("#frCount", body);
     const der = ()=>{ const kg = parseFloat(state.kg); return kg > 0? derEstimateKcal(kg) : null; };
@@ -2391,7 +2400,7 @@ function openFoodResearch(p){
           (pr.img? '<img src="' + esc(pr.img) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" style="width:52px;height:52px;object-fit:contain;border-radius:8px;background:#fff;flex-shrink:0">' : '') +
           '<div style="flex:1"><b>' + esc(pr.name) + '</b> <span class="muted">›</span>' +
           '<div class="small muted" style="margin-top:2px">' + meta.map(esc).join(" ・ ") + '</div>' +
-          (badges.length? '<div style="margin-top:4px">' + badges.map(([label,key,val])=> '<button type="button" class="chip" data-badge="' + key + ':' + esc(val) + '" style="margin-bottom:0">' + label + '</button>').join("") + '</div>' : '') +
+          (badges.length || pr.noff? '<div style="margin-top:4px">' + badges.map(([label,key,val])=> '<button type="button" class="chip" data-badge="' + key + ':' + esc(val) + '" style="margin-bottom:0">' + label + '</button>').join("") + (pr.noff? '<span class="chip" style="margin-bottom:0;background:#F3E9D2;color:#8A6D3B">公式情報なし</span>' : '') + '</div>' : '') +
           '</div><div style="text-align:right;white-space:nowrap"><div class="small" style="font-weight:800">' + (right[0] || "") + '</div>' +
           '<div class="small muted">' + (right[1] || (pr.priceKg? "" : "価格未調査")) + '</div>' +
           '<button type="button" class="btn sm ' + (on? "" : "sub") + '" data-cmp="' + i + '" style="margin-top:5px">' + (on? "✓ 比較中" : "比較") + '</button></div></div></div>';
