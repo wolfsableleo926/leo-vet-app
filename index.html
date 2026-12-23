@@ -503,6 +503,20 @@ body.home-lock{overflow:hidden;position:fixed;width:100%}
 .tile-grid2.opening .tile2.picked{transform:scale(1.02)}
 .tile-grid2.opening .tile2{transition:transform .32s ease,opacity .32s ease}
 .tile2 .t-img{transition:transform .32s cubic-bezier(.2,.9,.3,1.2),opacity .32s ease}
+
+/* ---------- tile expands like app icon / section redesign ---------- */
+.tile-grid2.opening .tile2.picked{transform:scale(2.4);opacity:0;z-index:40}
+.tile-grid2.opening .tile2.picked .t-img{transform:none;opacity:1}
+.tile-grid2.opening .tile2:not(.picked){opacity:0;transform:scale(.92)}
+.view-wrap{padding:0 0 110px;animation:viewIn .34s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes viewIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.view-back{border-radius:0 0 26px 26px;padding:calc(14px + env(safe-area-inset-top)) 16px 16px;margin:0 -12px 14px;box-shadow:0 8px 20px rgba(90,60,30,.12)}
+.vb-title{font-size:21px}
+.view-wrap .card{border-radius:24px;border:none;box-shadow:0 10px 26px rgba(90,60,30,.10);padding:18px 16px;margin-bottom:14px}
+.view-wrap .sec-head{display:none}
+.view-wrap .btn{border-radius:999px}
+.view-wrap input,.view-wrap select,.view-wrap textarea{border-radius:14px}
+.view-wrap .visit-card,.view-wrap .food-card,.view-wrap .rx-row{border-radius:18px}
 </style>
 </head>
 <body>
