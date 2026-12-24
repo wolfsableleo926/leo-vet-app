@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798090895">
+<meta name="app-version" content="1798091242">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -983,8 +983,8 @@ function render(){
       requestAnimationFrame(()=> requestAnimationFrame(()=>{
         clone.style.left = "0px"; clone.style.top = "0px";
         clone.style.width = window.innerWidth + "px";
-        clone.style.height = "calc(72px + env(safe-area-inset-top, 0px))";
-        clone.style.borderRadius = "0 0 26px 26px";
+        clone.style.height = "100dvh";
+        clone.style.borderRadius = "0";
         const back=document.createElement("span"); back.textContent="‹"; back.style.cssText="flex:none;width:42px;height:42px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;opacity:0;transition:opacity .25s ease .12s;margin-left:-60px"; clone.insertBefore(back, clone.firstChild);
         requestAnimationFrame(()=> back.style.opacity="1");
         clone.style.display="flex"; clone.style.flexDirection="row"; clone.style.alignItems="center"; clone.style.justifyContent="flex-start"; clone.style.gap="12px"; clone.style.padding="calc(14px + env(safe-area-inset-top,0px)) 16px 16px 16px"; clone.style.textAlign="left";
@@ -994,7 +994,7 @@ function render(){
       }));
       setTimeout(()=>{
         UI.noAnim=true; UI.morphIn=true; UI.view = b.dataset.goto; render(); window.scrollTo(0,0); UI.morphIn=false;
-        setTimeout(()=> clone.remove(), 60);
+        clone.style.transition="opacity .22s ease"; clone.style.opacity="0"; setTimeout(()=> clone.remove(), 240);
       }, 330);
     } else { UI.noAnim=false; UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }
   }));
