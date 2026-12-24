@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798120262">
+<meta name="app-version" content="1798120354">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -3378,8 +3378,8 @@ function renderCalDayDetail(events){
     UI.returnToCalendar=true; closeCalendar();
     const viewMap={vac:"vac",trim:"trim",food:"food",wanko:"event"};
     if(viewMap[kind]){ UI.view=viewMap[kind]; UI.noAnim=true; render(); window.scrollTo(0,0); }
-    else if(kind==="weight"){ UI.view="mypage"; UI.noAnim=true; render(); if(pet) openWeightSheet(pet); }
-    else if(kind==="bday"||kind==="mem"){ UI.view="mypage"; UI.noAnim=true; render(); openPetList(); }
+    else if(kind==="weight"){ UI.view="home"; UI.noAnim=true; render(); if(pet) openWeightSheet(pet,{onClose:()=>{ if(UI.returnToCalendar){ UI.returnToCalendar=false; openCalendar(); } }}); }
+    else if(kind==="bday"||kind==="mem"){ UI.view="home"; UI.noAnim=true; render(); openPetList({onClose:()=>{ if(UI.returnToCalendar){ UI.returnToCalendar=false; openCalendar(); } }}); }
   }));
   $$("[data-calvisit]", box).forEach(el=> el.addEventListener("click", ()=>{
     const v = DB.visits.find(x=>x.id===el.dataset.calvisit);
@@ -3422,8 +3422,8 @@ function renderCalUpcoming(events){
     UI.returnToCalendar=true; closeCalendar();
     const viewMap={vac:"vac",trim:"trim",food:"food",wanko:"event"};
     if(viewMap[kind]){ UI.view=viewMap[kind]; UI.noAnim=true; render(); window.scrollTo(0,0); }
-    else if(kind==="weight"){ UI.view="mypage"; UI.noAnim=true; render(); if(pet) openWeightSheet(pet); }
-    else if(kind==="bday"||kind==="mem"){ UI.view="mypage"; UI.noAnim=true; render(); openPetList(); }
+    else if(kind==="weight"){ UI.view="home"; UI.noAnim=true; render(); if(pet) openWeightSheet(pet,{onClose:()=>{ if(UI.returnToCalendar){ UI.returnToCalendar=false; openCalendar(); } }}); }
+    else if(kind==="bday"||kind==="mem"){ UI.view="home"; UI.noAnim=true; render(); openPetList({onClose:()=>{ if(UI.returnToCalendar){ UI.returnToCalendar=false; openCalendar(); } }}); }
   }));
   $$("[data-calvisit2]", box).forEach(el=> el.addEventListener("click", ()=>{
     const v=DB.visits.find(x=>x.id===el.dataset.calvisit2);
@@ -3562,7 +3562,7 @@ function weightChartSvg(hist){
     '<text x="'+pl+'" y="'+(H-6)+'" font-size="10" fill="#97836A">'+md(hist[0].date)+'</text>' +
     '<text x="'+(W-pr)+'" y="'+(H-6)+'" font-size="10" fill="#97836A" text-anchor="end">'+md(hist[hist.length-1].date)+'</text></svg>';
 }
-function openWeightSheet(p){
+function openWeightSheet(p, opts){
   openSheet("体重の記録", body=>{
     let chipsHtml = "";
     if(DB.pets.length>1){
@@ -3598,7 +3598,7 @@ function openWeightSheet(p){
       const w = DB.weights.find(x=>x.id===el.dataset.wtedit);
       if(w) openWeightForm(w, p);
     }));
-  });
+  }, opts);
 }
 function openWeightForm(w, p){
   const isNew = !w;
@@ -4516,7 +4516,7 @@ function openTrimForm(p, trim){
   });
 }
 
-function openPetList(){
+function openPetList(opts){
   openSheet("愛犬情報", body=>{
     body.innerHTML = '<button type="button" class="btn btn-block" id="petAddBtn">＋ 愛犬を追加する</button>' +
       '<div class="mp-list" style="margin-top:14px">' + DB.pets.map(x=>
@@ -4530,7 +4530,7 @@ function openPetList(){
       const x = DB.pets.find(y=>String(y.id)===String(b.dataset.petedit));
       if(x) openPetForm(x);
     }));
-  });
+  }, opts);
 }
 function openGuestInsurance(){
   openSheet("保険比較", body=>{
