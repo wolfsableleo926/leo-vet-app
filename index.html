@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798071184">
+<meta name="app-version" content="1798071229">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -828,6 +828,7 @@ function petAvatar(p, cls){
   return '<div class="'+(cls||"pet-photo")+' pet-photo-none">🐾</div>';
 }
 function render(){
+  document.querySelectorAll(".tile-clone").forEach(el=>el.remove());
   closeAllSheets();
   const app = $("#app");
   const p = pet();
@@ -959,7 +960,7 @@ function render(){
   if(window.__applySlimBar) window.__applySlimBar();
   bindHome(p);
   $$("[data-goto]").forEach(b=> b.addEventListener("click", ()=>{
-    if(window.__tileDraggedAt && Date.now() - window.__tileDraggedAt < 600) return;
+    if(window.__tileDraggedAt && Date.now() - window.__tileDraggedAt < 1200) return;
 
     const stack = $("#walletStack") || $(".tile-grid2");
     if(stack && (b.classList.contains("w-card") || b.classList.contains("tile2"))){
@@ -1021,6 +1022,8 @@ function render(){
       };
       tile.addEventListener("pointerup", end);
       tile.addEventListener("pointercancel", end);
+      document.addEventListener("pointerup", end);
+      document.addEventListener("pointercancel", end);
     });
   })();
   $$("[data-tab]").forEach(b=>{ let tabHandledAt = 0;
