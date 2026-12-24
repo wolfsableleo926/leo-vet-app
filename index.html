@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798079144">
+<meta name="app-version" content="1798079227">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -507,7 +507,7 @@ body.home-lock{overflow:hidden;position:fixed;width:100%}
 .tile2 .t-img{transition:transform .32s cubic-bezier(.2,.9,.3,1.2),opacity .32s ease}
 
 /* ---------- tile expands like app icon / section redesign ---------- */
-.tile-grid2.opening .tile2.picked{transform:scale(1.55);opacity:0;z-index:40;box-shadow:none}
+.tile-grid2.opening .tile2.picked{opacity:0;box-shadow:none}
 .tile-grid2.opening .tile2.picked .t-img{transform:none;opacity:1}
 .tile-grid2.opening .tile2:not(.picked){opacity:0;transform:scale(.92)}
 .view-wrap{padding:0 0 110px;animation:viewIn .22s ease-out}
@@ -970,10 +970,26 @@ function render(){
   $$("[data-goto]").forEach(b=> b.addEventListener("click", ()=>{
     if(window.__tileDraggedAt && Date.now() - window.__tileDraggedAt < 1200) return;
 
-    const stack = $("#walletStack") || $(".tile-grid2");
-    if(stack && (b.classList.contains("w-card") || b.classList.contains("tile2"))){
+    const stack = $(".tile-grid2");
+    if(stack && b.classList.contains("tile2")){
+      const r = b.getBoundingClientRect();
+      const clone = b.cloneNode(true);
+      clone.style.cssText = "position:fixed;left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;margin:0;z-index:200;pointer-events:none;overflow:hidden;transition:left .34s cubic-bezier(.32,.72,.35,1),top .34s cubic-bezier(.32,.72,.35,1),width .34s cubic-bezier(.32,.72,.35,1),height .34s cubic-bezier(.32,.72,.35,1),border-radius .34s ease";
+      document.body.appendChild(clone);
       stack.classList.add("opening"); b.classList.add("picked");
-      setTimeout(()=>{ UI.noAnim=false; UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }, 180);
+      requestAnimationFrame(()=> requestAnimationFrame(()=>{
+        clone.style.left = "0px"; clone.style.top = "0px";
+        clone.style.width = window.innerWidth + "px";
+        clone.style.height = "calc(104px + env(safe-area-inset-top, 0px))";
+        clone.style.borderRadius = "0 0 26px 26px";
+        const img = clone.querySelector(".t-img"); if(img){ img.style.transition="all .34s ease"; img.style.width="44px"; img.style.height="36px"; }
+        clone.querySelectorAll(".t-main,.t-sub,.t-pill").forEach(el=>{ el.style.transition="opacity .18s ease"; el.style.opacity="0"; });
+      }));
+      setTimeout(()=>{
+        UI.noAnim=true; UI.view = b.dataset.goto; render(); window.scrollTo(0,0);
+        clone.style.transition = "opacity .16s ease"; clone.style.opacity = "0";
+        setTimeout(()=> clone.remove(), 180);
+      }, 350);
     } else { UI.noAnim=false; UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }
   }));
 
