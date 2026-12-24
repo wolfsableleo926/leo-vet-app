@@ -519,6 +519,15 @@ body.home-lock{overflow:hidden;position:fixed;width:100%}
 .view-wrap .btn{border-radius:999px}
 .view-wrap input,.view-wrap select,.view-wrap textarea{border-radius:14px}
 .view-wrap .visit-card,.view-wrap .food-card,.view-wrap .rx-row{border-radius:18px}
+
+/* ---------- compact mypage list ---------- */
+.mp-list{background:#fff;border-radius:24px;box-shadow:0 10px 26px rgba(90,60,30,.10);overflow:hidden;margin-bottom:14px}
+.mp-row{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;background:none;border:none;border-bottom:1px solid #f3e9dc;font-family:inherit;font-size:15px;font-weight:700;color:var(--brown);text-align:left;cursor:pointer}
+.mp-row:last-child{border-bottom:none}
+.mp-row .mp-ic{font-size:19px;width:26px;text-align:center;flex:none}
+.mp-row .mp-val{margin-left:auto;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.mp-row .mp-chev{color:#cbb79e;font-size:18px;flex:none}
+.mp-profile{display:flex;align-items:center;gap:12px;padding:16px}
 </style>
 </head>
 <body>
@@ -906,17 +915,16 @@ function render(){
     const diaries2 = (DB.diaries||[]).length;
     h += '<div class="view-wrap"><div class="view-back" style="background:#f3e7d7"><button type="button" class="vb-btn" id="viewBackBtn" aria-label="戻る">‹</button><span class="vb-title">マイページ</span></div>';
     h += '<span class="menu-wrap" style="display:none"><button id="petMenuBtn">▼</button><span class="menu" id="petMenu"></span></span>';
-    h += '<div class="card"><h2>愛犬情報</h2>' +
-      '<div class="profile-card" style="margin-bottom:12px">' + petAvatar(p) +
+    h += '<div class="mp-list"><div class="mp-profile">' + petAvatar(p) +
       '<div style="min-width:0"><div class="w-name">' + esc(p.name) + ' ' + sexIcon(p.sex) + '</div>' +
-      '<div class="pet-meta">' + esc(p.breed||"") + (p.birthdate? '・' + ageText(p.birthdate) + '（' + dispDate(p.birthdate) + '生まれ）' : '') + '</div>' +
-      '<div class="pet-meta">体重 ' + (wKg2? fmtKg(wKg2)+'kg' : '未記録') + '　通院 ' + visits2 + '件　思い出 ' + diaries2 + '件</div></div></div>' +
-      '<button type="button" class="btn sub btn-block" id="mpEditPet">🐾 プロフィールを編集する</button>' +
-      '<button type="button" class="btn sub btn-block" id="mpDiary" style="margin-top:8px">📔 思い出（日記）を見る</button>' +
-      '<button type="button" class="btn sub btn-block" id="mpWeight" style="margin-top:8px">⚖️ 体重の記録を見る</button></div>';
-    h += '<div class="card"><h2>設定</h2>' +
-      '<button type="button" class="btn sub btn-block" id="mpSettings">⚙️ 設定を開く</button>' +
-      '<p class="small" style="margin-top:12px;color:var(--muted)">愛犬記録は、通院・お薬・フード・保険などをまとめて記録できるアプリです。記録はこのブラウザの中に保存されます。フードやお薬で載っていないものがあれば、InstagramのDMで教えてください。</p></div>';
+      '<div class="pet-meta">' + esc(p.breed||"") + (p.birthdate? '・' + ageText(p.birthdate) : '') + '　体重 ' + (wKg2? fmtKg(wKg2)+'kg' : '未記録') + '</div></div></div></div>';
+    const mpRow = (id,ic,lb,val)=> '<button type="button" class="mp-row" id="'+id+'"><span class="mp-ic">'+ic+'</span>'+lb+'<span class="mp-val">'+val+'</span><span class="mp-chev">›</span></button>';
+    h += '<div class="mp-list">' +
+      mpRow("mpEditPet","🐾","愛犬情報","") +
+      mpRow("mpDiary","📔","思い出（日記）", diaries2+"件") +
+      mpRow("mpWeight","⚖️","体重の記録", wKg2? fmtKg(wKg2)+"kg" : "") +
+      mpRow("mpSettings","⚙️","設定","") +
+      '</div>';
     h += '</div>';
   } else {
     const k = UI.view;
