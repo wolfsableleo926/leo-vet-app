@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798117258">
+<meta name="app-version" content="1798117321">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -955,7 +955,7 @@ function render(){
       '</div>';
     h += '<span class="menu-wrap" style="display:none"><button id="petMenuBtn">▼</button><span class="menu" id="petMenu"></span></span>';
     if(k === "event"){
-      h += '<div style="overflow:hidden;border-radius:16px;background:#fff;height:calc(100dvh - 118px)"><iframe src="https://wolfsableleo926.github.io/wanko-event-list/?embed=1&v=1798116672" style="width:100%;height:calc(100dvh - 118px);border:none;background:#fff"></iframe></div></div>';
+      h += '<div style="overflow:hidden;border-radius:16px;background:#fff;height:calc(100dvh - 118px)"><iframe src="https://wolfsableleo926.github.io/wanko-event-list/?embed=1&v=1798117321" style="width:100%;height:calc(100dvh - 118px);border:none;background:#fff"></iframe></div></div>';
     } else {
       h += secHtml[k].replace('<div class="card"', '<div class="card" data-cardkey="' + k + '"') + (k==="med"? secHtml.rx : "") + '</div>';
     }
@@ -1084,7 +1084,38 @@ function render(){
     setTimeout(()=> clone.remove(), 400);
   }
   window.__goHomeReverse = goHomeReverse;
-  if(!window.__swipeBackBound){ window.__swipeBackBound=true; window.addEventListener("message", e=>{ if(e.data==="swipeBack" && UI.view!=="home" && window.__goHomeReverse) window.__goHomeReverse(); }); }
+  if(!window.__swipeBackBound){ window.__swipeBackBound=true; window.addEventListener("message", e=>{
+    if(e.data && e.data.type==="swipeProgress" && UI.view!=="home"){
+      const info=window.__tileRects && window.__tileRects[UI.view];
+      if(info && !document.getElementById("swipeClone")){
+        const c=document.createElement("div"); c.id="swipeClone"; c.innerHTML=info.html;
+        const tile=c.firstElementChild;
+        tile.style.cssText="background:#fdf6ec;opacity:0;position:fixed;left:0;top:0;width:"+window.innerWidth+"px;height:100dvh;margin:0;z-index:200;pointer-events:none;overflow:hidden;border-radius:0";
+        tile.querySelectorAll(".t-main,.t-sub,.t-pill").forEach(el=> el.style.opacity="0");
+        document.body.appendChild(c); window.__swipeTile=tile; window.__swipeInfo=info;
+      }
+      const tile=window.__swipeTile;
+      if(tile && info){ const pr=Math.min(1,e.data.dx/220); tile.style.opacity=String(Math.min(1,pr*1.6));
+        tile.style.left=(info.left*pr)+"px"; tile.style.top=(info.top*pr)+"px";
+        tile.style.width=(window.innerWidth+(info.width-window.innerWidth)*pr)+"px";
+        tile.style.height=(window.innerHeight+(info.height-window.innerHeight)*pr)+"px";
+        tile.style.borderRadius=(22*pr)+"px"; if(pr>0.6) tile.style.background=info.bg;
+        tile.querySelectorAll(".t-main,.t-sub,.t-pill").forEach(el=> el.style.opacity=String(Math.max(0,(pr-0.5)*2)));
+      }
+    } else if(e.data && e.data.type==="swipeEnd"){
+      const tile=window.__swipeTile, info=window.__swipeInfo;
+      if(e.data.ok && UI.view!=="home"){
+        UI.view="home"; render(); window.scrollTo(0,0);
+        if(tile && info){ tile.style.transition="all .22s ease"; tile.style.opacity="1"; tile.style.left=info.left+"px"; tile.style.top=info.top+"px"; tile.style.width=info.width+"px"; tile.style.height=info.height+"px"; tile.style.borderRadius="22px"; tile.style.background=info.bg;
+          tile.querySelectorAll(".t-main,.t-sub,.t-pill").forEach(el=> el.style.opacity="1");
+          setTimeout(()=>{ const c=document.getElementById("swipeClone"); if(c) c.remove(); window.__swipeTile=null; },240);
+        } else if(window.__goHomeReverse) window.__goHomeReverse();
+      } else if(tile){
+        tile.style.transition="all .2s ease"; tile.style.opacity="0"; tile.style.left="0px"; tile.style.top="0px"; tile.style.width=window.innerWidth+"px"; tile.style.height=window.innerHeight+"px"; tile.style.borderRadius="0"; tile.style.background="#fdf6ec";
+        setTimeout(()=>{ const c=document.getElementById("swipeClone"); if(c) c.remove(); window.__swipeTile=null; },220);
+      }
+    }
+  }); }
   if(UI.view !== "home" && !window.__viewSwipeBound){
     window.__viewSwipeBound = true;
     let sx=null, sy=null, dx=0, dragging=false, st=0;
@@ -1386,7 +1417,7 @@ function renderWelcome(app){
       const ov = document.createElement("div");
       ov.style.cssText = "position:fixed;inset:0;z-index:120;background:#fbf9f3;display:flex;flex-direction:column";
       ov.innerHTML = '<div style="display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#fde0d3;border-radius:0 0 26px 26px"><button type="button" id="guestEventBack" style="width:42px;height:42px;border-radius:50%;border:none;background:#fff;font-size:20px">‹</button><img src="'+TILE_ICONS.event+'" style="width:44px;height:36px;object-fit:contain" alt=""><b style="font-size:21px">イベント</b></div>' +
-        '<div id="edgeSwipe" style="position:fixed;left:0;top:0;width:26px;height:100dvh;z-index:60"></div><iframe src="https://wolfsableleo926.github.io/wanko-event-list/?embed=1&v=1798116672" style="flex:1;width:100%;border:none;background:#fff"></iframe>';
+        '<div id="edgeSwipe" style="position:fixed;left:0;top:0;width:26px;height:100dvh;z-index:60"></div><iframe src="https://wolfsableleo926.github.io/wanko-event-list/?embed=1&v=1798117321" style="flex:1;width:100%;border:none;background:#fff"></iframe>';
       document.body.appendChild(ov);
       ov.querySelector("#guestEventBack").addEventListener("click", ()=> ov.remove());
     }
