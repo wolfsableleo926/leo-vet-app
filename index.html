@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798090420">
+<meta name="app-version" content="1798090561">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -3441,10 +3441,11 @@ function weightChartSvg(hist){
   const Y = w => pt + (H-pt-pb) * (1 - (w-mn)/(mx-mn));
   const pts = hist.map(e=> X(e.date).toFixed(1)+","+Y(e.weight).toFixed(1)).join(" ");
   let grid = "";
-  for(let i=0;i<=3;i++){
-    const w = mn + (mx-mn)*i/3, y = Y(w);
+  const steps = Math.round((mx-mn)*10);
+  for(let i=0;i<=steps;i++){
+    const w = mn + i/10, y = Y(w);
     grid += '<line x1="'+pl+'" y1="'+y.toFixed(1)+'" x2="'+(W-pr)+'" y2="'+y.toFixed(1)+'" stroke="#EFE3D0" stroke-width="1"/>' +
-      '<text x="'+(pl-5)+'" y="'+(y+3.5).toFixed(1)+'" font-size="10" fill="#97836A" text-anchor="end">'+fmtKg(Math.round(w*100)/100)+'</text>';
+      '<text x="'+(pl-5)+'" y="'+(y+3.5).toFixed(1)+'" font-size="10" fill="#97836A" text-anchor="end">'+w.toFixed(1)+'</text>';
   }
   let dots = "";
   hist.forEach((e,i)=>{ const last = i===hist.length-1;
