@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798075575">
+<meta name="app-version" content="1798075632">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -1057,6 +1057,30 @@ function render(){
     b.addEventListener("pointerup", tabHandler);
   });
   const vb = $("#viewBackBtn"); if(vb) vb.addEventListener("click", ()=>{ UI.view = "home"; render(); window.scrollTo(0,0); });
+  if(UI.view !== "home" && !window.__viewSwipeBound){
+    window.__viewSwipeBound = true;
+    let sx=null, sy=null, dx=0, dragging=false, st=0;
+    document.addEventListener("touchstart", e=>{
+      if(UI.view==="home" || calendarOpen || sheetStack.length || e.touches.length!==1){ sx=null; return; }
+      if(e.target && e.target.closest && e.target.closest("input,select,textarea,.no-sheet-swipe,iframe")){ sx=null; return; }
+      sx=e.touches[0].clientX; sy=e.touches[0].clientY; dx=0; dragging=false; st=Date.now();
+    }, {passive:true});
+    document.addEventListener("touchmove", e=>{
+      if(sx===null) return;
+      const ddx=e.touches[0].clientX-sx, ddy=e.touches[0].clientY-sy;
+      if(!dragging && ddx>14 && Math.abs(ddx)>Math.abs(ddy)*1.4) dragging=true;
+      if(dragging){ dx=Math.max(0,ddx); const app=$("#app"); if(app){ app.style.transition="none"; app.style.transform="translateX("+dx+"px)"; } }
+    }, {passive:true});
+    document.addEventListener("touchend", ()=>{
+      if(sx===null) return;
+      const app=$("#app");
+      if(dragging && (dx>70 || (dx>32 && Date.now()-st<250))){
+        if(app){ app.style.transition="transform .18s ease"; app.style.transform="translateX(100%)"; }
+        setTimeout(()=>{ if(app){ app.style.transition=""; app.style.transform=""; } UI.view="home"; render(); window.scrollTo(0,0); }, 180);
+      } else if(dragging && app){ app.style.transition="transform .2s ease"; app.style.transform="translateX(0)"; setTimeout(()=>{ app.style.transition=""; app.style.transform=""; }, 210); }
+      sx=null; dragging=false;
+    });
+  }
   const mpE = $("#mpEditPet"); if(mpE) mpE.addEventListener("click", ()=> openPetList());
   const trimAdd = $("#trimAddBtn"); if(trimAdd) trimAdd.addEventListener("click", ()=> openTrimForm(p, null));
   $$("[data-trimedit]").forEach(b=> b.addEventListener("click", ()=>{
