@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798096216">
+<meta name="app-version" content="1798116081">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -976,7 +976,14 @@ function render(){
   $$("[data-goto]").forEach(b=> b.addEventListener("click", ()=>{
     if(window.__tileDraggedAt && Date.now() - window.__tileDraggedAt < 1200) return;
 
-    UI.noAnim=false; UI.slideIn=true; UI.view = b.dataset.goto; render(); window.scrollTo(0,0); UI.slideIn=false;
+    const r=b.getBoundingClientRect(), clone=b.cloneNode(true);
+    clone.style.cssText="background:"+b.style.background+";position:fixed;left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;margin:0;z-index:200;pointer-events:none;overflow:hidden;border-radius:22px;transition:left .38s cubic-bezier(.32,.72,.35,1),top .38s cubic-bezier(.32,.72,.35,1),width .38s cubic-bezier(.32,.72,.35,1),height .38s cubic-bezier(.32,.72,.35,1),border-radius .38s ease,background .38s ease,opacity .25s ease";
+    document.body.appendChild(clone);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      clone.style.left="0px"; clone.style.top="0px"; clone.style.width=window.innerWidth+"px"; clone.style.height="100dvh"; clone.style.borderRadius="0"; clone.style.background="#fdf6ec";
+      clone.querySelectorAll(".t-main,.t-sub,.t-pill").forEach(el=>{el.style.transition="opacity .2s ease";el.style.opacity="0";});
+    }));
+    setTimeout(()=>{ UI.noAnim=true; UI.view=b.dataset.goto; render(); window.scrollTo(0,0); clone.style.opacity="0"; setTimeout(()=>clone.remove(),260); },360);
   }));
 
   (function initTileReorder(){
