@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798075632">
+<meta name="app-version" content="1798075709">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -205,7 +205,7 @@ textarea{min-height:64px;resize:vertical;}
 .sheet-body{overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch;flex:1;}
 
 /* calendar */
-#calRoot{position:fixed;inset:0;z-index:90;background:var(--bg);display:none;}
+#calRoot{position:fixed;inset:0;z-index:90;padding-bottom:76px;box-sizing:border-box;background:var(--bg);display:none;}
 #calRoot.open{display:block;}
 .cal-inner{max-width:560px;margin:0 auto;padding:0 12px 40px;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;}
 .cal-head{display:flex;align-items:center;gap:8px;padding:16px 2px 10px;position:sticky;top:0;z-index:5;background:var(--bg);}
@@ -362,7 +362,7 @@ body.has-banner{padding-bottom:86px;}
 .tile .t-ic{font-size:30px;line-height:1.15}
 .tile .t-lb{font-weight:800;color:var(--brown);font-size:13.5px;line-height:1.25}
 .tile .t-sm{color:var(--muted);font-size:10.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tab-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,252,247,.96);border-top:1px solid var(--line);display:flex;max-width:560px;margin:0 auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tab-bar{position:fixed;left:0;right:0;bottom:0;z-index:95;background:rgba(255,252,247,.96);border-top:1px solid var(--line);display:flex;max-width:560px;margin:0 auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .tab-btn{flex:1;background:none;border:none;font-family:inherit;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;border-radius:12px;cursor:pointer}
 .tab-btn .tb-ic{font-size:21px;line-height:1.1}
 .tab-btn.on{color:var(--accent);font-weight:800}
@@ -511,6 +511,7 @@ body.home-lock{overflow:hidden;position:fixed;width:100%}
 .tile-grid2.opening .tile2.picked .t-img{transform:none;opacity:1}
 .tile-grid2.opening .tile2:not(.picked){opacity:0;transform:scale(.92)}
 .view-wrap{padding:0 0 110px;animation:viewIn .22s ease-out}
+.view-wrap.no-anim{animation:none}
 @keyframes viewIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
 .view-back{border-radius:0 0 26px 26px;padding:calc(14px + env(safe-area-inset-top)) 16px 16px;margin:0 -12px 14px;box-shadow:0 8px 20px rgba(90,60,30,.12)}
 .vb-title{font-size:21px}
@@ -924,7 +925,7 @@ function render(){
     const wKg2 = latestWeightKg(p.id);
     const visits2 = DB.visits.filter(v=>v.petId===p.id).length;
     const diaries2 = (DB.diaries||[]).length;
-    h += '<div class="view-wrap"><div class="view-back" style="background:#f3e7d7"><button type="button" class="vb-btn" id="viewBackBtn" aria-label="戻る">‹</button><span class="vb-title">マイページ</span></div>';
+    h += '<div class="view-wrap'+(UI.noAnim? " no-anim":"")+'"><div class="view-back" style="background:#f3e7d7"><button type="button" class="vb-btn" id="viewBackBtn" aria-label="戻る">‹</button><span class="vb-title">マイページ</span></div>';
     h += '<span class="menu-wrap" style="display:none"><button id="petMenuBtn">▼</button><span class="menu" id="petMenu"></span></span>';
     h += '<div class="mp-list"><div class="mp-profile">' + petAvatar(p) +
       '<div style="min-width:0"><div class="w-name">' + esc(p.name) + ' ' + sexIcon(p.sex) + '</div>' +
@@ -943,7 +944,7 @@ function render(){
     h += '</div>';
   } else {
     const k = UI.view;
-    h += '<div class="view-wrap">';
+    h += '<div class="view-wrap'+(UI.noAnim? " no-anim":"")+'">';
     h += '<div class="view-back" style="background:' + SEC_META[k][2] + '"><button type="button" class="vb-btn" id="viewBackBtn" aria-label="戻る">‹</button>' +
       (TILE_ICONS[k]? '<img class="vb-img" src="' + TILE_ICONS[k] + '" alt="">' : '') +
       '<span class="vb-title">' + SEC_META[k][1] + '</span>' +
@@ -973,8 +974,8 @@ function render(){
     const stack = $("#walletStack") || $(".tile-grid2");
     if(stack && (b.classList.contains("w-card") || b.classList.contains("tile2"))){
       stack.classList.add("opening"); b.classList.add("picked");
-      setTimeout(()=>{ UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }, 180);
-    } else { UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }
+      setTimeout(()=>{ UI.noAnim=false; UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }, 180);
+    } else { UI.noAnim=false; UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }
   }));
 
   (function initTileReorder(){
@@ -1037,6 +1038,8 @@ function render(){
   $$("[data-tab]").forEach(b=>{ let tabHandledAt = 0;
     const tabHandler = ()=>{
       const now = Date.now(); if(now - tabHandledAt < 600) return; tabHandledAt = now;
+    UI.noAnim = true;
+    if(b.dataset.tab !== "calendar" && calendarOpen) closeCalendar();
     if(b.dataset.tab === "settings"){ UI.view = "mypage"; render(); window.scrollTo(0,0); return; }
     if(b.dataset.tab === "calendar"){ openCalendar(); return; }
     if(b.dataset.tab === "add"){
