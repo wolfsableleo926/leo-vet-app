@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798116509">
+<meta name="app-version" content="1798116627">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -1103,14 +1103,14 @@ function render(){
           const app0=$("#app"); if(app0){ app0.style.background="var(--bg,#fdf6ec)"; app0.style.boxShadow="-18px 0 40px rgba(90,60,30,.18)"; app0.style.minHeight="100dvh"; }
         }
       }
-      if(dragging){ dx=Math.max(0,ddx); const app=$("#app"); if(app){ app.style.transition="none"; app.style.transform="translateX("+dx+"px)"; } }
+      if(dragging){ dx=Math.max(0,ddx); }
     }, {passive:true});
     document.addEventListener("touchend", ()=>{
       if(sx===null) return;
       const app=$("#app");
       if(dragging && (dx>70 || (dx>32 && Date.now()-st<250))){
-        if(app){ app.style.transition="transform .18s ease"; app.style.transform="translateX(100%)"; }
-        setTimeout(()=>{ const u=document.getElementById("swipeUnder"); if(u) u.remove(); if(app){ app.style.transition=""; app.style.transform=""; app.style.background=""; app.style.boxShadow=""; } if(window.__goHomeReverse) window.__goHomeReverse(); else { UI.view="home"; render(); window.scrollTo(0,0); } }, 180);
+
+        setTimeout(()=>{ const u=document.getElementById("swipeUnder"); if(u) u.remove(); if(app){ app.style.transition=""; app.style.transform=""; app.style.background=""; app.style.boxShadow=""; } if(window.__goHomeReverse) window.__goHomeReverse(); else { UI.view="home"; render(); window.scrollTo(0,0); } }, 0);
       } else if(dragging && app){ app.style.transition="transform .2s ease"; app.style.transform="translateX(0)"; setTimeout(()=>{ const u=document.getElementById("swipeUnder"); if(u) u.remove(); app.style.transition=""; app.style.transform=""; app.style.background=""; app.style.boxShadow=""; }, 210); }
       sx=null; dragging=false;
     });
