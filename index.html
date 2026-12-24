@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798072549">
+<meta name="app-version" content="1798073614">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -871,9 +871,10 @@ function render(){
       if(k==="ins"){ const m=s.match(/通院あと(\d+)日/); const m2=s.match(/手術あと(\d+)回/);
         if(m) return ["通院あと <span class=\"grn\">"+m[1]+"日</span>", "", "sm"];
         return [s,""]; }
-      if(k==="med"){ const m=s.match(/次回\s*(\d{4}年\d{1,2}月\d{1,2}日)/);
-        const rx=secSummary("rx"); const rm=rx.match(/(\d+)種類/);
-        return m? ["次回 "+md(m[1]), rm? "お薬 "+rm[1]+"種類" : "","pill"] : [s,""]; }
+      if(k==="med"){ const m=s.match(/次回\s*(\d{4})年(\d{1,2})月(\d{1,2})日/);
+        if(!m) return [s,""];
+        const days=Math.round((new Date(+m[1],+m[2]-1,+m[3]) - new Date(new Date().toDateString()))/86400000);
+        return ["次回 "+(+m[2])+"/"+(+m[3]), days<=7? "もうすぐです" : "", days<=7? "pill" : "sm"]; }
       if(k==="event") return ["わんこイベント","を探す ›","sm"];
       if(k==="food"){ const cf=currentFoodOf(p.id); const kc=cf? foodDayKcal(cf):null;
         return kc? [kc+"kcal","今日の摂取量"] : [s,""]; }
@@ -884,7 +885,8 @@ function render(){
         const md2=d=>String(d).slice(5).replace("-","/").replace(/^0/,"").replace("/0","/");
         return last? ["直近 "+md2(last.date), last.nextDate? "次回 "+md2(last.nextDate) : ts.length+"件の記録"] : ["まだ記録なし","タップで記録 ›","sm"]; }
       if(k==="vac"){ const m=s.match(/^(.+?)\s*(\d{4})年(\d{1,2})月(\d{1,2})日/);
-        if(m) return ["次回 "+(+m[3])+"/"+(+m[4]), m[1].trim()];
+        if(m){ const days=Math.round((new Date(+m[2],+m[3]-1,+m[4]) - new Date(new Date().toDateString()))/86400000);
+          return ["次回 "+(+m[3])+"/"+(+m[4]), m[1].trim(), days<=7? "pill" : "sm"]; }
         return [s,""]; }
       const parts=s.split("・").map(x=>x.trim()).filter(Boolean);
       return parts.length>1? [parts[0], parts.slice(1).join("・")] : [s,""];
@@ -929,7 +931,8 @@ function render(){
       mpRow("mpApi","🔑","APIキー", geminiKey()? "設定済み" : "未設定") +
       mpRow("mpStorage","💾","ストレージ","") +
       mpRow("mpBackup","📦","バックアップ","") +
-      '</div>';
+      '</div>' +
+      '<p class="small muted" style="margin:-6px 6px 14px">⚠️ 記録はこのブラウザの中だけに保存されます。月に1回など、定期的にバックアップを取っておくのがおすすめです。</p>';
     h += authorLinkHtml();
     h += '</div>';
   } else {
@@ -941,7 +944,7 @@ function render(){
       '</div>';
     h += '<span class="menu-wrap" style="display:none"><button id="petMenuBtn">▼</button><span class="menu" id="petMenu"></span></span>';
     if(k === "event"){
-      h += '<iframe src="https://wolfsableleo926.github.io/wanko-event-list/" style="width:100%;height:calc(100dvh - 190px);border:none;border-radius:16px;background:#fff"></iframe></div>';
+      h += '<div style="overflow:hidden;border-radius:16px;background:#fff;height:calc(100dvh - 190px)"><iframe src="https://wolfsableleo926.github.io/wanko-event-list/" style="width:100%;height:calc(100dvh - 190px + 64px);border:none;background:#fff;margin-top:-64px"></iframe></div></div>';
     } else {
       h += secHtml[k].replace('<div class="card"', '<div class="card" data-cardkey="' + k + '"') + (k==="med"? secHtml.rx : "") + '</div>';
     }
@@ -1048,7 +1051,7 @@ function render(){
     b.addEventListener("pointerup", tabHandler);
   });
   const vb = $("#viewBackBtn"); if(vb) vb.addEventListener("click", ()=>{ UI.view = "home"; render(); window.scrollTo(0,0); });
-  const mpE = $("#mpEditPet"); if(mpE) mpE.addEventListener("click", ()=> openPetForm(p));
+  const mpE = $("#mpEditPet"); if(mpE) mpE.addEventListener("click", ()=> openPetList());
   const trimAdd = $("#trimAddBtn"); if(trimAdd) trimAdd.addEventListener("click", ()=> openTrimForm(p, null));
   $$("[data-trimedit]").forEach(b=> b.addEventListener("click", ()=>{
     const x = (DB.trimmings||[]).find(y=>String(y.id)===String(b.dataset.trimedit));
@@ -1255,35 +1258,49 @@ function authorLinkHtml(){
 }
 function renderWelcome(app){
   const guest = {id:"__guest__", name:""};
-  const lockCard = (title, summary)=>
-    '<div class="card" data-guestlock="1" style="cursor:pointer"><div class="sec-head"><div class="sec-top"><h2>'+title+'</h2>' +
-    '<span class="chev">▼ 開く</span></div><span class="sec-summary">'+summary+'</span></div></div>';
-  const infoCard = (title, summary, btnId, btnLabel)=>
-    '<div class="card"><div class="sec-head"><div class="sec-top"><h2>'+title+'</h2>' +
-    '<span class="chev">▲ 閉じる</span></div><span class="sec-summary">'+summary+'</span></div>' +
-    '<div class="sec-body"><button class="btn sub btn-block" id="'+btnId+'">'+btnLabel+'</button></div></div>';
+  const TILES = [
+    ["year","医療費","linear-gradient(160deg,#fde3c8,#fbd9ae)","登録すると集計"],
+    ["ins","加入中の保険","linear-gradient(160deg,#d9f0dc,#c2e7c9)","登録すると確認"],
+    ["cmp","保険比較","linear-gradient(160deg,#dbe9fb,#c3d9f6)","保険一覧を見る ›"],
+    ["med","お薬","linear-gradient(160deg,#fbdde4,#f7c9d4)","薬を調べる ›"],
+    ["food","フード","linear-gradient(160deg,#fdf0c4,#fbe49c)","フードを調べる ›"],
+    ["vac","ワクチン","linear-gradient(160deg,#eadffb,#dbc6f5)","登録すると記録"],
+    ["lab","検査結果","linear-gradient(160deg,#d6f0ee,#bfe6e2)","登録すると記録"],
+    ["event","イベント","linear-gradient(160deg,#fde0d3,#fbcdb8)","わんこイベント ›"],
+    ["trim","トリミング","linear-gradient(160deg,#d3f0f7,#b3e2f0)","登録すると記録"]
+  ];
   app.innerHTML = inAppNoticeHtml() +
-    '<div class="pet-head">' + petAvatar(null) +
-    '<div class="grow"><div class="pet-name-row"><span class="pet-name">愛犬記録</span></div>' +
-    '<div class="pet-meta">フード情報とお薬情報は<br>登録なしで見られます</div></div>' +
-    '<div class="head-right"><div class="head-actions"><button class="icon-btn" id="welcomeSetBtn" aria-label="設定">' + GEAR_SVG + '</button></div></div></div>' +
-    '<button class="btn btn-block" id="firstPetBtn" style="margin-bottom:14px">🐾 愛犬を登録する</button>' +
-    lockCard("🧾 " + new Date().getFullYear() + "年の医療費", "登録すると通院の医療費を集計できます") +
-    lockCard("🛡️ 加入中の保険", "登録すると保険の残りを確認できます") +
-    lockCard("⚖️ 保険比較", "登録すると実績ベースで保険を比較できます") +
-    lockCard("💊 予防・駆虫薬と常備薬", "登録すると投与日と在庫を管理できます") +
-    infoCard("🍽️ フード記録", FOOD_PRESETS.length+"種類のカロリー・原材料・アレルギー配慮を調べられます", "guestFoodBtn", "🔍 フードを調べる（"+FOOD_PRESETS.length+"種類）") +
-    lockCard("💉 ワクチン", "登録すると接種日を記録できます") +
-    lockCard("🧪 検査結果", "登録すると検査の数値を記録できます") +
-    infoCard("💊 お薬記録", MED_INFO.length+"種類の薬の写真と説明を調べられます", "guestMedBtn", "💊 薬を調べる（"+MED_INFO.length+"種類）") +
-    lockCard("🏥 通院記録", "登録すると明細を記録できます") +
-    '<div class="footer-note" style="margin-top:14px">記録はこのブラウザの中にだけ保存されます。</div>' +
-    authorLinkHtml();
+    '<div class="home-fit">' +
+    '<div class="top-banner"><span>🐾 愛犬記録</span><span class="tb-paws">🐾🐾</span></div>' +
+    '<div class="profile-card">' + petAvatar(null) +
+    '<div style="min-width:0"><div class="w-name">愛犬記録</div>' +
+    '<div class="pet-meta">保険比較・お薬・フードは登録なしで見られます</div>' +
+    '<button type="button" class="w-weight" id="firstPetBtn" style="margin:7px 0 0;padding:5px 12px;font-size:13px">🐾 愛犬を登録する</button>' +
+    '</div></div>' +
+    '<div class="tile-grid2">' + TILES.map(([k,lb,bg,sub])=>
+      '<button type="button" class="tile2" data-guesttile="'+k+'" style="background:'+bg+'">' +
+      '<img class="t-img" src="'+TILE_ICONS[k]+'" alt=""><span class="t-lb">'+lb+'</span>' +
+      '<span class="t-sub">'+sub+'</span></button>').join("") + '</div>' +
+    '</div>' +
+    '<nav class="tab-bar">' +
+    '<button type="button" class="tab-btn on"><span class="tb-ic">🏠</span>ホーム</button>' +
+    '<button type="button" class="tab-btn" id="guestTabReg"><span class="tb-ic">🏥</span>記録</button>' +
+    '<button type="button" class="tab-btn" id="guestTabCal"><span class="tb-ic">📅</span>カレンダー</button>' +
+    '<button type="button" class="tab-btn" id="guestTabMy"><span class="tb-ic">👤</span>マイページ</button></nav>';
+  document.body.classList.add("home-lock");
   $("#firstPetBtn").addEventListener("click", ()=> openPetForm(null));
-  $("#guestFoodBtn").addEventListener("click", ()=> openFoodResearch(guest));
-  $("#guestMedBtn").addEventListener("click", ()=> openMedSearch(guest));
-  $$("[data-guestlock]").forEach(c=> c.addEventListener("click", ()=> openPetForm(null)));
-  $("#welcomeSetBtn").addEventListener("click", ()=> openSettingsSheet());
+  ["guestTabReg","guestTabCal","guestTabMy"].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.addEventListener("click", ()=> openPetForm(null));
+  });
+  $$("[data-guesttile]").forEach(b=> b.addEventListener("click", ()=>{
+    const k = b.dataset.guesttile;
+    if(k==="cmp") openGuestInsurance();
+    else if(k==="med") openMedSearch(guest);
+    else if(k==="food") openFoodResearch(guest);
+    else if(k==="event") window.open("https://wolfsableleo926.github.io/wanko-event-list/", "_blank");
+    else openPetForm(null);
+  }));
 }
 /* Long-press a pet in the switcher menu and drag to reorder the pets. */
 function attachPetDrag(btn, menu, onDragEnd){
@@ -4294,6 +4311,7 @@ function renderTrimmings(p){
     '<button type="button" class="mp-row" data-trimedit="'+x.id+'" style="margin-top:10px;border:1px solid #f3e9dc;border-radius:16px">' +
     '<span class="mp-ic">🫧</span><span style="min-width:0"><span style="display:block">'+dispDate(x.date)+'</span>' +
     (x.memo? '<span style="display:block;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px">'+esc(x.memo)+'</span>' : '') +
+    (x.photo? '<img src="'+x.photo+'" style="display:block;width:100%;max-height:180px;object-fit:cover;border-radius:14px;margin-top:8px">' : '') +
     '</span><span class="mp-val">'+(x.nextDate? "次回 "+dispDate(x.nextDate) : "")+'</span><span class="mp-chev">›</span></button>').join("");
   h += '</div></div>';
   return h;
@@ -4304,13 +4322,25 @@ function openTrimForm(p, trim){
       '<label class="fl">行った日</label><input type="date" id="trimDate" value="'+(trim? trim.date : todayStr())+'" required>' +
       '<label class="fl">次回の目安（任意）</label><input type="date" id="trimNext" value="'+(trim&&trim.nextDate? trim.nextDate : "")+'">' +
       '<label class="fl">メモ（お店・カット内容など）</label><textarea id="trimMemo" placeholder="例：○○サロン、サマーカット">'+esc(trim? (trim.memo||"") : "")+'</textarea>' +
+      '<label class="fl">写真（任意）</label><div id="trimPhotoPrev">'+((trim&&trim.photo)? '<img src="'+trim.photo+'" style="width:100%;max-height:200px;object-fit:cover;border-radius:14px">' : '')+'</div>' +
+      '<button type="button" class="btn sub btn-block" id="trimPhotoBtn" style="margin-top:8px">🖼 写真を選ぶ</button>' +
+      '<input type="file" id="trimPhotoFile" accept="image/*" style="display:none">' +
       '<button class="btn btn-block" style="margin-top:14px">保存する</button>' +
       (trim? '<button type="button" class="btn danger btn-block" id="trimDel" style="margin-top:8px">この記録を削除</button>' : '') +
       '</form>';
+    let trimPhoto = trim? (trim.photo||null) : null;
+    $("#trimPhotoBtn", body).addEventListener("click", ()=> $("#trimPhotoFile", body).click());
+    $("#trimPhotoFile", body).addEventListener("change", async e=>{
+      const f = e.target.files && e.target.files[0]; if(!f) return;
+      const url = await new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>res(null); r.readAsDataURL(f); });
+      if(!url) return;
+      trimPhoto = await prepareImage(url);
+      $("#trimPhotoPrev", body).innerHTML = '<img src="'+trimPhoto+'" style="width:100%;max-height:200px;object-fit:cover;border-radius:14px">';
+    });
     $("#trimForm", body).addEventListener("submit", e=>{
       e.preventDefault();
       DB.trimmings = DB.trimmings||[];
-      const data = { petId:p.id, date:$("#trimDate",body).value, nextDate:$("#trimNext",body).value||null, memo:$("#trimMemo",body).value.trim() };
+      const data = { petId:p.id, date:$("#trimDate",body).value, nextDate:$("#trimNext",body).value||null, memo:$("#trimMemo",body).value.trim(), photo:trimPhoto };
       if(trim) Object.assign(trim, data);
       else DB.trimmings.push(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7)}, data));
       saveDB(); closeSheet(); render();
@@ -4321,6 +4351,35 @@ function openTrimForm(p, trim){
       DB.trimmings = (DB.trimmings||[]).filter(x=>x.id!==trim.id);
       saveDB(); closeSheet(); render();
     });
+  });
+}
+
+function openPetList(){
+  openSheet("愛犬情報", body=>{
+    body.innerHTML = '<button type="button" class="btn btn-block" id="petAddBtn">＋ 愛犬を追加する</button>' +
+      '<div class="mp-list" style="margin-top:14px">' + DB.pets.map(x=>
+        '<button type="button" class="mp-row" data-petedit="'+x.id+'">' +
+        (x.photo? '<img src="'+x.photo+'" style="width:44px;height:44px;object-fit:cover;border-radius:50%;flex:none">' : '<span class="mp-ic">🐾</span>') +
+        '<span style="min-width:0"><span style="display:block">'+esc(x.name)+' '+sexIcon(x.sex)+'</span>' +
+        '<span style="display:block;font-size:13px;font-weight:600;color:var(--muted)">'+esc(x.breed||"")+(x.birthdate? "・"+ageText(x.birthdate) : "")+'</span></span>' +
+        '<span class="mp-chev" style="margin-left:auto">›</span></button>').join("") + '</div>';
+    $("#petAddBtn", body).addEventListener("click", ()=> openPetForm(null));
+    $$("[data-petedit]", body).forEach(b=> b.addEventListener("click", ()=>{
+      const x = DB.pets.find(y=>String(y.id)===String(b.dataset.petedit));
+      if(x) openPetForm(x);
+    }));
+  });
+}
+function openGuestInsurance(){
+  openSheet("保険比較", body=>{
+    body.innerHTML = '<p class="small muted">愛犬を登録すると、実際の医療費で「どの保険がいちばんお得か」を比較できます。ここでは保険の一覧と詳細が見られます。</p>' +
+      '<div class="mp-list" style="margin-top:12px">' + CATALOG.map(pl=>
+        '<button type="button" class="mp-row" data-guestplan="'+pl.id+'"><span style="min-width:0"><span style="display:block">'+esc(pl.insurer)+' '+esc(pl.product_name)+'</span>' +
+        '<span style="display:block;font-size:13px;font-weight:600;color:var(--muted)">'+esc(pl.plan_name)+'・補償'+pl.coverage_rate+'%</span></span>' +
+        '<span class="mp-chev" style="margin-left:auto">›</span></button>').join("") + '</div>';
+    $$("[data-guestplan]", body).forEach(b=> b.addEventListener("click", ()=>{
+      const pl = planById(b.dataset.guestplan); if(pl) openPlanDetail(pl);
+    }));
   });
 }
 function openDiaryList(){
