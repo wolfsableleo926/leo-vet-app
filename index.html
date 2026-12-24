@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798116627">
+<meta name="app-version" content="1798116672">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -955,7 +955,7 @@ function render(){
       '</div>';
     h += '<span class="menu-wrap" style="display:none"><button id="petMenuBtn">▼</button><span class="menu" id="petMenu"></span></span>';
     if(k === "event"){
-      h += '<div style="overflow:hidden;border-radius:16px;background:#fff;height:calc(100dvh - 118px)"><iframe src="https://wolfsableleo926.github.io/wanko-event-list/?embed=1&v=1798078812" style="width:100%;height:calc(100dvh - 118px);border:none;background:#fff"></iframe></div></div>';
+      h += '<div style="overflow:hidden;border-radius:16px;background:#fff;height:calc(100dvh - 118px)"><iframe src="https://wolfsableleo926.github.io/wanko-event-list/?embed=1&v=1798116672" style="width:100%;height:calc(100dvh - 118px);border:none;background:#fff"></iframe></div></div>';
     } else {
       h += secHtml[k].replace('<div class="card"', '<div class="card" data-cardkey="' + k + '"') + (k==="med"? secHtml.rx : "") + '</div>';
     }
@@ -1084,6 +1084,7 @@ function render(){
     setTimeout(()=> clone.remove(), 400);
   }
   window.__goHomeReverse = goHomeReverse;
+  if(!window.__swipeBackBound){ window.__swipeBackBound=true; window.addEventListener("message", e=>{ if(e.data==="swipeBack" && UI.view!=="home" && window.__goHomeReverse) window.__goHomeReverse(); }); }
   if(UI.view !== "home" && !window.__viewSwipeBound){
     window.__viewSwipeBound = true;
     let sx=null, sy=null, dx=0, dragging=false, st=0;
@@ -1366,7 +1367,7 @@ function renderWelcome(app){
       const ov = document.createElement("div");
       ov.style.cssText = "position:fixed;inset:0;z-index:120;background:#fbf9f3;display:flex;flex-direction:column";
       ov.innerHTML = '<div style="display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#fde0d3;border-radius:0 0 26px 26px"><button type="button" id="guestEventBack" style="width:42px;height:42px;border-radius:50%;border:none;background:#fff;font-size:20px">‹</button><img src="'+TILE_ICONS.event+'" style="width:44px;height:36px;object-fit:contain" alt=""><b style="font-size:21px">イベント</b></div>' +
-        '<div id="edgeSwipe" style="position:fixed;left:0;top:0;width:26px;height:100dvh;z-index:60"></div><iframe src="https://wolfsableleo926.github.io/wanko-event-list/?embed=1&v=1798078812" style="flex:1;width:100%;border:none;background:#fff"></iframe>';
+        '<div id="edgeSwipe" style="position:fixed;left:0;top:0;width:26px;height:100dvh;z-index:60"></div><iframe src="https://wolfsableleo926.github.io/wanko-event-list/?embed=1&v=1798116672" style="flex:1;width:100%;border:none;background:#fff"></iframe>';
       document.body.appendChild(ov);
       ov.querySelector("#guestEventBack").addEventListener("click", ()=> ov.remove());
     }
