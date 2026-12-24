@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798117036">
+<meta name="app-version" content="1798117104">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -3256,7 +3256,7 @@ function calEvents(){
     const went = JSON.parse(localStorage.getItem("wankoPub.went.v1")||"{}");
     const firstPet = DB.pets[0];
     for(const key of Object.keys(going)){
-      const ev = went[key]; const name = ev? (ev.name||ev.title||"わんこイベント") : "わんこイベント";
+      const ev = went[key]; const name = ev? (ev.n||ev.name||ev.title||"わんこイベント") : "わんこイベント";
       for(const ds of (going[key]||[])) add(ds, {petId:firstPet? firstPet.id:null, kind:"wanko", label:"🎪 "+name});
     }
   }catch(e){}
