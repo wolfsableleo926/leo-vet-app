@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798073873">
+<meta name="app-version" content="1798074356">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -844,7 +844,7 @@ function render(){
   const SEC_META = {
     year:["🧾","医療費","#fde8d7"], ins:["🛡️","加入中の保険","#dff0e2"], cmp:["⚖️","保険比較","#dfe9f7"],
     med:["💊","お薬","#fbe0e6"], food:["🍽️","フード","#fdf3cf"], vac:["💉","ワクチン","#ece2f7"],
-    lab:["🧪","検査結果","#dcf2f0"], rx:["💊","お薬記録","#fde3d8"], vis:["🏥","通院","#e2ecfa"], event:["🎪","イベント","#fde0d3"], trim:["🫧","トリミング","#d9f2f7"]
+    lab:["🧪","検査結果","#dcf2f0"], rx:["💊","お薬記録","#fde3d8"], vis:["🏥","通院記録","#e2ecfa"], event:["🎪","イベント","#fde0d3"], trim:["🫧","トリミング","#d9f2f7"]
   };
   const secSummary = k=>{
     const m = (secHtml[k]||"").match(/<span class="sec-summary">([^<]*)<\/span>/);
@@ -884,7 +884,7 @@ function render(){
         return m? [m[1]+"種類", d? "最終 "+md(d[1]) : ""] : [s,""]; }
       if(k==="trim"){ const ts=trimmingsOf(p.id); const last=ts.length? ts[0]:null;
         const md2=d=>String(d).slice(5).replace("-","/").replace(/^0/,"").replace("/0","/");
-        return last? ["直近 "+md2(last.date), last.nextDate? "次回 "+md2(last.nextDate) : ts.length+"件の記録"] : ["まだ記録なし","タップで記録 ›","sm"]; }
+        return last? ["直近 "+md2(last.date), last.nextDate? "次回 "+md2(last.nextDate) : ts.length+"件の記録","sm"] : ["まだ記録なし","タップで記録 ›","sm"]; }
       if(k==="vac"){ const m=s.match(/^(.+?)\s*(\d{4})年(\d{1,2})月(\d{1,2})日/);
         if(m){ const days=Math.round((new Date(+m[2],+m[3]-1,+m[4]) - new Date(new Date().toDateString()))/86400000);
           return ["次回 "+(+m[3])+"/"+(+m[4]), m[1].trim(), days<=7? "pill" : "sm"]; }
@@ -3077,8 +3077,9 @@ function bindHomeSections(p){
   }));
   const yc = $("#yearCard"); if(yc) yc.addEventListener("click", e=>{
     const row = e.target.closest("[data-y]");
-    if(row){ UI.yearSel = row.dataset.y; UI.yearOpen = false; render(); return; }
-    UI.yearOpen = !UI.yearOpen; render();
+    const sy = window.scrollY;
+    if(row){ UI.yearSel = row.dataset.y; UI.yearOpen = false; render(); window.scrollTo(0, sy); return; }
+    UI.yearOpen = !UI.yearOpen; render(); window.scrollTo(0, sy);
   });
   $$(".visit-card[data-vid]").forEach(c=> c.addEventListener("click", e=>{
     const chip = e.target.closest("[data-medchip]");
@@ -3283,7 +3284,7 @@ function openCalendar(){
     '<span class="right" style="display:flex;gap:8px"><button class="cal-nav" id="calPrev">‹</button><button class="cal-nav" id="calNext">›</button></span></div>' +
     '<div class="cal-jump" id="calJump" hidden></div>' +
     '<div class="cal-viewport" id="calViewport"><div class="cal-track" id="calTrack"></div></div>' +
-    '<div id="calDayDetail"></div><div id="calUpcoming"></div><div class="cal-credit">'+(opts.noCredit? "" : authorFootHtml())+'</div></div>';
+    '<div id="calDayDetail"></div><div id="calUpcoming"></div><div class="cal-credit">'+authorFootHtml()+'</div></div>';
   root.classList.add("open");
   calendarOpen = true;
   document.body.style.overflow = "hidden";
