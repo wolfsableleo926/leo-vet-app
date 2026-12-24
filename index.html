@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798075709">
+<meta name="app-version" content="1798075821">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -938,8 +938,7 @@ function render(){
       mpRow("mpApi","🔑","APIキー", geminiKey()? "設定済み" : "未設定") +
       mpRow("mpStorage","💾","ストレージ","") +
       mpRow("mpBackup","📦","バックアップ","") +
-      '</div>' +
-      '<p class="small muted" style="margin:-6px 6px 14px">⚠️ 記録はこのブラウザの中だけに保存されます。月に1回など、定期的にバックアップを取っておくのがおすすめです。</p>';
+      '</div>';
     h += authorLinkHtml();
     h += '</div>';
   } else {
@@ -4459,7 +4458,8 @@ function openSettingsSheet(section){
       '<div class="card" id="setStorage"><h2>ストレージ（データについて）</h2><p class="small">記録データはすべてこのブラウザの中に保存されます。写真（プロフィール写真を除く）は保存されません。カメラ読み取りで送った写真も、読み取り後に残りません。</p><p class="small" id="storageUsage" style="margin-top:8px;font-weight:700">保存容量を確認しています…</p><div id="storageBar" style="display:none;margin-top:6px"><div style="height:10px;border-radius:999px;background:#EFE6D8;overflow:hidden"><div id="storageBarFill" style="height:100%;width:0%;border-radius:999px;background:var(--accent)"></div></div><div class="small muted" id="storageBarLabel" style="margin-top:3px"></div></div></div>' +
       '<div class="card" id="setBackup"><h2>バックアップ（データの移行）</h2>' +
       '<p class="small">記録をファイルに書き出したり、書き出したファイルを読み込んだりできます。読み込むと、今このブラウザにある記録は<b>ファイルの内容に置き換わります</b>（APIキーは今のまま残ります）。</p>' +
-      '<p class="small" style="background:#FDF3E3;border:1.5px solid #EBD9B4;border-radius:10px;padding:8px 10px">⚠️ <b>記録はこのブラウザの中に保存されています。</b>ブラウザの「サイトデータを消去」や履歴・データの消去をすると、記録も一緒に消えてしまいます。消えた記録は元に戻せないので、<b>月に1回など定期的に「データを書き出す」でバックアップ</b>を取っておくのがおすすめです。</p>' +
+      '<p class="small" style="background:#FDF3E3;border:1.5px solid #EBD9B4;border-radius:10px;padding:8px 10px">⚠️ 記録はこのブラウザの中だけ。消すと戻せないので、月1回くらい書き出しておくのがおすすめです。</p>' +
+      '<p class="small" id="lastBackup" style="margin:4px 0 10px"></p>' +
       '<button class="btn sub btn-block" type="button" id="exportBtn">データを書き出す</button>' +
       '<button class="btn sub btn-block" type="button" id="importBtn">データを読み込む</button>' +
       '<div class="small" id="importResult" style="margin-top:8px"></div></div>' +
@@ -4530,6 +4530,15 @@ function openSettingsSheet(section){
         DB.settings.geminiKey = ""; saveDB(); closeSheet();
       }
     });
+    const lbEl = $("#lastBackup", body);
+    const showLastBackup = ()=>{
+      if(!lbEl) return;
+      const d = DB.settings && DB.settings.lastBackup;
+      if(!d){ lbEl.textContent = "前回のバックアップ：まだありません"; return; }
+      const days = Math.floor((new Date(todayStr()+"T00:00:00") - new Date(d+"T00:00:00"))/86400000);
+      lbEl.textContent = "前回のバックアップ：" + dispDate(d) + "（" + (days<=0? "今日" : days+"日前") + "）";
+    };
+    showLastBackup();
     const expBtn = $("#exportBtn", body);
     if(expBtn) expBtn.addEventListener("click", async ()=>{
       const copy = JSON.parse(JSON.stringify(DB));
@@ -4537,7 +4546,9 @@ function openSettingsSheet(section){
       const text = JSON.stringify(copy, null, 1);
       const file = new File([text], "pet-vet-data.json", {type:"application/json"});
       if(navigator.canShare && navigator.canShare({files:[file]})){
-        try{ await navigator.share({files:[file], title:"愛犬記録データ"}); }catch(e){}
+        try{ await navigator.share({files:[file], title:"愛犬記録データ"});
+          DB.settings.lastBackup = todayStr(); saveDB(); showLastBackup();
+        }catch(e){}
         return;
       }
       const blob = new Blob([text], {type:"application/json"});
@@ -4545,6 +4556,7 @@ function openSettingsSheet(section){
       a.href = URL.createObjectURL(blob);
       a.download = "pet-vet-data.json";
       document.body.appendChild(a); a.click(); a.remove();
+      DB.settings.lastBackup = todayStr(); saveDB(); showLastBackup();
       setTimeout(()=> URL.revokeObjectURL(a.href), 4000);
     });
     const updBtn = $("#appUpdateBtn", body);
