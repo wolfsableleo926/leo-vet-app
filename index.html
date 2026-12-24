@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798074356">
+<meta name="app-version" content="1798074497">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -412,7 +412,7 @@ body.standalone .home-fit{height:calc(100dvh - 112px - env(safe-area-inset-top) 
 .w-sm.big{font-size:21px;font-weight:800}
 
 /* ---------- wallet header v2 / tab bar v2 ---------- */
-.top-banner{display:flex;align-items:center;gap:8px;padding:14px 2px 10px;color:var(--brown);font-weight:800;font-size:16px}
+.top-banner{display:flex;align-items:center;gap:8px;padding:2px 2px 8px;color:var(--brown);font-weight:800;font-size:16px}
 .top-banner .tb-paws{margin-left:auto;opacity:.35;letter-spacing:6px}
 .w-weight{margin-left:auto;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:800;color:var(--brown);box-shadow:var(--shadow);cursor:pointer;white-space:nowrap}
 .tab-add{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#f6a56b,#ef7f5f);color:#fff;font-size:28px;line-height:1;border:none;box-shadow:0 6px 14px rgba(239,127,95,.45);margin-top:-22px;cursor:pointer;flex:none}
@@ -859,8 +859,8 @@ function render(){
       ["food","🍽️","フード","linear-gradient(160deg,#fdf0c4,#fbe49c)"],
       ["vac","💉","ワクチン","linear-gradient(160deg,#eadffb,#dbc6f5)"],
       ["lab","🧪","検査結果","linear-gradient(160deg,#d6f0ee,#bfe6e2)"],
-      ["event","🎪","イベント","linear-gradient(160deg,#fde0d3,#fbcdb8)"],
-      ["trim","🫧","トリミング","linear-gradient(160deg,#d3f0f7,#b3e2f0)"]
+      ["trim","🫧","トリミング","linear-gradient(160deg,#d3f0f7,#b3e2f0)"],
+      ["event","🎪","イベント","linear-gradient(160deg,#fde0d3,#fbcdb8)"]
     ];
 
     const tileLines = k=>{
@@ -1260,28 +1260,28 @@ function authorLinkHtml(){
 function renderWelcome(app){
   const guest = {id:"__guest__", name:""};
   const TILES = [
-    ["year","医療費","linear-gradient(160deg,#fde3c8,#fbd9ae)","登録すると集計"],
-    ["ins","加入中の保険","linear-gradient(160deg,#d9f0dc,#c2e7c9)","登録すると確認"],
+    ["year","医療費","linear-gradient(160deg,#e8e4de,#d8d2c8)",""],
+    ["ins","加入中の保険","linear-gradient(160deg,#e8e4de,#d8d2c8)",""],
     ["cmp","保険比較","linear-gradient(160deg,#dbe9fb,#c3d9f6)","保険一覧を見る ›"],
     ["med","お薬","linear-gradient(160deg,#fbdde4,#f7c9d4)","薬を調べる ›"],
     ["food","フード","linear-gradient(160deg,#fdf0c4,#fbe49c)","フードを調べる ›"],
-    ["vac","ワクチン","linear-gradient(160deg,#eadffb,#dbc6f5)","登録すると記録"],
-    ["lab","検査結果","linear-gradient(160deg,#d6f0ee,#bfe6e2)","登録すると記録"],
-    ["event","イベント","linear-gradient(160deg,#fde0d3,#fbcdb8)","わんこイベント ›"],
-    ["trim","トリミング","linear-gradient(160deg,#d3f0f7,#b3e2f0)","登録すると記録"]
+    ["vac","ワクチン","linear-gradient(160deg,#e8e4de,#d8d2c8)",""],
+    ["lab","検査結果","linear-gradient(160deg,#e8e4de,#d8d2c8)",""],
+    ["trim","トリミング","linear-gradient(160deg,#e8e4de,#d8d2c8)",""],
+    ["event","イベント","linear-gradient(160deg,#fde0d3,#fbcdb8)","わんこイベント ›"]
   ];
   app.innerHTML = inAppNoticeHtml() +
     '<div class="home-fit">' +
     '<div class="top-banner"><span>🐾 愛犬記録</span><span class="tb-paws">🐾🐾</span></div>' +
     '<div class="profile-card">' + petAvatar(null) +
     '<div style="min-width:0"><div class="w-name">愛犬記録</div>' +
-    '<div class="pet-meta">保険比較・お薬・フードは登録なしで見られます</div>' +
+    '<div class="pet-meta">保険比較・お薬・フード・イベントはそのまま見られます</div>' +
     '<button type="button" class="w-weight" id="firstPetBtn" style="margin:7px 0 0;padding:5px 12px;font-size:13px">🐾 愛犬を登録する</button>' +
     '</div></div>' +
     '<div class="tile-grid2">' + TILES.map(([k,lb,bg,sub])=>
-      '<button type="button" class="tile2" data-guesttile="'+k+'" style="background:'+bg+'">' +
+      '<button type="button" class="tile2" data-guesttile="'+k+'" style="background:'+bg+(sub? '' : ';filter:grayscale(.85);opacity:.75')+'">' +
       '<img class="t-img" src="'+TILE_ICONS[k]+'" alt=""><span class="t-lb">'+lb+'</span>' +
-      '<span class="t-sub">'+sub+'</span></button>').join("") + '</div>' +
+      (sub? '<span class="t-sub">'+sub+'</span>' : '') + '</button>').join("") + '</div>' +
     '</div>' +
     '<nav class="tab-bar">' +
     '<button type="button" class="tab-btn on"><span class="tb-ic">🏠</span>ホーム</button>' +
