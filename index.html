@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798117321">
+<meta name="app-version" content="1798120135">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -3349,9 +3349,9 @@ function renderCalDayDetail(events){
   if(!evs.length) h += '<div class="empty-note">予定はありません</div>';
   for(const ev of evs){
     const p = petById(ev.petId);
-    const tappable = ev.visitId || ev.eventId || ev.diaryId;
+    const tappable = true;
     const thumbs = "";
-    h += '<div class="row" style="padding:7px 0;border-bottom:1px dashed var(--line);'+(tappable? "cursor:pointer":"")+'" '+(ev.visitId? 'data-calvisit="'+ev.visitId+'"': ev.eventId? 'data-calevent="'+ev.eventId+'"': ev.diaryId? 'data-caldiary="'+ev.diaryId+'"':"")+'">' +
+    h += '<div class="row" style="padding:7px 0;border-bottom:1px dashed var(--line);'+(tappable? "cursor:pointer":"")+'" '+(ev.visitId? 'data-calvisit="'+ev.visitId+'"': ev.eventId? 'data-calevent="'+ev.eventId+'"': ev.diaryId? 'data-caldiary="'+ev.diaryId+'"': 'data-calkind="'+ev.kind+'" data-calpet="'+(ev.petId||"")+'"')+'">' +
       (p? (p.photo? '<img class="cal-pet-ic" style="width:24px;height:24px" src="'+p.photo+'">' : '<span class="cal-pet-dot" style="width:24px;height:24px;font-size:12px">'+esc((p.name||"").slice(0,1))+'</span>') : "") +
       '<span'+(ev.diaryId? ' style="white-space:nowrap;overflow:hidden;min-width:0"' : '')+'><b>'+esc(p? p.name : "")+'</b> の '+esc(ev.label)+(ev.memo? '<br><span class="small muted">'+esc(ev.memo)+'</span>':'')+(ev.diaryId && ev.text? ' <span class="small muted">'+esc(ev.text.slice(0,12))+(ev.text.length>12? '<span class="ellipsis">…</span>':"")+'</span>':'')+'</span>' +
       (tappable? '<span class="right muted">›</span>':'') + '</div>';
@@ -3370,6 +3370,15 @@ function renderCalDayDetail(events){
   $$("[data-caldiary]", box).forEach(el=> el.addEventListener("click", ()=>{
     const d = DB.diaries.find(x=>x.id===el.dataset.caldiary);
     if(d) openDiaryView(d.id);
+  }));
+  $$("[data-calkind]", box).forEach(el=> el.addEventListener("click", ()=>{
+    const kind=el.dataset.calkind, pet=petById(el.dataset.calpet);
+    if(pet && DB.currentPetId!==pet.id){ DB.currentPetId=pet.id; saveDB(); }
+    closeCalendar();
+    const viewMap={vac:"vac",trim:"trim",food:"food",wanko:"event"};
+    if(viewMap[kind]){ UI.view=viewMap[kind]; UI.noAnim=true; render(); window.scrollTo(0,0); }
+    else if(kind==="weight"){ UI.view="mypage"; UI.noAnim=true; render(); if(pet) openWeightSheet(pet); }
+    else if(kind==="bday"||kind==="mem"){ UI.view="mypage"; UI.noAnim=true; render(); openPetList(); }
   }));
   $$("[data-calvisit]", box).forEach(el=> el.addEventListener("click", ()=>{
     const v = DB.visits.find(x=>x.id===el.dataset.calvisit);
@@ -3391,7 +3400,7 @@ function renderCalUpcoming(events){
   if(!items.length) h += '<div class="empty-note">これからの予定はありません</div>';
   for(const it of items.slice(0,12)){
     const p = petById(it.ev.petId);
-    h += '<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line);'+(it.ev.eventId? "cursor:pointer":"")+'" '+(it.ev.eventId? 'data-calevent="'+it.ev.eventId+'"':"")+'><span class="small muted" style="flex:none">'+dispDate(it.date)+'</span><span><b>'+esc(p? p.name:"")+'</b> の '+esc(it.ev.label)+'</span>'+(it.ev.eventId? '<span class="right muted">›</span>':'')+'</div>';
+    h += '<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line);cursor:pointer" '+(it.ev.eventId? 'data-calevent="'+it.ev.eventId+'"': it.ev.visitId? 'data-calvisit2="'+it.ev.visitId+'"': it.ev.diaryId? 'data-caldiarylist="'+it.ev.diaryId+'"': 'data-calkind2="'+it.ev.kind+'" data-calpet="'+(it.ev.petId||"")+'"')+'><span class="small muted" style="flex:none">'+dispDate(it.date)+'</span><span><b>'+esc(p? p.name:"")+'</b> の '+esc(it.ev.label)+'</span>'+'<span class="right muted">›</span></div>';
   }
   const diaries = DB.diaries.slice().sort((a,b)=> a.date<b.date? 1 : -1);
   if(diaries.length){
@@ -3405,6 +3414,19 @@ function renderCalUpcoming(events){
   $$("[data-calevent]", box).forEach(el=> el.addEventListener("click", ()=>{
     const ev = DB.events.find(x=>x.id===el.dataset.calevent);
     if(ev) openEventForm(ev);
+  }));
+  $$("[data-calkind2]", box).forEach(el=> el.addEventListener("click", ()=>{
+    const kind=el.dataset.calkind2, pet=petById(el.dataset.calpet);
+    if(pet && DB.currentPetId!==pet.id){ DB.currentPetId=pet.id; saveDB(); }
+    closeCalendar();
+    const viewMap={vac:"vac",trim:"trim",food:"food",wanko:"event"};
+    if(viewMap[kind]){ UI.view=viewMap[kind]; UI.noAnim=true; render(); window.scrollTo(0,0); }
+    else if(kind==="weight"){ UI.view="mypage"; UI.noAnim=true; render(); if(pet) openWeightSheet(pet); }
+    else if(kind==="bday"||kind==="mem"){ UI.view="mypage"; UI.noAnim=true; render(); openPetList(); }
+  }));
+  $$("[data-calvisit2]", box).forEach(el=> el.addEventListener("click", ()=>{
+    const v=DB.visits.find(x=>x.id===el.dataset.calvisit2);
+    if(v){ if(DB.currentPetId!==v.petId){ DB.currentPetId=v.petId; saveDB(); render(); } openVisitDetail(v,{fromCalendar:true}); }
   }));
   $$("[data-caldiarylist]", box).forEach(el=> el.addEventListener("click", ()=>{
     const d = DB.diaries.find(x=>x.id===el.dataset.caldiarylist);
