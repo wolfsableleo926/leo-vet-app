@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798071517">
+<meta name="app-version" content="1798071809">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -722,7 +722,7 @@ function openSheet(title, renderFn, opts){
   const root = $("#sheetRoot");
   const wrap = document.createElement("div");
   wrap.className = "sheet-wrap";
-  wrap.innerHTML = '<div class="sheet-back"></div><div class="sheet"><div class="sheet-head"><button class="back-btn" aria-label="戻る">‹</button><div class="sheet-title"></div></div><div class="sheet-body"><div class="sheet-content"></div><div class="sheet-credit">'+authorFootHtml()+'</div></div></div>';
+  wrap.innerHTML = '<div class="sheet-back"></div><div class="sheet"><div class="sheet-head"><button class="back-btn" aria-label="戻る">‹</button><div class="sheet-title"></div></div><div class="sheet-body"><div class="sheet-content"></div><div class="sheet-credit">'+(opts.noCredit? "" : authorFootHtml())+'</div></div></div>';
   $(".sheet-title", wrap).textContent = title;
   root.appendChild(wrap);
   const sheet = $(".sheet", wrap), scroller = $(".sheet-body", wrap), body = $(".sheet-content", wrap);
@@ -3258,7 +3258,7 @@ function openCalendar(){
     '<span class="right" style="display:flex;gap:8px"><button class="cal-nav" id="calPrev">‹</button><button class="cal-nav" id="calNext">›</button></span></div>' +
     '<div class="cal-jump" id="calJump" hidden></div>' +
     '<div class="cal-viewport" id="calViewport"><div class="cal-track" id="calTrack"></div></div>' +
-    '<div id="calDayDetail"></div><div id="calUpcoming"></div><div class="cal-credit">'+authorFootHtml()+'</div></div>';
+    '<div id="calDayDetail"></div><div id="calUpcoming"></div><div class="cal-credit">'+(opts.noCredit? "" : authorFootHtml())+'</div></div>';
   root.classList.add("open");
   calendarOpen = true;
   document.body.style.overflow = "hidden";
