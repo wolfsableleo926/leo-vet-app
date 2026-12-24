@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798075961">
+<meta name="app-version" content="1798076458">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -3099,16 +3099,10 @@ function bindHomeSections(p){
     DB.settings.visFilter = DB.settings.visFilter || {};
     DB.settings.visFilter[p.id] = b.dataset.vf;
     saveDB();
+    const sy = window.scrollY;
     render();
-    const head = document.querySelector('.sec-head[data-sec="vis"]');
-    if(head){
-      const card = head.closest(".card");
-      const bar = document.getElementById("slimBar");
-      const topOff = (bar ? bar.offsetHeight : 59) + 2;
-      const cardTop = card.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo(0, Math.max(0, cardTop - topOff + 1));
-      if(window.__applySlimBar) window.__applySlimBar();
-    }
+    window.scrollTo(0, sy);
+    requestAnimationFrame(()=> window.scrollTo(0, sy));
   }));
   const yc = $("#yearCard"); if(yc) yc.addEventListener("click", e=>{
     const row = e.target.closest("[data-y]");
