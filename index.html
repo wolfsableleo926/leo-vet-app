@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798079847">
+<meta name="app-version" content="1798090420">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -1599,11 +1599,11 @@ function renderYearCard(p){
   });
   const cur = sum(sel==="ALL" || !sel? all : all.filter(v=>v.date.startsWith(sel)));
   const label = sel==="ALL"? "全期間" : (sel? sel+"年" : "医療費");
-  let h = '<div class="card" id="yearCard" style="cursor:pointer"><div class="sec-head"><div class="row"><h2>🧾 '+label+'の医療費</h2><span class="chev right muted small">'+(UI.yearOpen? "閉じる ▲" : "全期間・他の年 ▼")+'</span></div>' +
+  let h = '<div class="card" id="yearCard"><div class="sec-head"><div class="row"><h2>🧾 '+label+'の医療費</h2></div>' +
     '<div class="row" style="margin-top:4px"><span class="big-num">'+yen(cur.paid)+'</span><span class="muted small">'+cur.n+'件</span></div>';
   if(cur.burden>0) h += '<div class="small muted">適用前 '+yen(cur.gross)+' ／ 保険負担 '+yen(cur.burden)+'</div>';
   h += '</div>';
-  if(UI.yearOpen){
+  {
     const rows = [Object.assign({key:"ALL", label:"全期間"}, sum(all))];
     for(const y of years) rows.push(Object.assign({key:y, label:y+"年"}, sum(all.filter(v=>v.date.startsWith(y)))));
     const max = Math.max.apply(null, rows.map(r=>r.paid).concat([1]));
@@ -3135,7 +3135,7 @@ function bindHomeSections(p){
     const row = e.target.closest("[data-y]");
     const sy = window.scrollY;
     if(row){ UI.yearSel = row.dataset.y; UI.yearOpen = false; render(); window.scrollTo(0, sy); return; }
-    UI.yearOpen = !UI.yearOpen; render(); window.scrollTo(0, sy);
+    return;
   });
   $$(".visit-card[data-vid]").forEach(c=> c.addEventListener("click", e=>{
     const chip = e.target.closest("[data-medchip]");
