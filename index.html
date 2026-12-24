@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798120135">
+<meta name="app-version" content="1798120262">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -1069,6 +1069,7 @@ function render(){
   });
   const vb = $("#viewBackBtn"); if(vb) vb.addEventListener("click", ()=> goHomeReverse());
   function goHomeReverse(){
+    if(UI.returnToCalendar){ UI.returnToCalendar=false; UI.view="home"; UI.noAnim=true; render(); openCalendar(); return; }
     const from = UI.view, meta = (typeof SEC_META!=="undefined" && SEC_META[from]) || null;
     UI.view = "home"; render(); window.scrollTo(0,0);
     const tile = document.querySelector('[data-goto="'+from+'"]');
@@ -1105,7 +1106,7 @@ function render(){
     } else if(e.data && e.data.type==="swipeEnd"){
       const tile=window.__swipeTile, info=window.__swipeInfo;
       if(e.data.ok && UI.view!=="home"){
-        UI.view="home"; render(); window.scrollTo(0,0);
+        UI.view="home"; render(); window.scrollTo(0,0); if(UI.returnToCalendar){ UI.returnToCalendar=false; openCalendar(); }
         if(tile && info){ tile.style.transition="all .22s ease"; tile.style.opacity="1"; tile.style.left=info.left+"px"; tile.style.top=info.top+"px"; tile.style.width=info.width+"px"; tile.style.height=info.height+"px"; tile.style.borderRadius="22px"; tile.style.background=info.bg;
           tile.querySelectorAll(".t-main,.t-sub,.t-pill").forEach(el=> el.style.opacity="1");
           setTimeout(()=>{ const c=document.getElementById("swipeClone"); if(c) c.remove(); window.__swipeTile=null; },240);
@@ -1154,7 +1155,7 @@ function render(){
       if(dragging && (dx>70 || (dx>32 && Date.now()-st<250))){
 
         const tile=window.__swipeTile, info=window.__swipeInfo;
-        UI.view="home"; render(); window.scrollTo(0,0);
+        UI.view="home"; render(); window.scrollTo(0,0); if(UI.returnToCalendar){ UI.returnToCalendar=false; openCalendar(); }
         if(tile && info){ tile.style.transition="all .22s ease"; tile.style.left=info.left+"px"; tile.style.top=info.top+"px"; tile.style.width=info.width+"px"; tile.style.height=info.height+"px"; tile.style.borderRadius="22px"; tile.style.background=info.bg;
           tile.querySelectorAll(".t-main,.t-sub,.t-pill").forEach(el=> el.style.opacity="1");
           setTimeout(()=>{ const c=document.getElementById("swipeClone"); if(c) c.remove(); window.__swipeTile=null; }, 240);
@@ -3374,7 +3375,7 @@ function renderCalDayDetail(events){
   $$("[data-calkind]", box).forEach(el=> el.addEventListener("click", ()=>{
     const kind=el.dataset.calkind, pet=petById(el.dataset.calpet);
     if(pet && DB.currentPetId!==pet.id){ DB.currentPetId=pet.id; saveDB(); }
-    closeCalendar();
+    UI.returnToCalendar=true; closeCalendar();
     const viewMap={vac:"vac",trim:"trim",food:"food",wanko:"event"};
     if(viewMap[kind]){ UI.view=viewMap[kind]; UI.noAnim=true; render(); window.scrollTo(0,0); }
     else if(kind==="weight"){ UI.view="mypage"; UI.noAnim=true; render(); if(pet) openWeightSheet(pet); }
@@ -3418,7 +3419,7 @@ function renderCalUpcoming(events){
   $$("[data-calkind2]", box).forEach(el=> el.addEventListener("click", ()=>{
     const kind=el.dataset.calkind2, pet=petById(el.dataset.calpet);
     if(pet && DB.currentPetId!==pet.id){ DB.currentPetId=pet.id; saveDB(); }
-    closeCalendar();
+    UI.returnToCalendar=true; closeCalendar();
     const viewMap={vac:"vac",trim:"trim",food:"food",wanko:"event"};
     if(viewMap[kind]){ UI.view=viewMap[kind]; UI.noAnim=true; render(); window.scrollTo(0,0); }
     else if(kind==="weight"){ UI.view="mypage"; UI.noAnim=true; render(); if(pet) openWeightSheet(pet); }
