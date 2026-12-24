@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798075010">
+<meta name="app-version" content="1798075331">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -2600,8 +2600,8 @@ function openPetForm(p){
       (draft.photo? '<img class="pet-photo" src="'+draft.photo+'">' : '<div class="pet-photo pet-photo-none">🐾</div>') +
       '</div><div class="small muted">写真をタップして変更</div><div class="small" id="petPhotoStatus" style="min-height:16px;color:#B4552D"></div></div>' +
       '<label class="fl">名前</label><input type="text" name="name" value="'+esc(draft.name)+'" required>' +
-      '<label class="fl">犬種／猫種</label><input type="text" name="breed" value="'+esc(draft.breed||"")+'" placeholder="例：ポメラニアン">' +
-      '<label class="fl">性別</label><select name="sex"><option value=""'+(draft.sex===""?" selected":"")+'>未設定</option><option value="♂"'+(draft.sex==="♂"?" selected":"")+'>♂ オス</option><option value="♀"'+(draft.sex==="♀"?" selected":"")+'>♀ メス</option></select>' +
+      '<div style="display:flex;gap:10px"><div style="flex:1.6;min-width:0"><label class="fl">犬種／猫種</label><input type="text" name="breed" value="'+esc(draft.breed||"")+'" placeholder="例：ポメラニアン"></div>' +
+      '<div style="flex:1;min-width:0"><label class="fl">性別</label><select name="sex"><option value=""'+(draft.sex===""?" selected":"")+'>未設定</option><option value="♂"'+(draft.sex==="♂"?" selected":"")+'>♂ オス</option><option value="♀"'+(draft.sex==="♀"?" selected":"")+'>♀ メス</option></select></div></div>' +
       '<label class="fl">生年月日</label><input type="date" name="birthdate" value="'+esc(draft.birthdate||"")+'">' +
       '<label class="checkline"><input type="checkbox" name="memorial" '+(draft.memorial?"checked":"")+'> 虹組（お空に旅立った子）</label>' +
       '<div id="memorialDateWrap"'+(draft.memorial? "" : ' style="display:none"')+'><label class="fl">命日</label><input type="date" name="memorialDate" value="'+esc(draft.memorialDate||"")+'"></div>' +
