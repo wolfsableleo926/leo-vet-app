@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798079655">
+<meta name="app-version" content="1798079847">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -512,6 +512,8 @@ body.home-lock{overflow:hidden;position:fixed;width:100%}
 .tile-grid2.opening .tile2:not(.picked){opacity:0;transform:scale(.92)}
 .view-wrap{padding:0 0 110px;animation:viewIn .22s ease-out}
 .view-wrap.no-anim{animation:none}
+.view-wrap.morph-in{animation:morphIn .38s cubic-bezier(.32,.72,.35,1)}
+@keyframes morphIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 @keyframes viewIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
 .view-back{border-radius:0 0 26px 26px;padding:calc(14px + env(safe-area-inset-top)) 16px 16px;margin:0 -12px 14px;box-shadow:0 8px 20px rgba(90,60,30,.12)}
 .vb-title{font-size:21px}
@@ -944,7 +946,7 @@ function render(){
     h += '</div>';
   } else {
     const k = UI.view;
-    h += '<div class="view-wrap'+(UI.noAnim? " no-anim":"")+'">';
+    h += '<div class="view-wrap'+(UI.morphIn? " morph-in":(UI.noAnim? " no-anim":""))+'">';
     h += '<div class="view-back" style="background:' + SEC_META[k][2] + '"><button type="button" class="vb-btn" id="viewBackBtn" aria-label="戻る">‹</button>' +
       (TILE_ICONS[k]? '<img class="vb-img" src="' + TILE_ICONS[k] + '" alt="">' : '') +
       '<span class="vb-title">' + SEC_META[k][1] + '</span>' +
@@ -983,15 +985,17 @@ function render(){
         clone.style.width = window.innerWidth + "px";
         clone.style.height = "calc(104px + env(safe-area-inset-top, 0px))";
         clone.style.borderRadius = "0 0 26px 26px";
-        clone.style.display="flex"; clone.style.flexDirection="row"; clone.style.alignItems="center"; clone.style.justifyContent="flex-start"; clone.style.gap="12px"; clone.style.padding="calc(14px + env(safe-area-inset-top,0px)) 16px 16px 76px"; clone.style.textAlign="left";
+        const back=document.createElement("span"); back.textContent="‹"; back.style.cssText="flex:none;width:42px;height:42px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;opacity:0;transition:opacity .25s ease .12s;margin-left:-60px"; clone.insertBefore(back, clone.firstChild);
+        requestAnimationFrame(()=> back.style.opacity="1");
+        clone.style.display="flex"; clone.style.flexDirection="row"; clone.style.alignItems="center"; clone.style.justifyContent="flex-start"; clone.style.gap="12px"; clone.style.padding="calc(14px + env(safe-area-inset-top,0px)) 16px 16px 16px"; clone.style.textAlign="left";
         const img = clone.querySelector(".t-img"); if(img){ img.style.transition="all .34s ease"; img.style.width="44px"; img.style.height="36px"; }
         const lb = clone.querySelector(".t-lb"); if(lb){ lb.style.transition="font-size .34s ease"; lb.style.fontSize="21px"; }
         clone.querySelectorAll(".t-main,.t-sub,.t-pill").forEach(el=>{ el.style.transition="opacity .18s ease"; el.style.opacity="0"; });
       }));
       setTimeout(()=>{
-        UI.noAnim=true; UI.view = b.dataset.goto; render(); window.scrollTo(0,0);
+        UI.noAnim=true; UI.morphIn=true; UI.view = b.dataset.goto; render(); window.scrollTo(0,0); UI.morphIn=false;
         setTimeout(()=> clone.remove(), 60);
-      }, 350);
+      }, 330);
     } else { UI.noAnim=false; UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }
   }));
 
