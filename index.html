@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798116781">
+<meta name="app-version" content="1798116829">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -3211,11 +3211,30 @@ function calEvents(){
     for(const e of eventsOf(p.id)){
       add(e.date, {petId:p.id, kind:"plan", label: e.title, eventId: e.id, memo: e.memo||""});
     }
+    for(const tr of (DB.trimmings||[]).filter(x=>x.petId===p.id)){
+      add(tr.date, {petId:p.id, kind:"trim", label:"トリミング"});
+      if(tr.nextDate) add(tr.nextDate, {petId:p.id, kind:"trim", label:"トリミング予定"});
+    }
+    for(const w of weightsOf(p.id)){
+      add(w.date, {petId:p.id, kind:"weight", label:"体重 "+fmtKg(w.weight)+"kg"});
+    }
+    for(const f of (DB.foods||[]).filter(x=>x.petId===p.id)){
+      add(f.startDate, {petId:p.id, kind:"food", label:"フード変更"});
+    }
     for(const d of DB.diaries){
       if(diaryPetIds(d).indexOf(p.id)<0) continue;
       add(d.date, {petId:p.id, kind:"diary", label:"思い出日記", diaryId: d.id, photos: d.photos||[], text: d.text||""});
     }
   }
+  try{
+    const going = JSON.parse(localStorage.getItem("wankoPub.going.v2")||"{}");
+    const went = JSON.parse(localStorage.getItem("wankoPub.went.v1")||"{}");
+    const firstPet = DB.pets[0];
+    for(const key of Object.keys(going)){
+      const ev = went[key]; const name = ev? (ev.name||ev.title||"わんこイベント") : "わんこイベント";
+      for(const ds of (going[key]||[])) add(ds, {petId:firstPet? firstPet.id:null, kind:"wanko", label:"🎪 "+name});
+    }
+  }catch(e){}
   return map;
 }
 function monthGridHtml(y, m, events){
