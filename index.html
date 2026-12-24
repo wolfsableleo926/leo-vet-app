@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798116672">
+<meta name="app-version" content="1798116781">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -1097,12 +1097,6 @@ function render(){
       if(sx===null) return;
       const ddx=e.touches[0].clientX-sx, ddy=e.touches[0].clientY-sy;
       if(!dragging && ddx>14 && Math.abs(ddx)>Math.abs(ddy)*1.4){ dragging=true;
-        if(window.__homeHtml && !document.getElementById("swipeUnder")){
-          const u=document.createElement("div"); u.id="swipeUnder";
-          u.style.cssText="position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--bg,#fdf6ec)";
-          u.innerHTML='<div style="max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 14px 90px">'+window.__homeHtml+'</div>'; document.body.appendChild(u);
-          const app0=$("#app"); if(app0){ app0.style.background="var(--bg,#fdf6ec)"; app0.style.boxShadow="-18px 0 40px rgba(90,60,30,.18)"; app0.style.minHeight="100dvh"; }
-        }
       }
       if(dragging){ dx=Math.max(0,ddx); }
     }, {passive:true});
@@ -1112,7 +1106,7 @@ function render(){
       if(dragging && (dx>70 || (dx>32 && Date.now()-st<250))){
 
         setTimeout(()=>{ const u=document.getElementById("swipeUnder"); if(u) u.remove(); if(app){ app.style.transition=""; app.style.transform=""; app.style.background=""; app.style.boxShadow=""; } if(window.__goHomeReverse) window.__goHomeReverse(); else { UI.view="home"; render(); window.scrollTo(0,0); } }, 0);
-      } else if(dragging && app){ app.style.transition="transform .2s ease"; app.style.transform="translateX(0)"; setTimeout(()=>{ const u=document.getElementById("swipeUnder"); if(u) u.remove(); app.style.transition=""; app.style.transform=""; app.style.background=""; app.style.boxShadow=""; }, 210); }
+      } else if(dragging && app){  setTimeout(()=>{ const u=document.getElementById("swipeUnder"); if(u) u.remove(); app.style.transition=""; app.style.transform=""; app.style.background=""; app.style.boxShadow=""; }, 210); }
       sx=null; dragging=false;
     });
   }
