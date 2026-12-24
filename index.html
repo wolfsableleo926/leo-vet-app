@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798071031">
+<meta name="app-version" content="1798071184">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -503,14 +503,14 @@ body.home-lock{overflow:hidden;position:fixed;width:100%}
 .tile2 img,.vb-img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
 .tile-grid2.opening .tile2.picked .t-img{transform:scale(2.6);opacity:0}
 .tile-grid2.opening .tile2.picked{transform:scale(1.02)}
-.tile-grid2.opening .tile2{transition:transform .32s ease,opacity .32s ease}
+.tile-grid2.opening .tile2{transition:transform .18s ease-out,opacity .18s ease-out}
 .tile2 .t-img{transition:transform .32s cubic-bezier(.2,.9,.3,1.2),opacity .32s ease}
 
 /* ---------- tile expands like app icon / section redesign ---------- */
-.tile-grid2.opening .tile2.picked{transform:scale(2.4);opacity:0;z-index:40}
+.tile-grid2.opening .tile2.picked{transform:scale(1.55);opacity:0;z-index:40;box-shadow:none}
 .tile-grid2.opening .tile2.picked .t-img{transform:none;opacity:1}
 .tile-grid2.opening .tile2:not(.picked){opacity:0;transform:scale(.92)}
-.view-wrap{padding:0 0 110px;animation:viewIn .34s cubic-bezier(.2,.9,.3,1.1)}
+.view-wrap{padding:0 0 110px;animation:viewIn .22s ease-out}
 @keyframes viewIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
 .view-back{border-radius:0 0 26px 26px;padding:calc(14px + env(safe-area-inset-top)) 16px 16px;margin:0 -12px 14px;box-shadow:0 8px 20px rgba(90,60,30,.12)}
 .vb-title{font-size:21px}
@@ -528,6 +528,7 @@ body.home-lock{overflow:hidden;position:fixed;width:100%}
 .mp-row .mp-val{margin-left:auto;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
 .mp-row .mp-chev{color:#cbb79e;font-size:18px;flex:none}
 .mp-profile{display:flex;align-items:center;gap:12px;padding:16px}
+.tile2{animation:none!important;will-change:transform,opacity}
 </style>
 </head>
 <body>
@@ -963,7 +964,7 @@ function render(){
     const stack = $("#walletStack") || $(".tile-grid2");
     if(stack && (b.classList.contains("w-card") || b.classList.contains("tile2"))){
       stack.classList.add("opening"); b.classList.add("picked");
-      setTimeout(()=>{ UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }, 300);
+      setTimeout(()=>{ UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }, 180);
     } else { UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }
   }));
 
