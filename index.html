@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798079360">
+<meta name="app-version" content="1798079418">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -983,13 +983,14 @@ function render(){
         clone.style.width = window.innerWidth + "px";
         clone.style.height = "calc(104px + env(safe-area-inset-top, 0px))";
         clone.style.borderRadius = "0 0 26px 26px";
+        clone.style.display="flex"; clone.style.flexDirection="row"; clone.style.alignItems="center"; clone.style.justifyContent="flex-start"; clone.style.gap="12px"; clone.style.padding="calc(14px + env(safe-area-inset-top,0px)) 16px 16px 76px"; clone.style.textAlign="left";
         const img = clone.querySelector(".t-img"); if(img){ img.style.transition="all .34s ease"; img.style.width="44px"; img.style.height="36px"; }
+        const lb = clone.querySelector(".t-lb"); if(lb){ lb.style.transition="font-size .34s ease"; lb.style.fontSize="21px"; }
         clone.querySelectorAll(".t-main,.t-sub,.t-pill").forEach(el=>{ el.style.transition="opacity .18s ease"; el.style.opacity="0"; });
       }));
       setTimeout(()=>{
         UI.noAnim=true; UI.view = b.dataset.goto; render(); window.scrollTo(0,0);
-        clone.style.transition = "opacity .16s ease"; clone.style.opacity = "0";
-        setTimeout(()=> clone.remove(), 180);
+        setTimeout(()=> clone.remove(), 60);
       }, 350);
     } else { UI.noAnim=false; UI.view = b.dataset.goto; render(); window.scrollTo(0,0); }
   }));
