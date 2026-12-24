@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798071329">
+<meta name="app-version" content="1798071358">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -4313,6 +4313,10 @@ function openSettingsSheet(section){
       '<div class="card"><h2>アプリの更新</h2>' +
       '<p class="small">不具合の修正などは自動で届きます。すぐに最新版にしたいときは、このボタンで読み直してください（記録データは消えません）。</p>' +
       '<button class="btn sub btn-block" type="button" id="appUpdateBtn">🔄 最新版に更新する</button></div>';
+    if(section){
+      const keep = {api:"setApi", storage:"setStorage", backup:"setBackup"}[section];
+      body.querySelectorAll(".card").forEach(c=>{ if(c.id !== keep) c.style.display = "none"; });
+    }
     (async ()=>{
       const el = $("#storageUsage", body);
       if(!el) return;
