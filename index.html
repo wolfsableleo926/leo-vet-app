@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798095220">
+<meta name="app-version" content="1798096216">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -1076,7 +1076,7 @@ function render(){
         if(window.__homeHtml && !document.getElementById("swipeUnder")){
           const u=document.createElement("div"); u.id="swipeUnder";
           u.style.cssText="position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--bg,#fdf6ec)";
-          u.innerHTML=window.__homeHtml; document.body.appendChild(u);
+          u.innerHTML='<div style="max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 14px 90px">'+window.__homeHtml+'</div>'; document.body.appendChild(u);
           const app0=$("#app"); if(app0){ app0.style.background="var(--bg,#fdf6ec)"; app0.style.boxShadow="-18px 0 40px rgba(90,60,30,.18)"; app0.style.minHeight="100dvh"; }
         }
       }
