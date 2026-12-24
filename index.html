@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798116829">
+<meta name="app-version" content="1798117036">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -967,7 +967,7 @@ function render(){
       : '<button type="button" class="tab-btn' + (UI.view===k? " on":"") + '" data-tab="'+k+'"><span class="tb-ic">'+ic+'</span>'+lb+'</button>'
   ).join("") + '</nav>';
   app.innerHTML = h;
-  if(UI.view==="home") window.__homeHtml = h;
+  if(UI.view==="home"){ window.__homeHtml = h; window.__tileRects={}; document.querySelectorAll("[data-goto]").forEach(el=>{ const r=el.getBoundingClientRect(); window.__tileRects[el.dataset.goto]={left:r.left,top:r.top,width:r.width,height:r.height,bg:el.style.background,html:el.outerHTML}; }); }
   const cmpHeadEl = app.querySelector('.sec-head[data-sec="cmp"]'), cmpTabsEl = app.querySelector('.cmp-tabs');
   if(cmpHeadEl && cmpTabsEl) cmpTabsEl.style.top = "calc(env(safe-area-inset-top, 0px) + var(--petH, 0px) + " + cmpHeadEl.offsetHeight + "px)";
   const phEl = app.querySelector('.pet-head');
@@ -1097,16 +1097,41 @@ function render(){
       if(sx===null) return;
       const ddx=e.touches[0].clientX-sx, ddy=e.touches[0].clientY-sy;
       if(!dragging && ddx>14 && Math.abs(ddx)>Math.abs(ddy)*1.4){ dragging=true;
+        const info = window.__tileRects && window.__tileRects[UI.view];
+        if(info && !document.getElementById("swipeClone")){
+          const c=document.createElement("div"); c.id="swipeClone"; c.innerHTML=info.html;
+          const tile=c.firstElementChild;
+          tile.style.cssText="background:#fdf6ec;position:fixed;left:0;top:0;width:"+window.innerWidth+"px;height:100dvh;margin:0;z-index:200;pointer-events:none;overflow:hidden;border-radius:0";
+          tile.querySelectorAll(".t-main,.t-sub,.t-pill").forEach(el=> el.style.opacity="0");
+          document.body.appendChild(c); window.__swipeTile=tile; window.__swipeInfo=info;
+        }
       }
-      if(dragging){ dx=Math.max(0,ddx); }
+      if(dragging){ dx=Math.max(0,ddx);
+        const tile=window.__swipeTile, info=window.__swipeInfo;
+        if(tile && info){ const pr=Math.min(1,dx/220);
+          tile.style.left=(info.left*pr)+"px"; tile.style.top=(info.top*pr)+"px";
+          tile.style.width=(window.innerWidth+(info.width-window.innerWidth)*pr)+"px";
+          tile.style.height="calc("+(100-0)+"dvh)"; tile.style.height=(window.innerHeight+(info.height-window.innerHeight)*pr)+"px";
+          tile.style.borderRadius=(22*pr)+"px"; if(pr>0.6) tile.style.background=info.bg;
+          tile.querySelectorAll(".t-main,.t-sub,.t-pill").forEach(el=> el.style.opacity=String(Math.max(0,(pr-0.5)*2)));
+        }
+      }
     }, {passive:true});
     document.addEventListener("touchend", ()=>{
       if(sx===null) return;
       const app=$("#app");
       if(dragging && (dx>70 || (dx>32 && Date.now()-st<250))){
 
-        setTimeout(()=>{ const u=document.getElementById("swipeUnder"); if(u) u.remove(); if(app){ app.style.transition=""; app.style.transform=""; app.style.background=""; app.style.boxShadow=""; } if(window.__goHomeReverse) window.__goHomeReverse(); else { UI.view="home"; render(); window.scrollTo(0,0); } }, 0);
-      } else if(dragging && app){  setTimeout(()=>{ const u=document.getElementById("swipeUnder"); if(u) u.remove(); app.style.transition=""; app.style.transform=""; app.style.background=""; app.style.boxShadow=""; }, 210); }
+        const tile=window.__swipeTile, info=window.__swipeInfo;
+        UI.view="home"; render(); window.scrollTo(0,0);
+        if(tile && info){ tile.style.transition="all .22s ease"; tile.style.left=info.left+"px"; tile.style.top=info.top+"px"; tile.style.width=info.width+"px"; tile.style.height=info.height+"px"; tile.style.borderRadius="22px"; tile.style.background=info.bg;
+          tile.querySelectorAll(".t-main,.t-sub,.t-pill").forEach(el=> el.style.opacity="1");
+          setTimeout(()=>{ const c=document.getElementById("swipeClone"); if(c) c.remove(); window.__swipeTile=null; }, 240);
+        }
+      } else if(dragging){ const tile=window.__swipeTile;
+        if(tile){ tile.style.transition="all .2s ease"; tile.style.left="0px"; tile.style.top="0px"; tile.style.width=window.innerWidth+"px"; tile.style.height=window.innerHeight+"px"; tile.style.borderRadius="0"; tile.style.background="#fdf6ec";
+          setTimeout(()=>{ const c=document.getElementById("swipeClone"); if(c) c.remove(); window.__swipeTile=null; }, 220); }
+      }
       sx=null; dragging=false;
     });
   }
