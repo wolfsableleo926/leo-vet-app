@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798076458">
+<meta name="app-version" content="1798076575">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -1332,7 +1332,7 @@ function renderWelcome(app){
     else if(k==="food") openFoodResearch(guest);
     else if(k==="event") openSheet("イベント", body=>{
       body.innerHTML = '<div style="overflow:hidden;border-radius:16px;background:#fff;height:calc(100dvh - 190px)"><iframe src="https://wolfsableleo926.github.io/wanko-event-list/" style="width:100%;height:calc(100dvh - 190px + 176px);border:none;background:#fff;margin-top:-176px"></iframe></div>';
-    });
+    }, {noCredit:true});
     else openPetForm(null);
   }));
 }
