@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798071358">
+<meta name="app-version" content="1798071517">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -929,10 +929,7 @@ function render(){
       mpRow("mpStorage","💾","ストレージ","") +
       mpRow("mpBackup","📦","バックアップ","") +
       '</div>';
-    h += '<div class="mp-list">' +
-      '<a class="mp-row" href="https://www.instagram.com/wolfsableleo926/" target="_blank" rel="noopener" style="text-decoration:none"><span class="mp-ic">📷</span>制作者 レオのInstagram<span class="mp-val">@wolfsableleo926</span><span class="mp-chev">›</span></a>' +
-      '</div>' +
-      '<p class="small muted" style="text-align:center;margin-top:4px">ご意見・ご要望はInstagramのDMへお願いします</p>';
+    h += authorLinkHtml();
     h += '</div>';
   } else {
     const k = UI.view;
@@ -1041,7 +1038,7 @@ function render(){
         $("#addVisitQuick", body).addEventListener("click", ()=> openVisitForm(null));
         $("#addFoodQuick", body).addEventListener("click", ()=> openFoodForm(p, null));
         $("#addWeightQuick", body).addEventListener("click", ()=> openWeightSheet(p));
-      }, {fromBottom:true, short:true});
+      }, {fromBottom:true, short:true, noCredit:true});
       return;
     }
     UI.view = b.dataset.tab; render(); window.scrollTo(0,0);
