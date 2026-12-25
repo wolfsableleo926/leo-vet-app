@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798168924">
+<meta name="app-version" content="1798169150">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -851,7 +851,7 @@ function render(){
   ["year","ins","cmp","med","food","vac","lab","vis","rx","trim"].forEach(k=> UI.openSecs[k] = true);
   document.body.classList.toggle("home-lock", UI.view === "home");
   const secHtml = { year: renderYearCard(p), ins: renderInsuranceRemaining(p), cmp: renderInsuranceCompare(p),
-    med: renderMeds(p), food: renderFoods(p), vac: renderVaccines(p), lab: renderLabs(p), vis: renderVisitList(p), rx: renderRxSection(p), trim: renderTrimmings(p) };
+    med: renderMeds(p,"prev"), medOwned: renderMeds(p,"owned"), food: renderFoods(p), vac: renderVaccines(p), lab: renderLabs(p), vis: renderVisitList(p), rx: renderRxSection(p), trim: renderTrimmings(p) };
   const SEC_META = {
     year:["🧾","医療費","#fde8d7"], ins:["🛡️","加入中の保険","#dff0e2"], cmp:["⚖️","保険比較","#dfe9f7"],
     med:["💊","お薬","#fbe0e6"], food:["🍽️","フード","#fdf3cf"], vac:["💉","ワクチン","#ece2f7"],
@@ -961,12 +961,13 @@ function render(){
         const rxCount = prescriptionHistory(p.id).length;
         h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px">' +
           '<button type="button" data-medsub="prev" style="background:linear-gradient(160deg,#ffe3d3,#ffd2b8);border:none;border-radius:22px;padding:22px 12px;text-align:center;cursor:pointer"><div style="font-size:34px">🛡️</div><div style="font-weight:800;font-size:16px;color:#5A3A1C;margin-top:6px">予防薬</div><div style="font-size:12px;color:#8a6a4a;margin-top:3px">次回・残りの数</div></button>' +
-          '<button type="button" data-medsub="owned" style="background:linear-gradient(160deg,#ffe0e6,#ffc9d6);border:none;border-radius:22px;padding:22px 12px;text-align:center;cursor:pointer"><div style="font-size:34px">💊</div><div style="font-weight:800;font-size:16px;color:#5A3A1C;margin-top:6px">所持してる薬</div><div style="font-size:12px;color:#8a6a4a;margin-top:3px">'+(rxCount? rxCount+"種類の記録" : "まだ記録なし")+'</div></button>' +
-          '<button type="button" data-medsub="search" style="grid-column:1/-1;background:linear-gradient(160deg,#dbe9fb,#c3d9f6);border:none;border-radius:22px;padding:22px 12px;text-align:center;cursor:pointer"><div style="font-size:34px">🔍</div><div style="font-weight:800;font-size:16px;color:#5A3A1C;margin-top:6px">薬を調べる（'+MED_INFO.length+'種類）</div><div style="font-size:12px;color:#8a6a4a;margin-top:3px">名前・用途・症状で検索</div></button>' +
+          '<button type="button" data-medsub="owned" style="background:linear-gradient(160deg,#ffe0e6,#ffc9d6);border:none;border-radius:22px;padding:22px 12px;text-align:center;cursor:pointer"><div style="font-size:34px">💊</div><div style="font-weight:800;font-size:16px;color:#5A3A1C;margin-top:6px">所持してる薬</div><div style="font-size:12px;color:#8a6a4a;margin-top:3px">常備薬・残りの数</div></button>' +
+          '<button type="button" data-medsub="history" style="background:linear-gradient(160deg,#ffe0e6,#ffc9d6);border:none;border-radius:22px;padding:22px 12px;text-align:center;cursor:pointer"><div style="font-size:34px">🧾</div><div style="font-weight:800;font-size:16px;color:#5A3A1C;margin-top:6px">もらったことある薬</div><div style="font-size:12px;color:#8a6a4a;margin-top:3px">'+(rxCount? rxCount+"種類の記録" : "まだ記録なし")+'</div></button>' +
+          '<button type="button" data-medsub="search" style="background:linear-gradient(160deg,#dbe9fb,#c3d9f6);border:none;border-radius:22px;padding:22px 12px;text-align:center;cursor:pointer"><div style="font-size:34px">🔍</div><div style="font-weight:800;font-size:16px;color:#5A3A1C;margin-top:6px">薬を調べる（'+MED_INFO.length+'種類）</div><div style="font-size:12px;color:#8a6a4a;margin-top:3px">名前・用途・症状で検索</div></button>' +
           '</div></div>';
       } else if(k==="med"){
         h += '<button type="button" class="btn sub" id="medSubBack" style="margin:2px 0 10px">‹ お薬のメニューへ</button>' +
-          (UI.medSub==="prev"? secHtml.med.replace('<div class="card"', '<div class="card" data-cardkey="med"') : secHtml.rx) + '</div>';
+          (UI.medSub==="prev"? secHtml.med.replace('<div class="card"', '<div class="card" data-cardkey="med"') : UI.medSub==="owned"? secHtml.medOwned : secHtml.rx) + '</div>';
       } else {
         h += secHtml[k].replace('<div class="card"', '<div class="card" data-cardkey="' + k + '"') + '</div>';
       }
@@ -1880,9 +1881,10 @@ function nextDoseInfo(p, m){
   }
   return {date:null, last:last};
 }
-function renderMeds(p){
+function renderMeds(p, mode){
   const open = UI.openSecs.med;
-  const meds = medsOf(p.id);
+  const allMeds = medsOf(p.id);
+  const meds = mode==="owned"? allMeds.filter(m=>m.standing) : mode==="prev"? allMeds.filter(m=>!m.standing) : allMeds;
   let summary = "";
   const monthly = meds.filter(medIsMonthly);
   let nextBest = null;
@@ -1891,11 +1893,11 @@ function renderMeds(p){
     if(info && info.date && (!nextBest || info.date < nextBest.date)) nextBest = {date: info.date, med: m};
   }
   if(nextBest) summary = "次回 "+dispDate(nextBest.date);
-  let h = '<div class="card">' + secHead("med", "💊 予防・駆虫薬と常備薬", summary);
+  let h = '<div class="card">' + secHead("med", mode==="owned"? "💊 所持してる薬" : "🛡️ 予防薬", summary);
   {
     h += '<div class="sec-body" data-secbody="med"' + (open? '' : ' style="display:none"') + '>';
     if(nextBest) h += '<div class="next-banner">💊 次回の予防薬は '+dispDate(nextBest.date)+'（'+esc(nextBest.med.name)+'）</div>';
-    if(!meds.length) h += '<div class="empty-note">まだ薬が登録されていません<br><span class="small">下の「＋ 薬を追加」から、予防薬や常備薬を登録できます</span></div>';
+    if(!meds.length) h += '<div class="empty-note">'+(mode==="owned"? "所持してる薬はまだ登録されていません" : "予防薬はまだ登録されていません")+'<br><span class="small">下の「＋ 薬を追加」から登録できます</span></div>';
     meds.forEach((m, idx)=>{
       const doses = dosesOf(p.id).filter(d=>d.medId===m.id).sort((a,b)=> a.date<b.date? -1:1);
       h += '<div class="med-card"><div class="row wrap"><span class="med-name">'+esc(m.name)+'</span>' +
