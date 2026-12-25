@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798168682">
+<meta name="app-version" content="1798168924">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -951,13 +951,25 @@ function render(){
     h += '<div class="view-wrap'+(UI.slideIn? " slide-in":(UI.morphIn? " morph-in":(UI.noAnim? " no-anim":"")))+'">';
     h += '<div class="view-back" style="background:' + SEC_META[k][2] + '"><button type="button" class="vb-btn" id="viewBackBtn" aria-label="戻る">‹</button>' +
       (TILE_ICONS[k]? '<img class="vb-img" src="' + TILE_ICONS[k] + '" alt="">' : '') +
-      '<span class="vb-title">' + SEC_META[k][1] + '</span>' +
+      '<span class="vb-title">' + SEC_META[k][1] + (k==="cmp"? "（"+CATALOG.length+"プラン）" : "") + '</span>' +
       '</div>';
     h += '<span class="menu-wrap" style="display:none"><button id="petMenuBtn">▼</button><span class="menu" id="petMenu"></span></span>';
     if(k === "event"){
       h += '<div style="overflow:hidden;border-radius:16px;background:#fff;height:calc(100dvh - 118px)"><iframe src="https://wolfsableleo926.github.io/wanko-event-list/?embed=1&v=1798117321" style="width:100%;height:calc(100dvh - 118px);border:none;background:#fff"></iframe></div></div>';
     } else {
-      h += secHtml[k].replace('<div class="card"', '<div class="card" data-cardkey="' + k + '"') + (k==="med"? secHtml.rx : "") + '</div>';
+      if(k==="med" && !UI.medSub){
+        const rxCount = prescriptionHistory(p.id).length;
+        h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px">' +
+          '<button type="button" data-medsub="prev" style="background:linear-gradient(160deg,#ffe3d3,#ffd2b8);border:none;border-radius:22px;padding:22px 12px;text-align:center;cursor:pointer"><div style="font-size:34px">🛡️</div><div style="font-weight:800;font-size:16px;color:#5A3A1C;margin-top:6px">予防薬</div><div style="font-size:12px;color:#8a6a4a;margin-top:3px">次回・残りの数</div></button>' +
+          '<button type="button" data-medsub="owned" style="background:linear-gradient(160deg,#ffe0e6,#ffc9d6);border:none;border-radius:22px;padding:22px 12px;text-align:center;cursor:pointer"><div style="font-size:34px">💊</div><div style="font-weight:800;font-size:16px;color:#5A3A1C;margin-top:6px">所持してる薬</div><div style="font-size:12px;color:#8a6a4a;margin-top:3px">'+(rxCount? rxCount+"種類の記録" : "まだ記録なし")+'</div></button>' +
+          '<button type="button" data-medsub="search" style="grid-column:1/-1;background:linear-gradient(160deg,#dbe9fb,#c3d9f6);border:none;border-radius:22px;padding:22px 12px;text-align:center;cursor:pointer"><div style="font-size:34px">🔍</div><div style="font-weight:800;font-size:16px;color:#5A3A1C;margin-top:6px">薬を調べる（'+MED_INFO.length+'種類）</div><div style="font-size:12px;color:#8a6a4a;margin-top:3px">名前・用途・症状で検索</div></button>' +
+          '</div></div>';
+      } else if(k==="med"){
+        h += '<button type="button" class="btn sub" id="medSubBack" style="margin:2px 0 10px">‹ お薬のメニューへ</button>' +
+          (UI.medSub==="prev"? secHtml.med.replace('<div class="card"', '<div class="card" data-cardkey="med"') : secHtml.rx) + '</div>';
+      } else {
+        h += secHtml[k].replace('<div class="card"', '<div class="card" data-cardkey="' + k + '"') + '</div>';
+      }
     }
   }
   const TAB_DEFS = [["home","🏠","ホーム"],["vis","🏥","記録"],["calendar","📅","カレンダー"],["settings","👤","マイページ"]];
@@ -973,9 +985,15 @@ function render(){
   const phEl = app.querySelector('.pet-head');
   if(window.__applySlimBar) window.__applySlimBar();
   bindHome(p);
+  $$("[data-medsub]").forEach(b=> b.addEventListener("click", ()=>{
+    if(b.dataset.medsub==="search"){ openMedSearch(p); return; }
+    UI.medSub=b.dataset.medsub; UI.noAnim=true; render(); window.scrollTo(0,0);
+  }));
+  const msb=$("#medSubBack"); if(msb) msb.addEventListener("click", ()=>{ UI.medSub=null; UI.noAnim=true; render(); window.scrollTo(0,0); });
   $$("[data-goto]").forEach(b=> b.addEventListener("click", ()=>{
     if(window.__tileDraggedAt && Date.now() - window.__tileDraggedAt < 1200) return;
 
+    if(b.dataset.goto==="med") UI.medSub=null;
     const r=b.getBoundingClientRect(), clone=b.cloneNode(true);
     clone.style.cssText="background:"+b.style.background+";position:fixed;left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;margin:0;z-index:200;pointer-events:none;overflow:hidden;border-radius:22px;transition:left .38s cubic-bezier(.32,.72,.35,1),top .38s cubic-bezier(.32,.72,.35,1),width .38s cubic-bezier(.32,.72,.35,1),height .38s cubic-bezier(.32,.72,.35,1),border-radius .38s ease,background .38s ease,opacity .25s ease";
     document.body.appendChild(clone);
