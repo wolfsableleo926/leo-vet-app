@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798169636">
+<meta name="app-version" content="1798169803">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -994,7 +994,7 @@ function render(){
   $$("[data-goto]").forEach(b=> b.addEventListener("click", ()=>{
     if(window.__tileDraggedAt && Date.now() - window.__tileDraggedAt < 1200) return;
 
-    if(b.dataset.goto==="med") UI.medSub=null;
+    UI.returnTo=null; if(b.dataset.goto==="med") UI.medSub=null;
     const r=b.getBoundingClientRect(), clone=b.cloneNode(true);
     clone.style.cssText="background:"+b.style.background+";position:fixed;left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;margin:0;z-index:200;pointer-events:none;overflow:hidden;border-radius:22px;transition:left .38s cubic-bezier(.32,.72,.35,1),top .38s cubic-bezier(.32,.72,.35,1),width .38s cubic-bezier(.32,.72,.35,1),height .38s cubic-bezier(.32,.72,.35,1),border-radius .38s ease,background .38s ease,opacity .25s ease";
     document.body.appendChild(clone);
@@ -1088,6 +1088,8 @@ function render(){
   });
   const vb = $("#viewBackBtn"); if(vb) vb.addEventListener("click", ()=> goHomeReverse());
   function goHomeReverse(){
+    if(UI.view==="med" && UI.medSub){ UI.medSub=null; UI.noAnim=true; render(); window.scrollTo(0,0); return; }
+    if(UI.returnTo){ const rt=UI.returnTo; UI.returnTo=null; UI.view=rt; UI.noAnim=true; render(); window.scrollTo(0,0); return; }
     if(UI.returnToCalendar){ UI.returnToCalendar=false; UI.view="home"; UI.noAnim=true; render(); openCalendar(); return; }
     const from = UI.view, meta = (typeof SEC_META!=="undefined" && SEC_META[from]) || null;
     UI.view = "home"; render(); window.scrollTo(0,0);
@@ -1125,7 +1127,9 @@ function render(){
     } else if(e.data && e.data.type==="swipeEnd"){
       const tile=window.__swipeTile, info=window.__swipeInfo;
       if(e.data.ok && UI.view!=="home"){
-        UI.view="home"; render(); window.scrollTo(0,0); if(UI.returnToCalendar){ UI.returnToCalendar=false; openCalendar(); }
+        if(UI.view==="med" && UI.medSub){ UI.medSub=null; UI.noAnim=true; render(); window.scrollTo(0,0); }
+        else if(UI.returnTo){ const rt=UI.returnTo; UI.returnTo=null; UI.view=rt; UI.noAnim=true; render(); window.scrollTo(0,0); }
+        else { UI.view="home"; render(); window.scrollTo(0,0); if(UI.returnToCalendar){ UI.returnToCalendar=false; openCalendar(); } }
         if(tile && info){ tile.style.transition="all .22s ease"; tile.style.opacity="1"; tile.style.left=info.left+"px"; tile.style.top=info.top+"px"; tile.style.width=info.width+"px"; tile.style.height=info.height+"px"; tile.style.borderRadius="22px"; tile.style.background=info.bg;
           tile.querySelectorAll(".t-main,.t-sub,.t-pill").forEach(el=> el.style.opacity="1");
           setTimeout(()=>{ const c=document.getElementById("swipeClone"); if(c) c.remove(); window.__swipeTile=null; },240);
@@ -1174,7 +1178,9 @@ function render(){
       if(dragging && (dx>70 || (dx>32 && Date.now()-st<250))){
 
         const tile=window.__swipeTile, info=window.__swipeInfo;
-        UI.view="home"; render(); window.scrollTo(0,0); if(UI.returnToCalendar){ UI.returnToCalendar=false; openCalendar(); }
+        if(UI.view==="med" && UI.medSub){ UI.medSub=null; UI.noAnim=true; render(); window.scrollTo(0,0); }
+        else if(UI.returnTo){ const rt=UI.returnTo; UI.returnTo=null; UI.view=rt; UI.noAnim=true; render(); window.scrollTo(0,0); }
+        else { UI.view="home"; render(); window.scrollTo(0,0); if(UI.returnToCalendar){ UI.returnToCalendar=false; openCalendar(); } }
         if(tile && info){ tile.style.transition="all .22s ease"; tile.style.left=info.left+"px"; tile.style.top=info.top+"px"; tile.style.width=info.width+"px"; tile.style.height=info.height+"px"; tile.style.borderRadius="22px"; tile.style.background=info.bg;
           tile.querySelectorAll(".t-main,.t-sub,.t-pill").forEach(el=> el.style.opacity="1");
           setTimeout(()=>{ const c=document.getElementById("swipeClone"); if(c) c.remove(); window.__swipeTile=null; }, 240);
@@ -3222,7 +3228,7 @@ function bindHomeSections(p){
     if(row){ UI.yearSel = row.dataset.y; UI.yearOpen = false;
       DB.settings = DB.settings||{}; DB.settings.visFilter = DB.settings.visFilter||{};
       DB.settings.visFilter[p.id] = row.dataset.y; saveDB();
-      UI.view="vis"; UI.noAnim=true; render(); window.scrollTo(0,0); return; }
+      UI.returnTo="year"; UI.view="vis"; UI.noAnim=true; render(); window.scrollTo(0,0); return; }
     return;
   });
   $$(".visit-card[data-vid]").forEach(c=> c.addEventListener("click", e=>{
