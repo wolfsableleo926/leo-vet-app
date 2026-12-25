@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798120354">
+<meta name="app-version" content="1798168682">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -4304,7 +4304,7 @@ function renderInsuranceCompare(p){
     CMP.period = saveP;
     if(results.length) headSummary = years[0]+"年は "+results[0].plan.product_name+" "+results[0].plan.plan_name+" が1番お得";
   }
-  let h = '<div class="card">' + secHead("cmp", "⚖️ 保険比較", headSummary);
+  let h = '<div class="card">' + secHead("cmp", "⚖️ 保険比較（"+CATALOG.length+"プラン）", headSummary);
   {
     h += '<div class="sec-body" id="cmpBody" data-secbody="cmp"' + (open? '' : ' style="display:none"') + '>';
     if(!years.length){
@@ -4336,7 +4336,7 @@ function renderInsuranceCompare(p){
         '<div class="cmp-box best"><div class="lbl">いちばんお得</div><div class="val">'+yen(best.total)+'</div><div class="small muted">'+esc(best.plan.insurer+" "+best.plan.product_name+" "+best.plan.plan_name)+'<br>保険金 '+yen(best.payout)+' ／ 保険料 '+yen(best.premium)+'</div></div>' +
         '</div>' +
         '<p class="small muted">自己負担＋保険料の「実質負担」で比較しています。保険料は小型犬の料率表の例です。「現在の契約」は記録にある実際の保険負担で計算し、それ以外はプランの条件からの試算です。</p>' +
-        '<h3 style="color:var(--brown);margin-top:12px">ランキング（'+(pr.kind==="YEAR"? pr.year+"年" : pr.kind==="AVG"? "平均の年" : "全期間")+')</h3>' +
+        '<h3 style="color:var(--brown);margin-top:12px">ランキング（全'+CATALOG.length+'プラン・'+(pr.kind==="YEAR"? pr.year+"年" : pr.kind==="AVG"? "平均の年" : "全期間")+')</h3>' +
         results.map((r,i)=>{ const cur = t && t.plan && r.plan.id===t.plan.id; return '<div class="rank-row'+(i===0?" top":"")+(cur?" current":"")+'" data-plan="'+r.plan.id+'"><span class="rank-no">'+(i+1)+'</span><div class="grow"><b>'+esc(r.plan.insurer)+'</b> '+esc(r.plan.product_name)+' '+esc(r.plan.plan_name)+(cur? '<span class="cur-chip">現在の契約</span>' : '')+'<div class="small muted">保険金 '+yen(r.payout)+' ／ 保険料 '+yen(r.premium)+'</div></div><b>'+yen(r.total)+'</b></div>'; }).join("") +
         '</div>';
       }
@@ -4534,7 +4534,7 @@ function openPetList(opts){
 }
 function openGuestInsurance(){
   openSheet("保険比較", body=>{
-    body.innerHTML = '<p class="small muted">愛犬を登録すると、実際の医療費で「どの保険がいちばんお得か」を比較できます。ここでは保険の一覧と詳細が見られます。</p>' +
+    body.innerHTML = '<p class="small muted">愛犬を登録すると、実際の医療費で「どの保険がいちばんお得か」を比較できます。ここでは全'+CATALOG.length+'プランの一覧と詳細が見られます。</p>' +
       '<div class="mp-list" style="margin-top:12px">' + CATALOG.map(pl=>
         '<button type="button" class="mp-row" data-guestplan="'+pl.id+'"><span style="min-width:0"><span style="display:block">'+esc(pl.insurer)+' '+esc(pl.product_name)+'</span>' +
         '<span style="display:block;font-size:13px;font-weight:600;color:var(--muted)">'+esc(pl.plan_name)+'・補償'+pl.coverage_rate+'%</span></span>' +
