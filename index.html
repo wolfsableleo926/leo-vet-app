@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798202752">
+<meta name="app-version" content="1798203941">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -955,7 +955,7 @@ function render(){
       '</div>';
     h += '<span class="menu-wrap" style="display:none"><button id="petMenuBtn">▼</button><span class="menu" id="petMenu"></span></span>';
     if(k === "event"){
-      h += '<iframe src="https://wolfsableleo926.github.io/wanko-event-list/?embed=1&v=1798117321" style="position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 64px);bottom:calc(env(safe-area-inset-bottom,0px) + 64px);width:100%;height:auto;border:none;background:#fff;z-index:5"></iframe></div>';
+      h += '<iframe src="https://wolfsableleo926.github.io/wanko-event-list/?embed=1&v=1798117321" style="position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 64px);width:100%;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 128px);border:none;background:#fff;z-index:5"></iframe></div>';
     } else {
       if(k==="med" && !UI.medSub){
         const rxCount = prescriptionHistory(p.id).length;
