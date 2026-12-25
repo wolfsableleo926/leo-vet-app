@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798169502">
+<meta name="app-version" content="1798169636">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -963,7 +963,7 @@ function render(){
           '<button type="button" data-medsub="prev" style="background:linear-gradient(160deg,#ffe3d3,#ffd2b8);border:none;border-radius:22px;padding:22px 12px;text-align:center;cursor:pointer"><div style="font-size:34px">🛡️</div><div style="font-weight:800;font-size:16px;color:#5A3A1C;margin-top:6px">予防薬</div><div style="font-size:12px;color:#8a6a4a;margin-top:3px">次回・残りの数</div></button>' +
           '<button type="button" data-medsub="owned" style="background:linear-gradient(160deg,#ffe0e6,#ffc9d6);border:none;border-radius:22px;padding:22px 12px;text-align:center;cursor:pointer"><div style="font-size:34px">💊</div><div style="font-weight:800;font-size:16px;color:#5A3A1C;margin-top:6px">所持してる薬</div><div style="font-size:12px;color:#8a6a4a;margin-top:3px">常備薬・残りの数</div></button>' +
           '<button type="button" data-medsub="history" style="background:linear-gradient(160deg,#ffe0e6,#ffc9d6);border:none;border-radius:22px;padding:22px 12px;text-align:center;cursor:pointer"><div style="font-size:34px">🧾</div><div style="font-weight:800;font-size:16px;color:#5A3A1C;margin-top:6px">お薬手帳</div><div style="font-size:12px;color:#8a6a4a;margin-top:3px">'+(rxCount? rxCount+"種類の記録" : "まだ記録なし")+'</div></button>' +
-          '<button type="button" data-medsub="search" style="background:linear-gradient(160deg,#dbe9fb,#c3d9f6);border:none;border-radius:22px;padding:22px 12px;text-align:center;cursor:pointer"><div style="font-size:34px">🔍</div><div style="font-weight:800;font-size:16px;color:#5A3A1C;margin-top:6px">薬を調べる（'+MED_INFO.length+'種類）</div><div style="font-size:12px;color:#8a6a4a;margin-top:3px">名前・用途・症状で検索</div></button>' +
+          '<button type="button" data-medsub="search" style="background:linear-gradient(160deg,#dbe9fb,#c3d9f6);border:none;border-radius:22px;padding:22px 12px;text-align:center;cursor:pointer"><div style="font-size:34px">🔍</div><div style="font-weight:800;font-size:16px;color:#5A3A1C;margin-top:6px">薬を調べる<div style="font-size:12px;font-weight:700;color:#8a6a4a">（'+MED_INFO.length+'種類）</div></div><div style="font-size:12px;color:#8a6a4a;margin-top:3px">名前・用途・症状で検索</div></button>' +
           '</div></div>';
       } else if(k==="med"){
         h += '<button type="button" class="btn sub" id="medSubBack" style="margin:2px 0 10px">‹ お薬のメニューへ</button>' +
