@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798169150">
+<meta name="app-version" content="1798169276">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -2548,10 +2548,13 @@ function renderVaccines(p){
     for(const g of groups){
       const days = diffDays(todayStr(), g.next);
       const daysHtml = days===null? "" : (days<0? '<span class="overdue">'+(-days)+'日過ぎています</span>' : (days<=60? '<span class="soon">あと'+days+'日</span>' : '<span class="muted">あと'+days+'日</span>'));
-      h += '<div class="vac-row"><div class="row wrap"><b style="color:var(--brown)">'+esc(g.type)+'</b><span class="right small">'+daysHtml+'</span></div>' +
-        '<div class="small">前回：'+dispDate(g.last.date)+(g.last.clinic? '（'+esc(g.last.clinic)+'）':'')+'</div>' +
-        '<div class="small">次回：'+dispDate(g.next)+(g.estimated? '（1年後の目安）':'')+'</div>' +
-        '<div class="small muted">履歴 '+g.list.length+'件</div></div>';
+      h += '<div class="vac-row"><div class="row wrap"><b style="color:var(--brown);font-size:16px">'+esc(g.type)+'</b><span class="right small">'+daysHtml+'</span></div>' +
+        '<div style="display:flex;gap:10px;margin-top:10px">' +
+        '<div style="flex:1;background:#eef6ea;border-radius:14px;padding:10px 12px"><div style="font-size:11px;font-weight:700;color:#5a7d4f">💉 接種した日</div><div style="font-size:19px;font-weight:800;color:#33512a;margin-top:2px">'+dispDateFull(g.last.date)+'</div>'+(g.last.clinic? '<div style="font-size:12px;color:#5a7d4f">'+esc(g.last.clinic)+'</div>':'')+'</div>' +
+        '<div style="flex:1;background:#fdf3e3;border-radius:14px;padding:10px 12px"><div style="font-size:11px;font-weight:700;color:#9a6b2f">📅 次回の目安</div><div style="font-size:19px;font-weight:800;color:#6b4514;margin-top:2px">'+dispDateFull(g.next)+'</div>'+(g.estimated? '<div style="font-size:12px;color:#9a6b2f">1年後の目安</div>':'')+'</div>' +
+        '</div>' +
+        (g.list.length>1? '<div style="margin-top:9px;font-size:12px;color:var(--muted)">これまで：'+g.list.map(v=>dispDate(v.date)).join(" ・ ")+'</div>' : '') +
+        '</div>';
     }
     h += '<button class="btn sub btn-block" id="addVacBtn">＋ 接種を記録</button>';
     if(groups.length) h += '<button class="btn ghost btn-block" id="vacHistBtn">履歴を編集</button>';
