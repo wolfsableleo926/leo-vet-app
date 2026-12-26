@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798303811">
+<meta name="app-version" content="1798303983">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -1424,12 +1424,14 @@ function renderWelcome(app){
       (sub? '<span class="t-sub">'+sub+'</span>' : '') + '</button>').join("") + '</div>' +
     '</div>' +
     '<nav class="tab-bar">' +
-    '<button type="button" class="tab-btn on"><span class="tb-ic">🏠</span>ホーム</button>' +
+    '<button type="button" class="tab-btn on" id="guestTabHome"><span class="tb-ic">🏠</span>ホーム</button>' +
     '<button type="button" class="tab-btn" id="guestTabReg"><span class="tb-ic">🏥</span>記録</button>' +
     '<button type="button" class="tab-btn" id="guestTabCal"><span class="tb-ic">📅</span>カレンダー</button>' +
     '<button type="button" class="tab-btn" id="guestTabMy"><span class="tb-ic">👤</span>マイページ</button></nav>';
   document.body.classList.add("home-lock");
   $("#firstPetBtn").addEventListener("click", ()=> openPetForm(null));
+  const gHome = document.getElementById("guestTabHome");
+  if(gHome) gHome.addEventListener("click", ()=>{ document.querySelectorAll(".guest-ov").forEach(el=>el.remove()); window.scrollTo(0,0); });
   const gReg = document.getElementById("guestTabReg");
   if(gReg) gReg.addEventListener("click", ()=> openGuestSection("vis", guest));
   const gCal = document.getElementById("guestTabCal");
@@ -1443,7 +1445,7 @@ function renderWelcome(app){
     else if(k==="food") openFoodResearch(guest);
     else if(k==="event"){
       const ov = document.createElement("div");
-      ov.style.cssText = "position:fixed;inset:0;z-index:120;background:#fbf9f3;display:flex;flex-direction:column";
+      ov.className="guest-ov"; ov.style.cssText = "position:fixed;inset:0 0 calc(64px + env(safe-area-inset-bottom,0px)) 0;z-index:110;background:#fbf9f3;display:flex;flex-direction:column";
       ov.innerHTML = '<div style="display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#fde0d3;border-radius:0 0 26px 26px"><button type="button" id="guestEventBack" style="width:42px;height:42px;border-radius:50%;border:none;background:#fff;font-size:20px">‹</button><img src="'+TILE_ICONS.event+'" style="width:44px;height:36px;object-fit:contain" alt=""><b style="font-size:21px">イベント</b></div>' +
         '<div id="edgeSwipe" style="position:fixed;left:0;top:0;width:26px;height:100dvh;z-index:60"></div><iframe src="https://wolfsableleo926.github.io/wanko-event-list/?embed=1&v=1798209041" style="flex:1;width:100%;border:none;background:#fff"></iframe>';
       document.body.appendChild(ov);
@@ -1466,13 +1468,13 @@ function openGuestSection(k, guest){
     else if(k==="med") body = renderMeds(guest,"prev");
   }catch(e){ body = ""; }
   const ov = document.createElement("div");
-  ov.style.cssText = "position:fixed;inset:0;z-index:120;background:#fdf6ec;overflow-y:auto";
+  ov.className="guest-ov"; ov.style.cssText = "position:fixed;inset:0 0 calc(64px + env(safe-area-inset-bottom,0px)) 0;z-index:110;background:#fdf6ec;overflow-y:auto";
   ov.innerHTML = '<div style="display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 16px;background:'+META[k][1]+';border-radius:0 0 26px 26px"><button type="button" id="guestSecBack" style="width:42px;height:42px;border-radius:50%;border:none;background:#fff;font-size:20px;flex:none">‹</button>' +
     (TILE_ICONS[k]? '<img src="'+TILE_ICONS[k]+'" style="width:44px;height:36px;object-fit:contain" alt="">' : '') +
     '<b style="font-size:21px">'+META[k][0]+'</b></div>' +
     '<div style="padding:16px 14px 40px"><div class="card" style="pointer-events:none;opacity:.92">' + body + '</div>' +
     '<p style="text-align:center;color:#8a6a4a;font-size:14px;margin:18px 8px">'+DESC[k]+'</p>' +
-    '<button type="button" class="btn btn-block" id="guestSecReg">🐾 愛犬を登録して記録する</button></div>';
+    '<button type="button" class="btn btn-block" id="guestSecReg">🐾 愛犬を登録して記録する</button>' + authorFootHtml() + '</div>';
   document.body.appendChild(ov);
   ov.querySelector("#guestSecBack").addEventListener("click", ()=> ov.remove());
   ov.querySelector("#guestSecReg").addEventListener("click", ()=>{ ov.remove(); openPetForm(null); });
@@ -1480,12 +1482,12 @@ function openGuestSection(k, guest){
 
 function openGuestMyPage(){
   const ov=document.createElement("div");
-  ov.style.cssText="position:fixed;inset:0;z-index:120;background:#fdf6ec;overflow-y:auto";
+  ov.className="guest-ov"; ov.style.cssText="position:fixed;inset:0 0 calc(64px + env(safe-area-inset-bottom,0px)) 0;z-index:110;background:#fdf6ec;overflow-y:auto";
   const row=(ic,lb)=>'<div class="mp-row" style="display:flex;align-items:center;gap:10px;padding:14px 16px;background:#fff;border-radius:16px;margin-bottom:10px"><span>'+ic+'</span><span style="flex:1">'+lb+'</span><span style="color:#b9a48c">›</span></div>';
   ov.innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 16px;background:#f3e7d7;border-radius:0 0 26px 26px"><button type="button" id="guestMyBack" style="width:42px;height:42px;border-radius:50%;border:none;background:#fff;font-size:20px;flex:none">‹</button><b style="font-size:21px">マイページ</b></div>'+
   '<div style="padding:16px 14px 40px">'+row("🐾","愛犬情報")+row("📖","思い出（日記）")+row("⚖️","体重の記録")+row("🔑","APIキー")+row("💾","ストレージ")+row("📦","バックアップ")+
   '<p style="text-align:center;color:#8a6a4a;font-size:14px;margin:18px 8px">愛犬を登録すると、記録や設定が使えます。</p>'+
-  '<button type="button" class="btn btn-block" id="guestMyReg">🐾 愛犬を登録する</button></div>';
+  '<button type="button" class="btn btn-block" id="guestMyReg">🐾 愛犬を登録する</button>'+authorFootHtml()+'</div>';
   document.body.appendChild(ov);
   ov.querySelector("#guestMyBack").addEventListener("click",()=>ov.remove());
   ov.querySelector("#guestMyReg").addEventListener("click",()=>{ov.remove();openPetForm(null);});
