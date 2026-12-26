@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798305116">
+<meta name="app-version" content="1798305180">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -5169,7 +5169,7 @@ window.addEventListener("resize",placeGuideBanners);
   const standalone = (window.navigator && window.navigator.standalone) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
   if(standalone) return;
   let dismissed = false;
-  try{ dismissed = localStorage.getItem("leoVetInstallDismissed2")==="1"; }catch(e){}
+  try{ dismissed = sessionStorage.getItem("leoVetInstallDismissed2")==="1"; }catch(e){}
   if(dismissed) return;
   const inAppBrowser = /Instagram|FBAN|FBAV|Line\/|Twitter/i.test(navigator.userAgent || "");
   const isAndroid = /Android/i.test(navigator.userAgent || "");
@@ -5187,7 +5187,7 @@ window.addEventListener("resize",placeGuideBanners);
   document.body.appendChild(bar);
   document.body.classList.add("has-banner");
   const hide = ()=>{ bar.remove(); document.body.classList.remove("has-banner"); };
-  bar.querySelector("#ibClose").addEventListener("click", ()=>{ try{ localStorage.setItem("leoVetInstallDismissed2","1"); }catch(e){} hide(); });
+  bar.querySelector("#ibClose").addEventListener("click", ()=>{ try{ sessionStorage.setItem("leoVetInstallDismissed2","1"); }catch(e){} hide(); });
   const ibShareEl = bar.querySelector("#ibShare");
   if(ibShareEl) ibShareEl.addEventListener("click", async ()=>{
     const url = location.origin + location.pathname;
