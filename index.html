@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798299778">
+<meta name="app-version" content="1798300009">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -321,7 +321,7 @@ body.card-pressing .card{-webkit-user-select:none !important;user-select:none !i
 #storageWarnBanner{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:95;background:#FFF7E8;border:1.5px solid #E3B341;border-radius:16px;box-shadow:0 8px 24px rgba(90,60,30,.18);padding:11px 12px;display:flex;align-items:flex-start;gap:10px;}
 #storageWarnBanner .swb-txt{flex:1;font-size:12.5px;line-height:1.55;color:var(--ink);}
 #storageWarnBanner .swb-x{background:none;border:none;color:var(--muted);font-size:15px;cursor:pointer;padding:4px;}
-#installBanner{position:fixed;left:10px;width:56%;bottom:calc(88px + env(safe-area-inset-bottom));z-index:80;background:#fff;border:1.5px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(90,60,30,.18);padding:11px 12px;display:flex;align-items:center;gap:10px;}
+#installBanner{position:fixed;left:10px;width:56%;overflow:visible;bottom:calc(88px + env(safe-area-inset-bottom));z-index:80;background:#fff;border:1.5px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(90,60,30,.18);padding:11px 12px;display:flex;align-items:center;gap:10px;}
 #installBanner .ib-txt{flex:1;font-size:12.5px;line-height:1.5;color:var(--ink);}
 #installBanner .ib-btn{background:var(--accent);color:#fff;border:none;border-radius:999px;padding:9px 14px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;}
 #installBanner .ib-x{background:none;border:none;color:var(--muted);font-size:15px;cursor:pointer;padding:4px;}
@@ -1384,8 +1384,8 @@ let inappDismissed = false;
 function inAppNoticeHtml(){
   if(!IN_APP_BROWSER || inappDismissed) return "";
   return '<div class="inapp-note" id="inappNote"><button type="button" class="inapp-x" id="inappNoteX" aria-label="閉じる">✕</button>' +
-    '<div class="inapp-title">⚠️ まずSafariで開いてください</div>' +
-    '<div class="inapp-body">アプリ内ブラウザでは「ホーム画面に追加」ができず、ここで登録した記録もSafariには引き継がれません。<br>① 共有ボタンなどから<b>「Safariで開く」</b><br>② Safariの共有ボタンから<b>「ホーム画面に追加」</b></div></div>';
+    '<div class="inapp-title">⚠️ まずSafariで開いてね</div>' +
+    '<div class="inapp-body">① 共有 → <b>Safariで開く</b><br>② 共有 → <b>ホーム画面に追加</b><br>※ここで登録しても引き継がれません</div></div>';
 }
 function authorMiniHtml(){
   return '<a class="author-mini" href="https://www.instagram.com/wolfsableleo926/" target="_blank" rel="noopener"><img src="'+AUTHOR_PHOTO+'" alt="">制作者 レオのInstagram @wolfsableleo926</a>';
@@ -5165,7 +5165,7 @@ window.addEventListener("resize",placeGuideBanners);
   const standalone = (window.navigator && window.navigator.standalone) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
   if(standalone) return;
   let dismissed = false;
-  try{ dismissed = localStorage.getItem("leoVetInstallDismissed")==="1"; }catch(e){}
+  try{ dismissed = localStorage.getItem("leoVetInstallDismissed2")==="1"; }catch(e){}
   if(dismissed) return;
   const inAppBrowser = /Instagram|FBAN|FBAV|Line\/|Twitter/i.test(navigator.userAgent || "");
   const isAndroid = /Android/i.test(navigator.userAgent || "");
@@ -5173,17 +5173,17 @@ window.addEventListener("resize",placeGuideBanners);
   bar.id = "installBanner";
   bar.innerHTML = '<div class="ib-txt">' + (inAppBrowser
     ? (isAndroid
-      ? '📲 <b>アプリとして使うには</b><br>下のボタン→「ブラウザで開く」→ Chromeのメニュー（︙）→「ホーム画面に追加」'
-      : '📲 <b>アプリとして使うには</b><br>下のボタン→「Safariで開く」→ Safariの共有ボタン→「ホーム画面に追加」')
+      ? '📲 <b>アプリとして使うには</b><br>ブラウザで開く → メニュー → ホーム画面に追加'
+      : '📲 <b>アプリとして使うには</b><br>Safariで開く → 共有 → ホーム画面に追加')
     : (isAndroid
-      ? '📲 <b>アプリとして使うのがおすすめ</b><br>Chromeのメニュー（︙）から「ホーム画面に追加」すると、アイコンからすぐ開けます'
-      : '📲 <b>アプリとして使うのがおすすめ</b><br>Safariの共有ボタン（下の⬆）から「ホーム画面に追加」すると、アイコンからすぐ開けます')) + '</div>' +
+      ? '📲 <b>アプリとして使うのがおすすめ</b><br>メニュー（︙）→ ホーム画面に追加'
+      : '📲 <b>アプリとして使うのがおすすめ</b><br>共有ボタン（⬆）→ ホーム画面に追加')) + '</div>' +
     (inAppBrowser ? '<button type="button" class="ib-btn" id="ibShare">共有を開く</button>' : '') +
     '<button type="button" class="ib-x" id="ibClose" aria-label="閉じる">✕</button>';
   document.body.appendChild(bar);
   document.body.classList.add("has-banner");
   const hide = ()=>{ bar.remove(); document.body.classList.remove("has-banner"); };
-  bar.querySelector("#ibClose").addEventListener("click", ()=>{ try{ localStorage.setItem("leoVetInstallDismissed","1"); }catch(e){} hide(); });
+  bar.querySelector("#ibClose").addEventListener("click", ()=>{ try{ localStorage.setItem("leoVetInstallDismissed2","1"); }catch(e){} hide(); });
   const ibShareEl = bar.querySelector("#ibShare");
   if(ibShareEl) ibShareEl.addEventListener("click", async ()=>{
     const url = location.origin + location.pathname;
