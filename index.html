@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798259899">
+<meta name="app-version" content="1798272480">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -2355,7 +2355,12 @@ const FOOD_PRESETS = [
   {name:"ニュートロ ワイルド レシピ 超小型犬～小型犬用 成犬用 チキン", kcal:370, priceKg:2898, main:"チキン", gf:1, al:"豆", url:"https://nutro.jp/collections/all"},
   {name:"ニュートロ ワイルド レシピ 超小型犬～小型犬用 成犬用 ビーフ", kcal:365, priceKg:2898, main:"ビーフ", gf:1, al:"牛豚魚豆", url:"https://nutro.jp/collections/all"},
   {name:"ニュートロ ワイルド レシピ 超小型犬～小型犬用 成犬用 ラム", kcal:365, priceKg:2898, main:"ラム", gf:1, al:"羊魚豆", url:"https://nutro.jp/collections/all"},
-  {name:"ニュートロ ワイルド レシピ 超小型犬～小型犬用 成犬用 サーモン", kcal:380, priceKg:2898, main:"サーモン", gf:1, al:"魚豆", url:"https://nutro.jp/collections/all"}
+  {name:"ニュートロ ワイルド レシピ 超小型犬～小型犬用 成犬用 サーモン", kcal:380, priceKg:2898, main:"サーモン", gf:1, al:"魚豆", url:"https://nutro.jp/collections/all"},
+  {name:"ソルビダ グレインフリー チキン 室内飼育子犬用", kcal:365, priceKg:3593, main:"チキン", kib:"約7.5mm", om:1, mu:0, gf:1, ch:1, al:"魚豆", url:"https://solvida.jp/"},
+  {name:"ソルビダ グレインフリー チキン 室内飼育成犬用", kcal:350, priceKg:3398, main:"チキン", kib:"約8mm", om:1, mu:0, gf:1, ch:1, al:"魚豆", url:"https://solvida.jp/"},
+  {name:"ソルビダ グレインフリー チキン 室内飼育7歳以上用", kcal:330, priceKg:3593, main:"チキン", kib:"約8mm", om:1, mu:0, gf:1, ch:1, al:"魚豆", url:"https://solvida.jp/"},
+  {name:"ソルビダ グレインフリー チキン 室内飼育体重管理用", kcal:310, priceKg:3398, main:"チキン", kib:"約8mm", om:1, mu:0, gf:1, ch:1, al:"魚豆", url:"https://solvida.jp/"},
+  {name:"ソルビダ グレインフリー ターキー 室内飼育全年齢用", kcal:350, priceKg:3593, main:"ターキー", kib:"約8mm", om:1, mu:0, gf:1, ch:0, al:"魚豆", url:"https://solvida.jp/"}
 ];
 function foodsOf(pid){ return (DB.foods||[]).filter(f=>f.petId===pid).slice().sort((a,b)=> a.startDate<b.startDate? -1 : a.startDate>b.startDate? 1 : 0); }
 function currentFoodOf(pid){ const l = foodsOf(pid); return l.length? l[l.length-1] : null; }
