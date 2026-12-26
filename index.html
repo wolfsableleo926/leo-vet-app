@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798300009">
+<meta name="app-version" content="1798300403">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -2801,7 +2801,8 @@ function openPetForm(p){
   photoDraft = p? (p.photo||null) : null;
   const draft = p || {name:"", breed:"", sex:"", birthdate:"", photo:null, memorial:false, memorialDate:""};
   openSheet(isNew? "新しい子を登録" : "プロフィールを編集", body=>{
-    body.innerHTML = '<form id="petForm" class="pet-form-compact">' +
+    body.innerHTML = (IN_APP_BROWSER ? '<div style="background:#FFF0D6;border:2.5px solid #E8862E;border-radius:18px;padding:16px;margin-bottom:16px;text-align:center"><div style="font-size:19px;font-weight:900;color:#B4552D">⚠️ まずSafariで開いてね！</div><div style="font-size:15px;line-height:1.7;margin-top:6px">① 共有 → <b>Safariで開く</b><br>② 共有 → <b>ホーム画面に追加</b></div><div style="font-size:13.5px;font-weight:800;color:#B4552D;margin-top:6px">※ここで登録しても引き継がれません</div></div>' : '') +
+      '<form id="petForm" class="pet-form-compact">' +
       '<div style="text-align:center"><div id="petPhotoPrev" style="display:inline-block;cursor:pointer">' +
       (draft.photo? '<img class="pet-photo" src="'+draft.photo+'">' : '<div class="pet-photo pet-photo-none">🐾</div>') +
       '</div><div class="small muted">写真をタップして変更</div><div class="small" id="petPhotoStatus" style="min-height:16px;color:#B4552D"></div></div>' +
