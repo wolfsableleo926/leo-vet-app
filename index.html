@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798305213">
+<meta name="app-version" content="1798305450">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -1431,13 +1431,13 @@ function renderWelcome(app){
   document.body.classList.add("home-lock");
   $("#firstPetBtn").addEventListener("click", ()=> openPetForm(null));
   const gHome = document.getElementById("guestTabHome");
-  if(gHome) gHome.addEventListener("click", ()=>{ document.querySelectorAll(".guest-ov").forEach(el=>el.remove()); if(typeof closeCalendar==="function") closeCalendar(); window.scrollTo(0,0); });
+  if(gHome) gHome.addEventListener("click", ()=>{ document.querySelectorAll(".guest-ov").forEach(el=>el.remove()); if(typeof closeAllSheets==="function") closeAllSheets(); if(typeof closeCalendar==="function") closeCalendar(); window.scrollTo(0,0); });
   const gReg = document.getElementById("guestTabReg");
-  if(gReg) gReg.addEventListener("click", ()=>{ closeCalendar(); openGuestSection("vis", guest); });
+  if(gReg) gReg.addEventListener("click", ()=>{ closeAllSheets(); closeCalendar(); openGuestSection("vis", guest); });
   const gCal = document.getElementById("guestTabCal");
-  if(gCal) gCal.addEventListener("click", ()=>{ document.querySelectorAll(".guest-ov").forEach(el=>el.remove()); openCalendar(); const r=document.getElementById("calRoot"); if(r){ r.classList.add("open"); r.style.display="block"; } });
+  if(gCal) gCal.addEventListener("click", ()=>{ document.querySelectorAll(".guest-ov").forEach(el=>el.remove()); closeAllSheets(); openCalendar(); const r=document.getElementById("calRoot"); if(r){ r.classList.add("open"); r.style.display="block"; } });
   const gMy = document.getElementById("guestTabMy");
-  if(gMy) gMy.addEventListener("click", ()=>{ closeCalendar(); openGuestMyPage(); });
+  if(gMy) gMy.addEventListener("click", ()=>{ closeAllSheets(); closeCalendar(); openGuestMyPage(); });
   $$("[data-guesttile]").forEach(b=> b.addEventListener("click", ()=>{
     const k = b.dataset.guesttile;
     if(k==="cmp") openGuestInsurance();
