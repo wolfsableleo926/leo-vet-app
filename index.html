@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798299432">
+<meta name="app-version" content="1798299778">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -66,7 +66,7 @@ a{color:var(--accent);}
 .slim-bar .menu{top:40px;}
 .icon-btn svg{width:21px;height:21px;display:block;}
 .welcome-gear svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px;}
-.inapp-note{position:relative;background:#FFF6E0;border:1.5px solid #E7C46A;border-radius:14px;padding:12px 14px;margin-bottom:12px;}
+.inapp-note{position:fixed;z-index:90;background:#FFF6E0;border:1.5px solid #E7C46A;border-radius:18px;padding:12px 14px;overflow-y:auto;box-shadow:0 8px 24px rgba(90,60,30,.18);}
 .inapp-title{font-weight:800;color:#8A6414;font-size:15px;margin-bottom:5px;padding-right:22px;}
 .inapp-body{font-size:13px;line-height:1.8;color:#6B5518;}
 .inapp-x{position:absolute;top:6px;right:8px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(0,0,0,.06);color:#8A6414;font-size:12px;cursor:pointer;}
@@ -1379,13 +1379,13 @@ function openMedSearch(p){
   });
 }
 function dispDateFull(ds){ if(!ds) return ""; const d = new Date(ds+"T00:00:00"); if(isNaN(d)) return ds; return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+"日月火水木金土"[d.getDay()]+"）"; }
-const IN_APP_BROWSER = /Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent || "");
+const IN_APP_BROWSER = /Instagram|FBAN|FBAV|Line\/|Twitter/i.test(navigator.userAgent || "");
 let inappDismissed = false;
 function inAppNoticeHtml(){
   if(!IN_APP_BROWSER || inappDismissed) return "";
   return '<div class="inapp-note" id="inappNote"><button type="button" class="inapp-x" id="inappNoteX" aria-label="閉じる">✕</button>' +
     '<div class="inapp-title">⚠️ まずSafariで開いてください</div>' +
-    '<div class="inapp-body">Instagram内ブラウザでは「ホーム画面に追加」ができず、ここで登録した記録もSafariには引き継がれません。<br>① 共有ボタンなどから<b>「Safariで開く」</b><br>② Safariの共有ボタンから<b>「ホーム画面に追加」</b></div></div>';
+    '<div class="inapp-body">アプリ内ブラウザでは「ホーム画面に追加」ができず、ここで登録した記録もSafariには引き継がれません。<br>① 共有ボタンなどから<b>「Safariで開く」</b><br>② Safariの共有ボタンから<b>「ホーム画面に追加」</b></div></div>';
 }
 function authorMiniHtml(){
   return '<a class="author-mini" href="https://www.instagram.com/wolfsableleo926/" target="_blank" rel="noopener"><img src="'+AUTHOR_PHOTO+'" alt="">制作者 レオのInstagram @wolfsableleo926</a>';
@@ -1432,10 +1432,10 @@ function renderWelcome(app){
   $("#firstPetBtn").addEventListener("click", ()=> openPetForm(null));
   const gReg = document.getElementById("guestTabReg");
   if(gReg) gReg.addEventListener("click", ()=> openGuestSection("vis", guest));
-  ["guestTabCal","guestTabMy"].forEach(id=>{
-    const el = document.getElementById(id);
-    if(el) el.addEventListener("click", ()=> openPetForm(null));
-  });
+  const gCal = document.getElementById("guestTabCal");
+  if(gCal) gCal.addEventListener("click", ()=> openCalendar());
+  const gMy = document.getElementById("guestTabMy");
+  if(gMy) gMy.addEventListener("click", ()=> openGuestMyPage());
   $$("[data-guesttile]").forEach(b=> b.addEventListener("click", ()=>{
     const k = b.dataset.guesttile;
     if(k==="cmp") openGuestInsurance();
@@ -1476,6 +1476,19 @@ function openGuestSection(k, guest){
   document.body.appendChild(ov);
   ov.querySelector("#guestSecBack").addEventListener("click", ()=> ov.remove());
   ov.querySelector("#guestSecReg").addEventListener("click", ()=>{ ov.remove(); openPetForm(null); });
+}
+
+function openGuestMyPage(){
+  const ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;z-index:120;background:#fdf6ec;overflow-y:auto";
+  const row=(ic,lb)=>'<div class="mp-row" style="display:flex;align-items:center;gap:10px;padding:14px 16px;background:#fff;border-radius:16px;margin-bottom:10px"><span>'+ic+'</span><span style="flex:1">'+lb+'</span><span style="color:#b9a48c">›</span></div>';
+  ov.innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 16px;background:#f3e7d7;border-radius:0 0 26px 26px"><button type="button" id="guestMyBack" style="width:42px;height:42px;border-radius:50%;border:none;background:#fff;font-size:20px;flex:none">‹</button><b style="font-size:21px">マイページ</b></div>'+
+  '<div style="padding:16px 14px 40px">'+row("🐾","愛犬情報")+row("📖","思い出（日記）")+row("⚖️","体重の記録")+row("🔑","APIキー")+row("💾","ストレージ")+row("📦","バックアップ")+
+  '<p style="text-align:center;color:#8a6a4a;font-size:14px;margin:18px 8px">愛犬を登録すると、記録や設定が使えます。</p>'+
+  '<button type="button" class="btn btn-block" id="guestMyReg">🐾 愛犬を登録する</button></div>';
+  document.body.appendChild(ov);
+  ov.querySelector("#guestMyBack").addEventListener("click",()=>ov.remove());
+  ov.querySelector("#guestMyReg").addEventListener("click",()=>{ov.remove();openPetForm(null);});
 }
 /* Long-press a pet in the switcher menu and drag to reorder the pets. */
 function attachPetDrag(btn, menu, onDragEnd){
@@ -5130,6 +5143,23 @@ function applyVisitScan(body, obj){
   });
 })();
 
+
+/* place guide banners over specific home tiles */
+function placeGuideBanners(){
+  const tile = k => document.querySelector('[data-guesttile="'+k+'"],[data-goto="'+k+'"]');
+  const cover = (el,a,b)=>{
+    if(!el) return;
+    const ta=tile(a), tb=tile(b);
+    if(!ta||!tb){ el.style.display="none"; return; }
+    const ra=ta.getBoundingClientRect(), rb=tb.getBoundingClientRect();
+    el.style.display=""; el.style.left=ra.left+"px"; el.style.top=ra.top+"px";
+    el.style.width=(rb.right-ra.left)+"px"; el.style.height=ra.height+"px"; el.style.bottom="auto";
+  };
+  cover(document.getElementById("inappNote"),"year","ins");
+  cover(document.getElementById("installBanner"),"lab","trim");
+}
+setInterval(placeGuideBanners,400);
+window.addEventListener("resize",placeGuideBanners);
 /* ================= install banner (browser mode only) ================= */
 (function initInstallBanner(){
   const standalone = (window.navigator && window.navigator.standalone) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
@@ -5137,7 +5167,7 @@ function applyVisitScan(body, obj){
   let dismissed = false;
   try{ dismissed = localStorage.getItem("leoVetInstallDismissed")==="1"; }catch(e){}
   if(dismissed) return;
-  const inAppBrowser = /Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent || "");
+  const inAppBrowser = /Instagram|FBAN|FBAV|Line\/|Twitter/i.test(navigator.userAgent || "");
   const isAndroid = /Android/i.test(navigator.userAgent || "");
   const bar = document.createElement("div");
   bar.id = "installBanner";
