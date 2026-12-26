@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-version" content="1798272480">
+<meta name="app-version" content="1798299432">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>愛犬記録</title>
 <link rel="apple-touch-icon" href="icon.png">
@@ -1400,14 +1400,14 @@ function authorLinkHtml(){
 function renderWelcome(app){
   const guest = {id:"__guest__", name:""};
   const TILES = [
-    ["year","医療費","linear-gradient(160deg,#e8e4de,#d8d2c8)",""],
-    ["ins","加入中の保険","linear-gradient(160deg,#e8e4de,#d8d2c8)",""],
+    ["year","医療費","linear-gradient(160deg,#fde3c8,#fbd9ae)","¥0・今までの合計"],
+    ["ins","加入中の保険","linear-gradient(160deg,#d9f0dc,#c2e7c9)","未加入"],
     ["cmp","保険比較","linear-gradient(160deg,#dbe9fb,#c3d9f6)","保険一覧を見る ›"],
-    ["vac","ワクチン","linear-gradient(160deg,#e8e4de,#d8d2c8)",""],
+    ["vac","ワクチン","linear-gradient(160deg,#eadffb,#dbc6f5)","次回未定"],
     ["med","お薬","linear-gradient(160deg,#fbdde4,#f7c9d4)","薬を調べる ›"],
     ["food","フード","linear-gradient(160deg,#fdf0c4,#fbe49c)","フードを調べる ›"],
-    ["lab","検査結果","linear-gradient(160deg,#e8e4de,#d8d2c8)",""],
-    ["trim","トリミング","linear-gradient(160deg,#e8e4de,#d8d2c8)",""],
+    ["lab","検査結果","linear-gradient(160deg,#dcf2f0,#c4e9e6)","0件"],
+    ["trim","トリミング","linear-gradient(160deg,#d9f2f7,#bde6f2)","まだ記録なし"],
     ["event","イベント","linear-gradient(160deg,#fde0d3,#fbcdb8)","わんこイベント ›"]
   ];
   app.innerHTML = inAppNoticeHtml() +
@@ -1419,7 +1419,7 @@ function renderWelcome(app){
     '<button type="button" class="w-weight" id="firstPetBtn" style="margin:7px 0 0;padding:5px 12px;font-size:13px">🐾 愛犬を登録する</button>' +
     '</div></div>' +
     '<div class="tile-grid2">' + TILES.map(([k,lb,bg,sub])=>
-      '<button type="button" class="tile2" data-guesttile="'+k+'" style="background:'+bg+(sub? '' : ';filter:grayscale(.85);opacity:.75')+'">' +
+      '<button type="button" class="tile2" data-guesttile="'+k+'" style="background:'+bg+'">' +
       '<img class="t-img" src="'+TILE_ICONS[k]+'" alt=""><span class="t-lb">'+lb+'</span>' +
       (sub? '<span class="t-sub">'+sub+'</span>' : '') + '</button>').join("") + '</div>' +
     '</div>' +
@@ -1430,7 +1430,9 @@ function renderWelcome(app){
     '<button type="button" class="tab-btn" id="guestTabMy"><span class="tb-ic">👤</span>マイページ</button></nav>';
   document.body.classList.add("home-lock");
   $("#firstPetBtn").addEventListener("click", ()=> openPetForm(null));
-  ["guestTabReg","guestTabCal","guestTabMy"].forEach(id=>{
+  const gReg = document.getElementById("guestTabReg");
+  if(gReg) gReg.addEventListener("click", ()=> openGuestSection("vis", guest));
+  ["guestTabCal","guestTabMy"].forEach(id=>{
     const el = document.getElementById(id);
     if(el) el.addEventListener("click", ()=> openPetForm(null));
   });
@@ -1447,8 +1449,33 @@ function renderWelcome(app){
       document.body.appendChild(ov);
       ov.querySelector("#guestEventBack").addEventListener("click", ()=> ov.remove());
     }
-    else openPetForm(null);
+    else openGuestSection(k, guest);
   }));
+}
+function openGuestSection(k, guest){
+  const META = {year:["医療費","#fde8d7"],ins:["加入中の保険","#dff0e2"],vac:["ワクチン","#ece2f7"],lab:["検査結果","#dcf2f0"],trim:["トリミング","#d9f2f7"],vis:["通院記録","#e2ecfa"],med:["お薬","#fbe0e6"]};
+  const DESC = {year:"通院の支払いを記録すると、合計や年ごとの内訳が見られます。",ins:"加入中の保険を登録すると、残りの枠が分かります。",vac:"接種日を記録すると、次回の目安が分かります。",lab:"血液検査などの結果を残せます。",trim:"行った日・次回予定・写真を残せます。",vis:"病院の明細を撮って、通院記録を残せます。",med:"予防薬・常備薬・お薬手帳を管理できます。"};
+  let body = "";
+  try{
+    if(k==="year") body = renderYearCard(guest);
+    else if(k==="ins") body = renderInsuranceRemaining(guest);
+    else if(k==="vac") body = renderVaccines(guest);
+    else if(k==="lab") body = renderLabs(guest);
+    else if(k==="trim") body = renderTrimmings(guest);
+    else if(k==="vis") body = renderVisitList(guest);
+    else if(k==="med") body = renderMeds(guest,"prev");
+  }catch(e){ body = ""; }
+  const ov = document.createElement("div");
+  ov.style.cssText = "position:fixed;inset:0;z-index:120;background:#fdf6ec;overflow-y:auto";
+  ov.innerHTML = '<div style="display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 16px;background:'+META[k][1]+';border-radius:0 0 26px 26px"><button type="button" id="guestSecBack" style="width:42px;height:42px;border-radius:50%;border:none;background:#fff;font-size:20px;flex:none">‹</button>' +
+    (TILE_ICONS[k]? '<img src="'+TILE_ICONS[k]+'" style="width:44px;height:36px;object-fit:contain" alt="">' : '') +
+    '<b style="font-size:21px">'+META[k][0]+'</b></div>' +
+    '<div style="padding:16px 14px 40px"><div class="card" style="pointer-events:none;opacity:.92">' + body + '</div>' +
+    '<p style="text-align:center;color:#8a6a4a;font-size:14px;margin:18px 8px">'+DESC[k]+'</p>' +
+    '<button type="button" class="btn btn-block" id="guestSecReg">🐾 愛犬を登録して記録する</button></div>';
+  document.body.appendChild(ov);
+  ov.querySelector("#guestSecBack").addEventListener("click", ()=> ov.remove());
+  ov.querySelector("#guestSecReg").addEventListener("click", ()=>{ ov.remove(); openPetForm(null); });
 }
 /* Long-press a pet in the switcher menu and drag to reorder the pets. */
 function attachPetDrag(btn, menu, onDragEnd){
